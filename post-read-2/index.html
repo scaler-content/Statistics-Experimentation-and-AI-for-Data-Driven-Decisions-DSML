@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shape of Chance</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 2</div>
+<h1>The Shape of Chance</h1>
+<p>From single events to whole distributions: what a distribution is, which one fits coin flips, orders per hour and heights, and how to tell how unusual a value is.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#shape">Distributions</a></li><li><a href="#types">Discrete vs continuous</a></li><li><a href="#pmf">PMF, PDF, CDF</a></li><li><a href="#ev">Expected value</a></li><li><a href="#binom">Binomial</a></li><li><a href="#pois">Poisson</a></li><li><a href="#normal">Normal</a></li><li><a href="#z">Z-scores</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="shape">
+<h2><span>The big picture</span>From a bar chart to a curve</h2>
+<p>A uniform supplier for QuickBite delivery riders has to decide how many of each size to stock. Measuring every rider is not possible. The question is what the heights look like as a whole: where most of them sit, and how far they spread.</p>
+<details><summary><span class="tag">Doubt</span>Why not just report the average height?</summary><p>The average is one number, and it hides the spread. Two groups can both average 170 cm, while one has every rider between 168 and 172 and the other ranges from 150 to 190. The supplier needs the whole shape, because the extreme sizes are where stock runs out.</p></details>
+<p>A <b>distribution</b> says which values a quantity takes and how often. A <b>histogram</b> is the first picture of one: split the values into bins and draw a bar for how many fall in each. Think of sorting one, two and five rupee coins into jars: the jars are the bins, and the height of each coin stack is the bar.</p>
+<p>Our sample of 20 heights (cm): 158, 160, 162, 163, 164, 165, 166, 167, 168, 168, 169, 170, 171, 172, 173, 174, 175, 177, 180, 184.</p>
+<div class="card"><h3>Histogram builder</h3>
+<p>Select bars to add up their share. Add your own height to see where you land.</p>
+<div class="row"><button data-mode="count">Show counts</button><button data-mode="dens">Show density</button></div>
+<div class="row"><label for="myH">Your height (cm)</label><input type="number" id="myH" min="140" max="210" step="1"><button id="addH">Add</button><button id="resetH">Reset</button></div>
+<svg id="hist" viewBox="0 0 600 260" aria-label="Histogram of rider heights"></svg>
+<div class="readout" id="histOut" aria-live="polite"></div></div>
+<div class="tw"><table class="num"><tr><th>Height bin (cm)</th><th>Riders</th><th>Relative frequency</th><th>Density (rel. freq ÷ 5)</th></tr>
+<tr><td>155 to under 160</td><td>1</td><td>0.05</td><td>0.010</td></tr><tr><td>160 to under 165</td><td>4</td><td>0.20</td><td>0.040</td></tr><tr><td>165 to under 170</td><td>6</td><td>0.30</td><td>0.060</td></tr><tr><td>170 to under 175</td><td>5</td><td>0.25</td><td>0.050</td></tr><tr><td>175 to under 180</td><td>2</td><td>0.10</td><td>0.020</td></tr><tr><td>180 to under 185</td><td>2</td><td>0.10</td><td>0.020</td></tr></table></div>
+<p><b>Relative frequency</b> is the share of riders in a bin. <b>Density</b> is that share divided by the bin width, so each bar's area (height × width) equals its share, and all bars together have total area 1.</p>
+<div class="work"><h4>Read a probability off the bars: height from 165 to under 175</h4><p>6/20 + 5/20 = 0.30 + 0.25 = <b>0.55</b></p><p>Check by area: (0.060 × 5) + (0.050 × 5) = 0.55</p></div>
+<h3>Make the bins thinner</h3>
+<p>With 20 riders and 5 cm bins the bars look blocky. With 1,000 riders and 1 cm bins, the tops start to trace a smooth line. Keep shrinking the bins and the line becomes a curve. Probability is then the <b>area under the curve</b> over a stretch of values.</p>
+<div class="card"><h3>Watch the curve appear</h3>
+<p>Simulated heights, drawn from a bell shape with mean 170 cm and SD 7 cm.</p>
+<div class="row"><button data-sim="20,5">20 riders, 5 cm bins</button><button data-sim="1000,1">1,000 riders, 1 cm bins</button><button data-sim="20000,0.5">20,000 riders, 0.5 cm bins</button></div>
+<svg id="thin" viewBox="0 0 600 220" aria-label="Histogram of simulated heights with a smooth curve"></svg></div>
+<details><summary><span class="tag">Doubt</span>Is the curve just the histogram with the corners smoothed?</summary><p>That is a fair picture. The curve is what the histogram would converge to with unlimited data and very thin bins. It models the whole population, and the bars are one sample of it.</p></details>
+<h3>Distributions have personalities</h3>
+<div class="card"><div class="row"><button data-shape="normal">Normal: the reliable friend</button><button data-shape="skew">Skewed: the overachiever</button></div>
+<svg id="shapes" viewBox="0 0 600 170" aria-label="Sketch of a distribution shape"></svg><div class="readout" id="shapeOut" aria-live="polite"></div></div>
+</section>
+
+<section id="types">
+<h2><span>Two kinds of quantity</span>Counts or measurements?</h2>
+<p>A <b>discrete</b> quantity is counted: it takes separate values you could list, such as 0, 1, 2, 3 orders. A <b>continuous</b> quantity is measured: it can take any value in a range, such as a delivery time of 27.35 minutes. A staircase has steps you can number. A ramp has none.</p>
+<div class="tw"><table><tr><th>Question to ask</th><th>If yes</th><th>Example</th></tr><tr><td>Can you list the possible values one by one?</td><td>Discrete</td><td>Orders in an hour: 0, 1, 2, …</td></tr><tr><td>Is it measured with a ruler, clock or scale?</td><td>Continuous</td><td>Delivery time, height, weight</td></tr><tr><td>Is there a smallest step between neighbouring values?</td><td>Discrete</td><td>Rating stars: 1, 2, 3, 4, 5</td></tr></table></div>
+<div class="card"><h3>Sort it</h3><div id="sorter"></div></div>
+<div class="key"><b>Why it matters:</b> discrete quantities are drawn as separate bars and use a table of probabilities. Continuous ones are drawn as a curve and use area under it.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="pmf">
+<h2><span>Describing a distribution</span>Random variables: PMF, PDF and CDF</h2>
+<p>A <b>random variable</b> is a number that depends on a random outcome. Roll a die, and X = the number showing is one. Flip 3 coins, and X = the number of heads is another.</p>
+<h3>PMF: a probability for each value</h3>
+<p>A <b>probability mass function</b> lists every value X can take with its probability, like a recipe card.</p>
+<div class="formula">P(X = x) ≥ 0 &nbsp;&nbsp;and&nbsp;&nbsp; Σ P(X = x) = 1</div>
+<p>X is the random variable, x is one value of it, and Σ means "add over all possible values". For one fair die, P(X = x) = 1/6 for x = 1 to 6, and 6 × 1/6 = 1.</p>
+<div class="card"><h3>Heads in 3 fair coin flips</h3><p>Select a value of x to see which of the 8 equally likely outcomes give it.</p>
+<div class="row" id="coinBtns"></div><div class="row" id="outcomes"></div><svg id="pmfSvg" viewBox="0 0 600 180" aria-label="PMF of the number of heads: 1/8, 3/8, 3/8, 1/8"></svg><div class="readout" id="pmfOut" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Why do the probabilities have to add up to 1?</summary><p>The list covers everything that can happen, exactly once. Something has to occur, so the total chance is 100%. If your table adds to something else, you have missed a case or double counted one.</p></details>
+<h3>PDF: probability as area</h3>
+<p>For a continuous quantity, there are infinitely many possible values, so each exact value (170.000… cm) gets probability 0. Probability lives on a <b>stretch</b> of values and equals the area under the <b>probability density function</b> over it. A flat sheet of tin has weight; a single line drawn on it has no area and no weight.</p>
+<div class="card"><h3>A rider arrives at a random moment in a 10-minute window</h3>
+<p>Every moment is equally likely, so the density is flat at 1/10 per minute. This is the <b>uniform distribution</b>: the same density across a range.</p>
+<div class="row"><label for="ua">From minute <b id="uav"></b></label><input type="range" id="ua" min="0" max="10" step="0.5" value="2"></div>
+<div class="row"><label for="ub">To minute <b id="ubv"></b></label><input type="range" id="ub" min="0" max="10" step="0.5" value="5"></div>
+<svg id="uni" viewBox="0 0 600 170" aria-label="Flat density with a shaded interval"></svg><div class="readout" id="uniOut" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>If P(exactly 170 cm) is zero, how can someone be exactly 170 cm?</summary><p>Measured to the nearest centimetre, many people are "170 cm". That is really the stretch from 169.5 to 170.5, which has a positive area. A single point has none.</p></details>
+<h3>CDF: the running total</h3>
+<p>The <b>cumulative distribution function</b> is the chance that X is at most x. Like a cricket scoreboard after each over, it never goes down.</p>
+<div class="formula">F(x) = P(X ≤ x) &nbsp;&nbsp;·&nbsp;&nbsp; P(a &lt; X ≤ b) = F(b) − F(a)</div>
+<div class="tw"><table class="num"><tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>P(X = x)</th><td>1/6</td><td>1/6</td><td>1/6</td><td>1/6</td><td>1/6</td><td>1/6</td></tr><tr><th>F(x)</th><td>1/6</td><td>2/6</td><td>3/6</td><td>4/6</td><td>5/6</td><td>6/6 = 1</td></tr></table></div>
+<div class="card"><h3>Die CDF staircase</h3>
+<div class="row"><label for="ca">a = <b id="cav"></b></label><input type="range" id="ca" min="0" max="6" value="2"></div>
+<div class="row"><label for="cb">b = <b id="cbv"></b></label><input type="range" id="cb" min="0" max="6" value="5"></div>
+<svg id="cdf" viewBox="0 0 600 220" aria-label="Staircase chart of the die CDF"></svg><div class="readout" id="cdfOut" aria-live="polite"></div></div>
+<p>For a continuous variable, F(x) is the area under the curve to the left of x. This is what scipy's <code>cdf</code> returns.</p>
+</section>
+
+<section id="ev">
+<h2><span>The long run</span>Expected value</h2>
+<p>The <b>expected value</b> is the average you would get over a very large number of repeats. Each value is weighted by how likely it is.</p>
+<div class="formula">E(X) = Σ x × P(X = x)</div>
+<p>Consider a dice bet. You pay ₹10 to roll a die. A 6 wins ₹30, a 4 or 5 wins ₹12, and a 1, 2 or 3 wins nothing.</p>
+<div class="tw"><table class="num"><tr><th>Payoff</th><th>Probability</th><th>Payoff × probability</th></tr><tr><td>₹30</td><td>1/6</td><td>5</td></tr><tr><td>₹12</td><td>2/6</td><td>4</td></tr><tr><td>₹0</td><td>3/6</td><td>0</td></tr><tr><th colspan="2">E(payoff)</th><th>₹9</th></tr></table></div>
+<p>You paid ₹10, so the expected gain is 9 − 10 = <b>−₹1 per game</b>. Over 100 games the average loss is about ₹100.</p>
+<div class="card"><h3>Play the bet</h3><div class="row"><button data-play="1">Play 1</button><button data-play="100">Play 100</button><button data-play="1000">Play 1,000</button><button id="evReset">Reset</button></div>
+<svg id="evSvg" viewBox="0 0 600 220" aria-label="Running average gain per game compared with the expected value of minus 1"></svg><div class="readout" id="evOut" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Can the expected value be a number that can never happen?</summary><p>Yes. The average of one die roll is 3.5, which no roll can show. It describes the long-run average, not a single outcome.</p></details>
+<div class="key"><b>Interview favourite:</b> "Would you play this game?" The answer is the expected value, and the work is the weighted sum.</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="binom">
+<h2><span>Counting successes</span>Bernoulli and binomial</h2>
+<p>A <b>Bernoulli trial</b> is one yes-or-no try, such as a delivery that is on time or late, with success probability p and failure probability 1 − p.</p>
+<p>A <b>binomial</b> variable counts successes in n such trials. Three questions identify it: is the number of trials fixed, is each trial yes or no, and does p stay the same, with independent trials?</p>
+<h3>Building the formula</h3>
+<p>In 3 fair flips, exactly 2 heads happens in 3 patterns (HHT, HTH, THH), each with probability 1/8, so P(X = 2) = 3/8. In general, any one pattern with k successes has probability p<sup>k</sup>(1 − p)<sup>n−k</sup>, and the number of patterns is nCk, the combination formula from Class 1.</p>
+<div class="formula">P(X = k) = nCk × p<sup>k</sup> × (1 − p)<sup>n−k</sup> &nbsp;&nbsp;·&nbsp;&nbsp; E(X) = n × p</div>
+<p>n is the number of trials, k the number of successes, p the chance of success on one trial, and nCk = n! ÷ (k!(n − k)!). The mean is n × p because the count is n Bernoulli trials added up, each worth p on average.</p>
+<div class="card"><h3>Binomial explorer</h3>
+<div class="row"><button data-bp="4,0.5,2">4 coin flips</button><button data-bp="5,0.2,2">5 deliveries, p = 0.2</button><button data-bp="10,0.5,5">10 coin flips</button></div>
+<div class="row"><label for="bn">n = <b id="bnv"></b></label><input type="range" id="bn" min="1" max="30" value="5"></div>
+<div class="row"><label for="bpp">p = <b id="bpv"></b></label><input type="range" id="bpp" min="0.05" max="0.95" step="0.05" value="0.2"></div>
+<div class="row"><label for="bk">k = <b id="bkv"></b></label><input type="range" id="bk" min="0" max="30" value="2"></div>
+<svg id="bSvg" viewBox="0 0 600 220" aria-label="Binomial probabilities"></svg><div class="readout" id="bOut" aria-live="polite"></div></div>
+<div class="work"><h4>4 fair coin flips: every pattern has probability 1/16</h4><p>k = 0, 1, 2, 3, 4 gives 1/16, 4/16, 6/16, 4/16, 1/16. Total 16/16 = 1. E(X) = 4 × 1/2 = 2.</p></div>
+<div class="work"><h4>5 deliveries, each late with probability 0.2</h4><p>P(exactly 2 late) = 5C2 × 0.2² × 0.8³ = 10 × 0.04 × 0.512 = <b>0.2048</b></p><p>P(at least 1 late) = 1 − 0.8⁵ = 1 − 0.32768 = <b>0.6723</b></p><p>E(late) = 5 × 0.2 = 1</p></div>
+<details><summary><span class="tag">Doubt</span>Why is it nCk and not nPk?</summary><p>The k successes can fall on any of the n trials, and the ordering inside that group does not create a new pattern. We want the number of different groups of k trials, which is a combination.</p></details>
+<div class="key"><b>"At least one" shortcut:</b> use the complement, 1 minus the chance of none.</div>
+</section>
+
+<section id="pois">
+<h2><span>Counting events</span>Poisson: orders per hour</h2>
+<p>The <b>Poisson</b> distribution counts events in a fixed interval of time or space, when they arrive independently at a steady average rate: orders per hour, calls per minute, typos per page. Its one parameter λ (lambda) is the average number of events per interval. There is no fixed number of trials, so the count has no upper limit.</p>
+<div class="formula">P(X = k) = <span class="frac"><span>e<sup>−λ</sup> × λ<sup>k</sup></span><span>k!</span></span> &nbsp;&nbsp;·&nbsp;&nbsp; E(X) = λ</div>
+<p>k is the count (0, 1, 2, …), e is about 2.718 and k! is k factorial. The derivation is in <a href="#deep">Going deeper</a>.</p>
+<div class="card"><h3>QuickBite order explorer</h3>
+<div class="row"><label for="pl">λ = <b id="plv"></b> orders per hour</label><input type="range" id="pl" min="0.5" max="12" step="0.5" value="4"></div>
+<div class="row"><label for="pk">k = <b id="pkv"></b></label><input type="range" id="pk" min="0" max="24" value="2"></div>
+<svg id="pSvg" viewBox="0 0 600 220" aria-label="Poisson probabilities"></svg><div class="readout" id="pOut" aria-live="polite"></div></div>
+<div class="work"><h4>λ = 4 orders per hour, e<sup>−4</sup> = 0.0183</h4><p>P(0) = 0.0183, a dead hour roughly 1.8% of the time</p><p>P(2) = 0.0183 × 16 / 2 = 0.1465</p><p>P(4) = 0.0183 × 256 / 24 = 0.1954</p><p>P(at most 2) = e<sup>−4</sup> × (1 + 4 + 8) = <b>0.2381</b></p></div>
+<details><summary><span class="tag">Doubt</span>How do I tell Poisson from binomial?</summary><p>Ask whether there is a fixed number of trials. 20 deliveries, each with a chance of lateness, is binomial. Orders arriving over an hour, with no cap, is Poisson.</p></details>
+
+<h3>Check the formulas by simulation</h3>
+<p>From the formula, P(exactly 5 heads in 10 flips) = 252/1024 = 0.2461 (10C5 = 252), and P(4 orders in an hour) = 0.1954. A simulation of 10,000 runs should agree to about half a percentage point.</p>
+<div class="card"><div class="row"><button class="solid" id="runSim">Run 10,000 rounds and 10,000 hours</button></div><div id="runOut" aria-live="polite"></div></div>
+<details><summary>See the Python version and its output</summary>
+<pre><code>import numpy as np
+rng = np.random.default_rng(42)
+
+heads  = rng.binomial(n=10, p=0.5, size=10_000)    # 10,000 rounds of 10 coin flips
+orders = rng.poisson(lam=4, size=10_000)           # 10,000 hours, 4 orders per hour on average
+
+print("P(exactly 5 heads in 10 flips):", (heads == 5).mean(), "| hand: 252/1024 =", round(252 / 1024, 4))
+print("average heads per round       :", heads.mean(), "| n x p = 5")
+print("P(exactly 4 orders in an hour):", (orders == 4).mean(), "| hand: 0.1954")
+print("average orders per hour       :", orders.mean(), "| lambda = 4")</code></pre>
+<pre class="out"><code>P(exactly 5 heads in 10 flips): 0.2486 | hand: 252/1024 = 0.2461
+average heads per round       : 4.9857 | n x p = 5
+P(exactly 4 orders in an hour): 0.196 | hand: 0.1954
+average orders per hour       : 4.0135 | lambda = 4</code></pre>
+<p>The gaps are sampling noise. A different seed gives slightly different values around the same hand answers.</p></details>
+
+<h3>AI check 1: picking the distribution</h3>
+<div class="card"><p><b>Prompt:</b> "A QuickBite rider delivers 20 orders in a shift. Each order is late with probability 0.1, independently. Which distribution models the number of late orders, and what is the chance of no late orders?"</p>
+<p><b>AI reply:</b> "Late deliveries are rare events, so use a Poisson distribution with λ = 20 × 0.1 = 2. The probability of no late orders is e<sup>−2</sup> = 0.135."</p>
+<details><summary>Check the three conditions, not the mean</summary>
+<p>Fixed number of trials? Yes, 20. Yes or no each time? Yes. Same p and independent? Yes, 0.1. So the count is <b>Binomial(20, 0.1)</b> and P(no late orders) = 0.9²⁰ = <b>0.1216</b>, not 0.1353. Poisson also gives a small chance to 21 or more late orders, which cannot happen.</p>
+<svg id="ai1" viewBox="0 0 600 220" aria-label="Side by side bars of Binomial 20, 0.1 and Poisson 2"></svg>
+<div class="legend"><span><i style="background:var(--mint-d)"></i>Binomial(20, 0.1): correct</span><span><i style="background:var(--pink);border:2px dashed var(--pink-d)"></i>Poisson(2): AI's choice</span></div>
+<p>Two different distributions can share a mean. The mean does not say whether the count has a ceiling.</p></details></div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="normal">
+<h2><span>The bell curve</span>The normal distribution and 68-95-99.7</h2>
+<p>The <b>normal distribution</b> is symmetric around its centre: most values sit near the middle and far values are rare. Two numbers describe it: <b>μ</b> (mu), the mean at the centre, and <b>σ</b> (sigma), the standard deviation, which says how spread out the values are. Think of σ as the typical distance of a person from the mean height. Its formula comes in Class 4; for now it is given.</p>
+<p>Take rider heights as roughly normal with μ = 170 cm and σ = 7 cm.</p>
+<div class="card"><h3>Empirical rule explorer</h3><div class="row" id="ruleBtns"></div><svg id="rule" viewBox="0 0 600 220" aria-label="Normal curve with shaded region"></svg><div class="readout" id="ruleOut" aria-live="polite"></div></div>
+<div class="tw"><table class="num"><tr><th>Range</th><th>Heights (cm)</th><th>Rule of thumb</th><th>Exact</th></tr><tr><td>μ ± 1σ</td><td>163 to 177</td><td>about 68%</td><td>68.27%</td></tr><tr><td>μ ± 2σ</td><td>156 to 184</td><td>about 95%</td><td>95.45%</td></tr><tr><td>μ ± 3σ</td><td>149 to 191</td><td>about 99.7%</td><td>99.73%</td></tr></table></div>
+<details><summary><span class="tag">Doubt</span>Is the rule exactly 68, 95 and 99.7?</summary><p>It is a rounded rule of thumb. The exact shares are in the table above. These exact shares hold only for a normal distribution, so check the shape before using them.</p></details>
+<details><summary><span class="tag">Doubt</span>Is everything bell-shaped?</summary><p>No. Incomes and delivery times are often skewed with a long right tail, and the rule does not apply to them. It needs a roughly symmetric, bell-shaped distribution.</p></details>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="z">
+<h2><span>How unusual?</span>Z-scores</h2>
+<p>A <b>z-score</b> says how many standard deviations a value is from the mean. Think of it as distance in "strides": z = 2 means two strides above average, where one stride is one SD.</p>
+<div class="formula">z = <span class="frac"><span>x − μ</span><span>σ</span></span> &nbsp;&nbsp;·&nbsp;&nbsp; x = μ + z × σ</div>
+<p>Subtracting μ gives the distance from the mean, and dividing by σ measures it in standard deviations. The units cancel, so z has none.</p>
+<div class="card"><h3>Z-score explorer: heights, μ = 170, σ = 7</h3>
+<div class="row"><label for="zx">Height <b id="zxv"></b> cm</label><input type="range" id="zx" min="149" max="191" step="0.5" value="184"></div>
+<svg id="zSvg" viewBox="0 0 600 220" aria-label="Normal curve shaded to the left of the chosen height"></svg><div class="readout" id="zOut" aria-live="polite"></div></div>
+<div class="work"><h4>Worked values</h4><p>184 cm: z = 14/7 = 2 · 163 cm: z = −7/7 = −1</p><p>170 cm: z = 0 · 191 cm: z = 21/7 = 3</p><p>Reverse: z = 1.5 gives x = 170 + 1.5 × 7 = 180.5 cm</p></div>
+<p>A negative z is below the mean. By the empirical rule, |z| above 2 puts a value in the outer 5%, and above 3 in the outer 0.3%.</p>
+<h3>Comparing across scales: whose innings was better?</h3>
+<div class="tw"><table class="num"><tr><th>Batter</th><th>Score</th><th>League mean</th><th>League SD</th><th>z</th></tr><tr><td>A</td><td>68</td><td>40</td><td>14</td><td class="hl">2.0</td></tr><tr><td>B</td><td>90</td><td>60</td><td>20</td><td>1.5</td></tr></table></div>
+<svg viewBox="0 0 600 100" role="img" aria-label="Number line of z-scores: batter B at 1.5 and batter A at 2.0"><line x1="40" x2="560" y1="55" y2="55" stroke="#6b5562" stroke-width="2"/><g text-anchor="middle"><text x="40" y="78">z = −1</text><text x="170" y="78">0 (average)</text><text x="300" y="78">1</text><text x="430" y="78">2</text><text x="560" y="78">3</text><circle cx="365" cy="55" r="10" fill="#9d2f5a"/><text x="365" y="35">B: 90 runs</text><circle cx="430" cy="55" r="10" fill="#1f6b52"/><text x="445" y="18">A: 68 runs</text></g></svg>
+<p>A's innings is more unusual, even though 90 is the bigger score.</p>
+<details><summary><span class="tag">Doubt</span>Can a z-score be negative?</summary><p>Yes. It means the value is below the mean. At 163 cm, z = −1: one standard deviation shorter than average.</p></details>
+<div class="key"><b>Habit to build:</b> subtract the mean, divide by the SD, read the result as strides from average. Z-scores return in Class 4 for spotting outliers.</div>
+
+<h3>Mini-lab: scipy instead of z-tables</h3>
+<p><code>scipy.stats</code> does the table lookup in one call. Four functions cover almost everything:</p>
+<div class="tw"><table><tr><th>Function</th><th>Gives</th></tr><tr><td><code>pmf</code></td><td>Probability of one value</td></tr><tr><td><code>cdf</code></td><td>Probability up to a value</td></tr><tr><td><code>sf</code></td><td>Probability above a value (1 − cdf)</td></tr><tr><td><code>ppf</code></td><td>The value that cuts off a given probability (reverse of cdf)</td></tr></table></div>
+<div class="card"><h3>Five questions, checked against hand work</h3><div class="row" id="qBtns"></div><pre><code id="qCode"></code></pre><pre class="out"><code id="qRes"></code></pre><svg id="qSvg" viewBox="0 0 600 220" aria-label="Picture of the selected probability"></svg><div class="readout" id="qOut" aria-live="polite"></div></div>
+<details><summary>See the full script and output</summary>
+<pre><code>from scipy.stats import binom, poisson, norm
+
+print("Q1  P(X = 2), Binomial(n=5, p=0.2)     :", round(binom.pmf(2, 5, 0.2), 4))
+print("Q2  P(X &lt;= 2), Poisson(lambda=4)       :", round(poisson.cdf(2, 4), 4))
+print("Q3  P(H &gt; 184), Normal(170, 7)         :", round(norm.sf(184, 170, 7), 4))
+print("Q4  P(163 &lt; H &lt; 177), Normal(170, 7)   :", round(norm.cdf(177, 170, 7) - norm.cdf(163, 170, 7), 4))
+print("Q5  height cut-off for the top 5%      :", round(norm.ppf(0.95, 170, 7), 1), "cm")</code></pre>
+<pre class="out"><code>Q1  P(X = 2), Binomial(n=5, p=0.2)     : 0.2048
+Q2  P(X &lt;= 2), Poisson(lambda=4)       : 0.2381
+Q3  P(H &gt; 184), Normal(170, 7)         : 0.0228
+Q4  P(163 &lt; H &lt; 177), Normal(170, 7)   : 0.6827
+Q5  height cut-off for the top 5%      : 181.5 cm</code></pre></details>
+<div class="quiz card" data-q="4"></div>
+
+<h3>AI check 2: a wrong scale</h3>
+<div class="card"><p><b>Prompt:</b> "Rider heights are roughly normal with a mean of 170 cm and a standard deviation of 7 cm. Write scipy code for the probability that a rider is at most 177 cm."</p>
+<p><b>AI reply:</b> "Use <code>norm.cdf(177, 170, 49)</code>, where 49 is the variance (7 squared). The answer is 0.557, so about 56% of riders are at most 177 cm."</p>
+<details><summary>The code runs. Why is it wrong?</summary>
+<p>By hand: z = (177 − 170)/7 = 1. Below the mean is 50%, mean to +1 SD is 34%, so P(at most 177) is about <b>84%</b>.</p>
+<svg id="ai2" viewBox="0 0 600 220" aria-label="A narrow correct curve with SD 7 and a very wide wrong curve with SD 49"></svg>
+<div class="legend"><span><i style="background:var(--mint-d)"></i>SD = 7 (correct)</span><span><i style="background:var(--pink);border:2px dashed var(--pink-d)"></i>SD = 49 (AI)</span></div>
+<p>The third argument of <code>norm.cdf</code> is the standard deviation, not the variance. With 49 the curve is seven times too wide, so 177 looks only 7/49 = 0.14 SDs above the mean.</p></details></div>
+<div class="key"><b>Habit to carry forward:</b> before trusting AI-written probability code, compute z by hand and compare with the empirical rule. Running without error only proves the syntax.</div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>Means and variances of distributions</h3>
+<p>The <b>variance</b> is the expected squared distance from the mean, Var(X) = E[(X − μ)²]. The standard deviation σ is its square root.</p>
+<div class="tw"><table><tr><th>Distribution</th><th>Mean</th><th>Variance</th></tr><tr><td>Bernoulli(p)</td><td>p</td><td>p(1 − p)</td></tr><tr><td>Binomial(n, p)</td><td>np</td><td>np(1 − p)</td></tr><tr><td>Poisson(λ)</td><td>λ</td><td>λ</td></tr><tr><td>Uniform on a to b</td><td>(a + b)/2</td><td>(b − a)²/12</td></tr><tr><td>Normal(μ, σ)</td><td>μ</td><td>σ²</td></tr></table></div>
+<h3>Poisson as the limit of the binomial</h3>
+<p>Cut an hour into n tiny slices. Let each slice hold an order with probability p = λ/n. The count is Binomial(n, λ/n). As n grows, it approaches Poisson(λ).</p>
+<div class="card"><div class="row"><label for="ln">Slices n = <b id="lnv"></b> (λ = 4)</label><input type="range" id="ln" min="0" max="5" value="0"></div><svg id="lim" viewBox="0 0 600 220" aria-label="Binomial bars approaching Poisson bars"></svg>
+<div class="legend"><span><i style="background:var(--mint-d)"></i>Binomial(n, 4/n)</span><span><i style="background:var(--pink);border:2px dashed var(--pink-d)"></i>Poisson(4)</span></div><div class="readout" id="limOut" aria-live="polite"></div></div>
+<details><summary>Derive the Poisson PMF step by step</summary>
+<div class="work"><h4>1. Start with the binomial, p = λ/n</h4><p>P(X = k) = nCk (λ/n)<sup>k</sup> (1 − λ/n)<sup>n−k</sup></p></div>
+<div class="work"><h4>2. Regroup</h4><p>= [n(n−1)…(n−k+1) / n<sup>k</sup>] × (λ<sup>k</sup>/k!) × (1 − λ/n)<sup>n</sup> × (1 − λ/n)<sup>−k</sup></p></div>
+<div class="work"><h4>3. Let n grow very large, keeping k and λ fixed</h4><p>The bracket tends to 1. (1 − λ/n)<sup>n</sup> tends to e<sup>−λ</sup>. (1 − λ/n)<sup>−k</sup> tends to 1.</p></div>
+<div class="work"><h4>4. Result</h4><p><b>P(X = k) = e<sup>−λ</sup> λ<sup>k</sup> / k!</b></p></div></details>
+<h3>The normal PDF</h3>
+<div class="formula">f(x) = <span class="frac"><span>1</span><span>σ√(2π)</span></span> e<sup>−(x − μ)² / (2σ²)</sup></div>
+<p>The exponent is −z²/2, so density falls as a value gets more strides from the mean. The front factor makes the total area 1.</p>
+<div class="card"><div class="row"><label for="nm">μ = <b id="nmv"></b></label><input type="range" id="nm" min="155" max="185" value="170"></div><div class="row"><label for="ns">σ = <b id="nsv"></b></label><input type="range" id="ns" min="4" max="15" value="7"></div><svg id="npdf" viewBox="0 0 600 220" aria-label="Normal curve with adjustable mean and standard deviation, compared with mean 170 and SD 7"></svg><p>μ slides the curve. σ stretches it and lowers the peak. The dashed curve is μ = 170, σ = 7.</p></div>
+<h3>Self-study: two more distributions</h3>
+<details><summary>Geometric: how many trials until the first success?</summary><p>With independent trials and success probability p: P(X = k) = (1 − p)<sup>k−1</sup> p for k = 1, 2, 3, … Mean = 1/p, variance = (1 − p)/p².</p><p><b>Example:</b> with each delivery late with probability 0.2, P(first late one is the 3rd) = 0.8² × 0.2 = 0.128. On average the first late delivery is the 5th.</p></details>
+<details><summary>Exponential: how long until the next event?</summary><p>When events arrive as a Poisson process with rate λ, the waiting time T has density f(t) = λe<sup>−λt</sup> for t ≥ 0, with P(T &gt; t) = e<sup>−λt</sup>. Mean = 1/λ, variance = 1/λ².</p><p><b>Example:</b> at 4 orders per hour, the average wait is 1/4 hour = 15 minutes, and P(no order in the next half hour) = e<sup>−2</sup> = 0.1353.</p></details>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>A distribution is a shape</h3><p>A table of probabilities for counts (PMF) and area under a curve for measurements (PDF). The CDF is the running total, and the expected value is the weighted average.</p></div>
+<div class="card"><h3>Pick the right model</h3><p>Binomial counts successes in a fixed number of yes-or-no trials, with mean np. Poisson counts events per interval, with mean λ and no upper limit.</p></div>
+<div class="card"><h3>Measure how unusual</h3><p>The normal curve follows 68-95-99.7. A z-score, (x − μ)/σ, counts standard deviations from the mean, and scipy replaces the z-table.</p></div>
+<div class="key"><b>Up next, Making Numbers Talk:</b> real data, describing the centre of a dataset with the mean, median and mode, and choosing the right one.</div>
+<h3>Practice and visual resources</h3>
+<ul class="res"><li><a href="https://www.geogebra.org/m/N1WBkTzz" target="_blank" rel="noopener">GeoGebra practice applet</a></li><li><a href="https://seeing-theory.brown.edu" target="_blank" rel="noopener">Seeing Theory (Brown University)</a></li><li><a href="https://www.lock5stat.com/StatKey" target="_blank" rel="noopener">StatKey (Lock5)</a></li></ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 2 (Post-Read)</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const fmt=n=>n.toLocaleString('en-US');
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',LN='#f0d5de';
+const btn=(host,label,fn)=>{const b=el('button',label);b.onclick=()=>{press([...$(host).children],b);fn()};$(host).append(b);return b};
+const txt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const rect=(x,y,w,h,f,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,0)}" fill="${f}" ${extra}/>`;
+const pdf=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const bin=(n,p,k)=>k>n?0:C(n,k)*p**k*(1-p)**(n-k);
+const poi=(l,k)=>{let r=Math.exp(-l);for(let i=1;i<=k;i++)r*=l/i;return r};
+// histogram
+const base=[158,160,162,163,164,165,166,167,168,168,169,170,171,172,173,174,175,177,180,184];
+let H=[...base],mode='count',sel=new Set([2,3]);
+function hist(){const lo=Math.min(155,Math.floor(Math.min(...H)/5)*5),hi=Math.max(185,Math.floor(Math.max(...H)/5)*5+5),nb=(hi-lo)/5,N=H.length;
+const c=[...Array(nb)].map((_,i)=>H.filter(v=>v>=lo+5*i&&v<lo+5*i+5).length),mx=Math.max(...c),w=540/nb;let s='<line x1="40" x2="580" y1="220" y2="220" stroke="#6b5562"/>';
+c.forEach((v,i)=>{const a=lo+5*i,on=sel.has(a),h=v/mx*180,x=40+i*w;s+=`<g class="bar" tabindex="0" role="button" aria-pressed="${on}" aria-label="${a} to under ${a+5}: ${v} riders" data-a="${a}">${rect(x,20,w,200,'transparent')}${rect(x+1,220-h,w-2,h,on?P:PL,`stroke="${P}"`)}${txt(x+w/2,213-h,mode=='count'?v:(v/N/5).toFixed(3))}${txt(x,238,a)}</g>`});
+$('#hist').innerHTML=s+txt(580,238,hi)+txt(310,255,'height (cm)');
+$$('#hist .bar').forEach(g=>{const t=()=>{const a=+g.dataset.a;sel.has(a)?sel.delete(a):sel.add(a);hist();$(`#hist [data-a="${a}"]`).focus()};g.onclick=t;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();t()}}});
+const k=H.filter(v=>sel.has(Math.floor(v/5)*5)).length;$('#histOut').innerHTML=`${N} riders. Selected bins hold <b>${k}/${N} = ${(k/N).toFixed(3)}</b>.`;press($$('[data-mode]'),$(`[data-mode=${mode}]`))}
+$$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;hist()});
+$('#addH').onclick=()=>{const v=+$('#myH').value;if(v<140||v>210){$('#histOut').textContent='Enter a height between 140 and 210 cm.';return}H.push(v);sel=new Set([Math.floor(v/5)*5]);hist()};
+$('#resetH').onclick=()=>{H=[...base];sel=new Set([165,170]);$('#myH').value='';hist()};sel=new Set([165,170]);hist();
+// generic curve plot
+function curve(id,lo,hi,sets,shade,ticks,top){const X=v=>30+(v-lo)/(hi-lo)*540,mx=top||Math.max(...sets.map(([m,s])=>pdf(m,m,s))),Y=v=>190-v/mx*165;
+const path=(m,s,a,b)=>{let p=[];for(let i=0;i<=200;i++){const v=a+(b-a)*i/200;p.push(X(v)+','+Y(pdf(v,m,s)))}return p};
+let o='';(shade||[]).forEach(([a,b])=>{a=Math.max(a,lo);b=Math.min(b,hi);if(b>a)o+=`<polygon points="${X(a)},190 ${path(sets[0][0],sets[0][1],a,b).join(' ')} ${X(b)},190" fill="${ML}"/>`});
+sets.forEach(([m,s,col,dash])=>o+=`<polyline fill="none" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="7 5"':''} points="${path(m,s,lo,hi).join(' ')}"/>`);
+o+='<line x1="30" x2="570" y1="190" y2="190" stroke="#6b5562"/>';ticks.forEach(t=>o+=txt(X(t),208,t));$(id).innerHTML=o;return X}
+const TK=[149,156,163,170,177,184,191];
+// thinning
+function thin(n,w,b){press($$('[data-sim]'),b);const c={};for(let i=0;i<n;i++){const v=170+7*Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());if(v<149||v>=191)continue;const k=Math.floor((v-149)/w);c[k]=(c[k]||0)+1}
+const dens=Object.entries(c).map(([k,v])=>[+k,v/n/w]),mx=Math.max(pdf(0,0,7),...dens.map(d=>d[1]));curve('#thin',149,191,[[170,7,P]],null,TK,mx);const s=$('#thin');s.innerHTML=dens.map(([k,d])=>rect(30+k*w/42*540,190-d/mx*165,w/42*540,d/mx*165,ML,`stroke="${M}" stroke-width=".5"`)).join('')+s.innerHTML}
+$$('[data-sim]').forEach(b=>b.onclick=()=>thin(...b.dataset.sim.split(',').map(Number),b));thin(20,5,$('[data-sim]'));
+// shapes
+function shape(k){press($$('[data-shape]'),$(`[data-shape=${k}]`));let p=[];for(let i=0;i<=200;i++){const t=i/200,v=k=='normal'?Math.exp(-(((t-.5)/.14)**2)/2):(t*9)*Math.exp(1-t*9)*(1);p.push(30+540*t+','+(150-v*125))}
+$('#shapes').innerHTML=`<polygon points="30,150 ${p.join(' ')} 570,150" fill="${k=='normal'?ML:PL}" stroke="${k=='normal'?M:P}" stroke-width="2"/>`+txt(300,167,'illustrative sketch');
+$('#shapeOut').textContent=k=='normal'?'Most values sit near the middle, the two sides mirror each other, and extreme values are rare.':'Most values are modest and a few are huge. Delivery times and incomes often behave this way: a few very long deliveries or very high salaries stretch the right side.'}
+$$('[data-shape]').forEach(b=>b.onclick=()=>shape(b.dataset.shape));shape('normal');
+// sorter
+[['Orders in an hour','Discrete'],['Delivery time','Continuous'],['Star rating from 1 to 5','Discrete'],['Rider weight','Continuous'],['Heads in 10 flips','Discrete'],['Rider height','Continuous']].forEach(([q,a])=>{const r=el('div',null,'row'),s=el('span',q),o=el('span');s.style.minWidth='200px';o.setAttribute('aria-live','polite');r.append(s);['Discrete','Continuous'].forEach(c=>{const b=el('button',c);b.onclick=()=>{press([...r.querySelectorAll('button')],b);o.textContent=c==a?'✓ Yes':'✗ Try the other'};r.append(b)});r.append(o);$('#sorter').append(r)});
+// pmf
+const outs=['HHH','HHT','HTH','HTT','THH','THT','TTH','TTT'];
+function pm(x){const o=$('#outcomes');o.innerHTML='';let n=0;outs.forEach(t=>{const h=[...t].filter(c=>c=='H').length,c=el('code',t);if(h==x){c.style.background=ML;c.style.fontWeight=700;n++}o.append(c)});
+$('#pmfSvg').innerHTML=[1,3,3,1].map((v,i)=>rect(90+i*115,150-v*40,75,v*40,i==x?P:PL)+txt(127+i*115,142-v*40,v+'/8')+txt(127+i*115,170,'x = '+i)).join('');$('#pmfOut').innerHTML=`P(X = ${x}) = <b>${n}/8</b>. All four add to 1/8 + 3/8 + 3/8 + 1/8 = 1.`}
+[0,1,2,3].forEach(x=>btn('#coinBtns',x+' heads',()=>pm(x)));$('#coinBtns').children[2].click();
+// uniform
+function uni(){let a=+$('#ua').value,b=+$('#ub').value;$('#uav').textContent=a;$('#ubv').textContent=b;const l=Math.min(a,b),h=Math.max(a,b),X=v=>40+v*52;
+let s=rect(40,50,520,90,'#fff',`stroke="${P}" stroke-width="2"`)+rect(X(l),50,(h-l)*52,90,ML)+txt(300,40,'height = 1/10 per minute');for(let i=0;i<=10;i++)s+=txt(X(i),160,i);$('#uni').innerHTML=s;
+$('#uniOut').innerHTML=`P(arrives between minute ${l} and ${h}) = ${h-l} × 1/10 = <b>${((h-l)/10).toFixed(2)}</b>${h==l?'. A single instant has width 0, so probability 0.':''}`}
+$('#ua').oninput=$('#ub').oninput=uni;uni();
+// cdf
+function cd(){let a=+$('#ca').value,b=+$('#cb').value;$('#cav').textContent=a;$('#cbv').textContent=b;const l=Math.min(a,b),h=Math.max(a,b),X=v=>50+v*75,Y=v=>190-v*27;let s='';
+for(let i=0;i<=6;i++)s+=`<line x1="50" x2="575" y1="${Y(i)}" y2="${Y(i)}" stroke="${LN}"/>`+txt(40,Y(i)+4,i+'/6','end')+txt(X(i),210,i);
+for(let i=0;i<=6;i++){const on=i==l||i==h;s+=`<line x1="${X(i)}" x2="${i<6?X(i+1):575}" y1="${Y(i)}" y2="${Y(i)}" stroke="${on?M:P}" stroke-width="${on?7:3}"/><circle cx="${X(i)}" cy="${Y(i)}" r="4" fill="${P}"/>`}
+$('#cdf').innerHTML=s;$('#cdfOut').innerHTML=`P(${l} &lt; X ≤ ${h}) = F(${h}) − F(${l}) = ${h}/6 − ${l}/6 = <b>${h-l}/6</b>`}
+$('#ca').oninput=$('#cb').oninput=cd;cd();
+// expected value
+let g=0,tot=0,av=[];
+function ev(){const N=Math.max(g,20),X=i=>45+530*i/N,Y=v=>110-Math.max(-10,Math.min(20,v))*5.5+20;let s='';[-10,-1,0,10,20].forEach(v=>s+=`<line x1="45" x2="575" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==-1?M:LN}" ${v==-1?'stroke-dasharray="7 4" stroke-width="2"':''}/>`+(v!=0?txt(40,Y(v)+4,v,'end'):''));
+if(g)s+=`<polyline fill="none" stroke="${P}" stroke-width="2" points="${av.map((v,i)=>X(i+1)+','+Y(v)).join(' ')}"/>`;$('#evSvg').innerHTML=s+txt(575,212,N+' games','end')+txt(310,14,'average gain per game (₹); dashed line = −1');
+$('#evOut').innerHTML=g?`${fmt(g)} games, total gain ₹${fmt(tot)}, average <b>₹${(tot/g).toFixed(2)}</b> per game.`:'No games yet.'}
+$$('[data-play]').forEach(b=>b.onclick=()=>{for(let i=0;i<+b.dataset.play&&g<20000;i++){const d=1+Math.floor(Math.random()*6);tot+=(d==6?30:d>=4?12:0)-10;g++;av.push(tot/g)}ev()});$('#evReset').onclick=()=>{g=tot=0;av=[];ev()};ev();
+// discrete bars
+function bars(id,series,sel,max){const n=series[0].length,w=540/n,mx=max||Math.max(...series.flat());let s='<line x1="30" x2="570" y1="190" y2="190" stroke="#6b5562"/>';
+for(let k=0;k<n;k++){series.forEach((a,j)=>{const bw=(w-3)/series.length,h=a[k]/mx*165,col=series.length==1?(sel(k)?P:PL):(j?PL:M);s+=`<g><title>k = ${k}: ${a[k].toFixed(4)}</title>${rect(30+k*w+1+j*bw,190-h,bw,h,col,j||series.length==1?`stroke="${P}" ${j?'stroke-dasharray="4 2"':''}`:'')}</g>`});if(n<=16||k%2==0)s+=txt(30+k*w+w/2,208,k);if(series.length==1&&sel(k))s+=txt(30+k*w+w/2,183-series[0][k]/mx*165,series[0][k].toFixed(3))}$(id).innerHTML=s+txt(570,20,'probability by count k','end')}
+function bi(){const n=+$('#bn').value,p=+$('#bpp').value;$('#bk').max=n;const k=Math.min(+$('#bk').value,n);$('#bnv').textContent=n;$('#bpv').textContent=p;$('#bkv').textContent=k;const a=[...Array(n+1)].map((_,i)=>bin(n,p,i));bars('#bSvg',[a],i=>i==k);
+$('#bOut').innerHTML=`P(X = ${k}) = <b>${a[k].toFixed(4)}</b><br>P(at least 1) = 1 − (1 − p)<sup>n</sup> = ${(1-a[0]).toFixed(4)}<br>E(X) = n × p = ${+(n*p).toFixed(2)}`}
+['#bn','#bpp','#bk'].forEach(i=>$(i).oninput=bi);$$('[data-bp]').forEach(b=>b.onclick=()=>{const[n,p,k]=b.dataset.bp.split(',');$('#bn').value=n;$('#bpp').value=p;$('#bk').max=n;$('#bk').value=k;bi()});bi();
+function po(){const l=+$('#pl').value,k=+$('#pk').value;$('#plv').textContent=l;$('#pkv').textContent=k;const n=Math.max(13,Math.ceil(l+4*Math.sqrt(l)),k+1),a=[...Array(n)].map((_,i)=>poi(l,i));bars('#pSvg',[a],i=>i==k);let c=0;for(let i=0;i<=k;i++)c+=poi(l,i);
+$('#pOut').innerHTML=`P(X = ${k}) = <b>${poi(l,k).toFixed(4)}</b><br>P(at most ${k}) = ${c.toFixed(4)}<br>E(X) = λ = ${l}. The chart is cut off at the right; the counts have no upper limit.`}
+$('#pl').oninput=$('#pk').oninput=po;po();
+$('#runSim').onclick=()=>{let h5=0,hs=0,o4=0,os=0;for(let i=0;i<1e4;i++){let h=0;for(let j=0;j<10;j++)h+=Math.random()<.5;h5+=h==5;hs+=h;let k=0,t=Math.random(),L=Math.exp(-4);while(t>L){t*=Math.random();k++}o4+=k==4;os+=k}
+$('#runOut').innerHTML=`<div class="tw"><table class="num"><tr><th></th><th>Simulated now</th><th>Theory</th></tr><tr><td>P(5 heads in 10)</td><td>${(h5/1e4).toFixed(4)}</td><td>0.2461</td></tr><tr><td>Average heads</td><td>${(hs/1e4).toFixed(3)}</td><td>5</td></tr><tr><td>P(4 orders in an hour)</td><td>${(o4/1e4).toFixed(4)}</td><td>0.1954</td></tr><tr><td>Average orders</td><td>${(os/1e4).toFixed(3)}</td><td>4</td></tr></table></div>`};
+bars('#ai1',[[...Array(10)].map((_,k)=>bin(20,.1,k)),[...Array(10)].map((_,k)=>poi(2,k))],()=>false);
+// empirical rule
+[['± 1σ',[[163,177]],'163 to 177 cm holds <b>about 68%</b>.'],['± 2σ',[[156,184]],'156 to 184 cm holds <b>about 95%</b>.'],['± 3σ',[[149,191]],'149 to 191 cm holds <b>about 99.7%</b>.'],['Tails beyond 2σ',[[149,156],[184,191]],'100% − 95% = 5%, split equally: <b>2.5%</b> below 156 and <b>2.5%</b> above 184. (The curve continues past the edges shown.)'],['Below 177',[[149,177]],'50% (left of the mean) + 34% (mean to +1σ) = <b>84%</b>.'],['Above 177',[[177,191]],'100% − 84% = <b>16%</b>.']].forEach(([l,r,m])=>btn('#ruleBtns',l,()=>{curve('#rule',149,191,[[170,7,P]],r,TK);$('#ruleOut').innerHTML=m}));$('#ruleBtns').children[0].click();
+// z explorer
+function zz(){const x=+$('#zx').value,z=(x-170)/7;$('#zxv').textContent=x;const X=curve('#zSvg',149,191,[[170,7,P]],[[149,x]],TK);$('#zSvg').innerHTML+=`<line x1="${X(x)}" x2="${X(x)}" y1="25" y2="190" stroke="${M}" stroke-width="3"/>`;
+const a=Math.abs(z);$('#zOut').innerHTML=`z = (${x} − 170) / 7 = <b>${z.toFixed(2)}</b><br>At or below: ${(Phi(z)*100).toFixed(2)}% · Above: ${((1-Phi(z))*100).toFixed(2)}%<br>${a>3?'In the outer 0.3%: very unusual.':a>2?'In the outer 5%: unusual.':a==2?'Exactly 2 SDs from the mean: at the edge of the middle 95%.':z==0?'Exactly average.':'Within 2 SDs of the mean: not unusual.'}`}
+$('#zx').oninput=zz;zz();
+// scipy lab
+const Q=[['Q1','binom.pmf(2, 5, 0.2)','0.2048','Matches the hand result 0.2048.',()=>bars('#qSvg',[[0,1,2,3,4,5].map(k=>bin(5,.2,k))],k=>k==2)],
+['Q2','poisson.cdf(2, 4)','0.2381','Matches the hand result 0.2381.',()=>bars('#qSvg',[[...Array(12)].map((_,k)=>poi(4,k))],k=>k<=2)],
+['Q3','norm.sf(184, 170, 7)','0.0228','The rule gave 2.5% above 184. scipy says 2.28%, because the rule rounds 95.45% down to 95%. Outside 2 SDs is 4.55%, or 2.28% per tail.',()=>curve('#qSvg',149,191,[[170,7,P]],[[184,191]],TK)],
+['Q4','norm.cdf(177, 170, 7) - norm.cdf(163, 170, 7)','0.6827','The rule gave 68%. scipy says 68.27%.',()=>curve('#qSvg',149,191,[[170,7,P]],[[163,177]],TK)],
+['Q5','norm.ppf(0.95, 170, 7)','181.5 cm','The top 5% starts about 1.645 SDs above the mean: 170 + 1.645 × 7 = 181.5 cm.',()=>curve('#qSvg',149,191,[[170,7,P]],[[181.5,191]],[149,156,163,170,181.5,191])]];
+Q.forEach(([l,c,r,m,d])=>btn('#qBtns',l,()=>{$('#qCode').textContent=c;$('#qRes').textContent=r;$('#qOut').textContent=m;d()}));$('#qBtns').children[0].click();
+const X2=curve('#ai2',100,240,[[170,7,M],[170,49,P,1]],null,[100,121,170,177,219,240]);$('#ai2').innerHTML+=`<line x1="${X2(177)}" x2="${X2(177)}" y1="20" y2="190" stroke="#33232d" stroke-dasharray="3 3"/>`+txt(X2(177)+6,30,'177 cm','start');
+// limit
+const NS=[8,10,20,50,200,1000];function lm(){const n=NS[+$('#ln').value];$('#lnv').textContent=n;bars('#lim',[[...Array(12)].map((_,k)=>bin(n,4/n,k)),[...Array(12)].map((_,k)=>poi(4,k))],()=>false,.3);$('#limOut').innerHTML=`P(X = 4): Binomial = <b>${bin(n,4/n,4).toFixed(4)}</b>, Poisson = <b>0.1954</b>`}$('#ln').oninput=lm;lm();
+function np(){const m=+$('#nm').value,s=+$('#ns').value;$('#nmv').textContent=m;$('#nsv').textContent=s;curve('#npdf',130,210,[[m,s,P],[170,7,M,1]],null,[130,140,150,160,170,180,190,200,210],pdf(0,0,4))}$('#nm').oninput=$('#ns').oninput=np;np();
+// quizzes
+const QZ=[["Which of the following is a continuous random variable?", ["The number of orders QuickBite receives in an hour.", "The number of heads in 10 coin flips.", "The time a delivery takes, which can be any value such as 27.35 minutes.", "The star rating a customer gives, from 1 to 5."], 2, ["Orders in an hour are counted (0, 1, 2, …), so this is discrete.", "Heads in 10 flips can only be 0 to 10, so this is discrete.", "A delivery time is measured, and between any two times there is another possible time.", "A star rating takes five separate values, so this is discrete."]], ["A game pays ₹0 with probability 0.5, ₹20 with probability 0.3 and ₹50 with probability 0.2. What is the expected payoff per game?", ["₹16", "₹23.33", "₹70", "₹19"], 0, ["0 × 0.5 + 20 × 0.3 + 50 × 0.2 = 0 + 6 + 10 = ₹16.", "This is the plain average (0 + 20 + 50) ÷ 3, which ignores the probabilities.", "This adds the payoffs, which is not an average.", "This swaps two probabilities: 20 × 0.2 + 50 × 0.3 = 19."]], ["Only one of these distribution labels is correct. Which one?", ["Orders per hour at an app with an average of 4: Binomial, since each order is a yes or no event.", "Defective bulbs in a box of 10: Poisson, since defects are rare.", "Heads in 8 coin tosses: Normal, since the coin is fair.", "Customers arriving at a counter per 10 minutes at a steady average rate: Poisson."], 3, ["There is no fixed number of trials, so Poisson fits, not binomial.", "There are 10 fixed bulbs, each defective or not: binomial. Rarity alone does not make a count Poisson.", "8 fixed tosses is binomial. The normal curve is for continuous values, and heads can only be 0 to 8.", "Arrivals over an interval at a steady average rate, with no fixed number of trials, is the Poisson pattern."]], ["Delivery times are roughly normal with mean 30 minutes and SD 5 minutes. About what percentage take between 20 and 40 minutes?", ["68%", "95%", "99.7%", "47.5%"], 1, ["68% is within 1 SD: 25 to 35 minutes.", "20 to 40 is 30 ± 10, which is the mean ± 2 SDs.", "99.7% is within 3 SDs: 15 to 45 minutes.", "47.5% is one side of the mean only: 30 to 40."]], ["A student scores 82 in an exam with mean 70 and SD 8. Another scores 640 in an exam with mean 600 and SD 50. Who did relatively better?", ["The second student, because 640 is the larger score.", "Both did equally well, because both scored above their mean.", "The first student, because z = 1.5 against 0.8.", "They cannot be compared, because the exams have different scales."], 2, ["Raw scores on different scales cannot be compared directly.", "This ignores how far above the mean each one is.", "(82 − 70)/8 = 1.5 and (640 − 600)/50 = 0.8, so the first student is further above average.", "Comparing across scales is the problem z-scores solve."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
