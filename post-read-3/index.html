@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making Numbers Talk</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 3</div>
+<h1>Making Numbers Talk</h1>
+<p>How to describe the centre of a dataset with the mean, median, mode and weighted average, choose the right one, and spot when an average misleads.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#commute">The commute</a></li><li><a href="#infer">Describe vs infer</a></li><li><a href="#centre">Mean and median</a></li><li><a href="#outlier">Outliers</a></li><li><a href="#mode">Mode</a></li><li><a href="#weighted">Weighted</a></li><li><a href="#choose">Choosing</a></li><li><a href="#ai">AI check</a></li><li><a href="#drills">Drills</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="commute">
+<h2><span>Opening question</span>How long is the commute?</h2>
+<p>Here are nine commute times, in minutes, already sorted:</p>
+<div class="formula">20, 25, 30, 30, 35, 40, 45, 55, 80</div>
+<div class="card"><h3>Your manager wants one number. Which do you send?</h3>
+<div class="row" id="pickBtns"></div><svg id="pickSvg" viewBox="0 0 600 170" aria-label="Dot plot of nine commute times"></svg><div class="readout" id="pickOut" aria-live="polite">Choose a number.</div></div>
+<p>Three people can give three different numbers from the same nine values without any arithmetic mistake. They have answered slightly different questions.</p>
+<p>Now the manager asks, <em>"So how long is the commute for working professionals in your city?"</em> The first question was about people whose data you hold. This one is about people you never asked. That gap is the first big idea.</p>
+<div class="key"><b>The QuickBite story:</b> QuickBite is a food-delivery app, and you have just joined its analytics team. Its orders, delivery times, ratings and discounts are your data from here on.</div>
+</section>
+
+<section id="infer">
+<h2><span>Two jobs of statistics</span>Descriptive vs inferential</h2>
+<p><b>Descriptive statistics</b> summarise the data you actually have. <b>Inferential statistics</b> use part of the data to say something about a larger group, with some uncertainty attached.</p>
+<p>A cook tastes one spoon of sambar. "This spoon is salty" is description. "The whole pot is salty" is inference, and it is reasonable only if the pot was stirred, so that the spoon is like the rest.</p>
+<div class="card"><svg viewBox="0 0 600 200" role="img" aria-label="Diagram: a sample of 50 orders is drawn from the population of all orders, and the sample mean is used to infer the population mean">
+<ellipse cx="160" cy="100" rx="145" ry="85" style="fill:#fdeaf0;stroke:#9d2f5a;stroke-width:2"/><text x="160" y="50" text-anchor="middle" style="font-weight:700">Population: all orders</text><text x="160" y="172" text-anchor="middle">Parameter: μ</text>
+<circle cx="450" cy="100" r="62" style="fill:#cdeadd;stroke:#1f6b52;stroke-width:2"/><text x="450" y="96" text-anchor="middle" style="font-weight:700">Sample: 50</text><text x="450" y="118" text-anchor="middle">Statistic: x̄</text>
+<g style="fill:#9d2f5a"><circle cx="90" cy="90" r="5"/><circle cx="130" cy="120" r="5"/><circle cx="170" cy="85" r="5"/><circle cx="205" cy="125" r="5"/><circle cx="235" cy="95" r="5"/><circle cx="110" cy="140" r="5"/></g>
+<path d="M270 70Q340 30 398 65" style="fill:none;stroke:#9d2f5a;stroke-width:2.5"/><path d="M398 65l-14-2 8-11z" style="fill:#9d2f5a"/><text x="335" y="36" text-anchor="middle">pick at random</text>
+<path d="M398 138Q345 175 295 140" style="fill:none;stroke:#1f6b52;stroke-width:2.5;stroke-dasharray:6 4"/><path d="M295 140l14 2-8 11z" style="fill:#1f6b52"/><text x="345" y="178" text-anchor="middle">infer</text></svg></div>
+<div class="tw"><table><tr><th>Word</th><th>Meaning</th><th>QuickBite example</th><th>Symbol for its average</th></tr><tr><td><b>Population</b></td><td>Every unit you want to talk about</td><td>All orders in the period</td><td>μ (mu)</td></tr><tr><td><b>Sample</b></td><td>The part you actually measured</td><td>50 orders picked at random</td><td>x̄ (x-bar)</td></tr><tr><td><b>Parameter</b></td><td>A number describing the population</td><td>Average delivery time of all orders</td><td>μ</td></tr><tr><td><b>Statistic</b></td><td>A number computed from a sample</td><td>Average delivery time of the 50</td><td>x̄</td></tr></table></div>
+<h3>See it on 1,000 orders</h3>
+<p>Treat the 1,000 orders in <code>orders.csv</code> (in <em>Files for Class 3.zip</em>) as the whole population, and draw three random samples of 50.</p>
+<svg id="samp" viewBox="0 0 600 120" role="img" aria-label="Number line: population mean 39.3, sample means 38.6, 37.0 and 38.5"></svg>
+<details><summary>See the Python code and output</summary>
+<pre><code>import pandas as pd
+
+orders = pd.read_csv("orders.csv")
+population = orders["delivery_time_min"]
+
+print("All orders:", len(population), "| mean =", round(population.mean(), 1))
+for seed in [1, 2, 3]:
+    sample = population.sample(50, random_state=seed)
+    print("Sample", seed, ":", len(sample), "| mean =", round(sample.mean(), 1))</code></pre>
+<pre class="out"><code>All orders: 1000 | mean = 39.3
+Sample 1 : 50 | mean = 38.6
+Sample 2 : 50 | mean = 37.0
+Sample 3 : 50 | mean = 38.5</code></pre></details>
+<p>Saying the population average is 39.3 minutes is descriptive. Each sample lands near 39.3 but not exactly on it. Using one sample to talk about all orders is inferential, and you would owe the listener a sense of how far off it could be. Class 6 measures that.</p>
+<div class="card"><h3>Sort the claims</h3><div id="sorter"></div></div>
+<div class="key"><b>The one question to ask:</b> does the claim stay inside the data that was measured, or does it reach beyond it?</div>
+<details><summary><span class="tag">Doubt</span>If our database has every order, do we ever need inference?</summary><p>Often, yes. All past orders are the population only for questions about the past. A claim about next month's orders or new customers reaches beyond the data again.</p></details>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="centre">
+<h2><span>Centre of the data</span>Mean and median</h2>
+<h3>The mean: the fair share</h3>
+<p>If the nine commuters pooled their minutes and split them equally, each would get the mean. Picture nine heaps of sand levelled out.</p>
+<div class="formula">x̄ = <span class="frac"><span>Σ x<sub>i</sub></span><span>n</span></span> = <span class="frac"><span>total of all values</span><span>number of values</span></span></div>
+<p>x̄ is the sample mean, x<sub>i</sub> is the i-th value, Σ means add them all up and n is how many values there are. For the commutes: 360 / 9 = <b>40 minutes</b>.</p>
+<h3>Why the mean is a balance point</h3>
+<p>Subtract 40 from each value. The deviations are −20, −15, −10, −10, −5, 0, +5, +15, +40. The negative ones sum to −60, the positive ones to +60, and the total is 0. They always cancel, because n copies of the mean add up to the same total as the original values.</p>
+<div class="card"><h3>Balance beam</h3><p>Move the pivot and see when the two sides cancel.</p><div class="row"><label for="piv">Pivot at <b id="pivv"></b> min</label><input type="range" id="piv" min="25" max="60" value="30"></div><svg id="beam" viewBox="0 0 600 150" aria-label="Commute times on a beam with a movable pivot"></svg><div class="readout" id="beamOut" aria-live="polite"></div></div>
+<h3>The median: the middle value</h3>
+<p>After sorting, half the data is at or below the median and half is at or above it. Nine people stand in a line by commute time: the one in the exact middle has the median.</p>
+<div class="formula">position of the median = <span class="frac"><span>n + 1</span><span>2</span></span></div>
+<p>The result is a <b>position</b> in the sorted list, not the median itself, so sort first. If it ends in .5, average the two values on either side.</p>
+<div class="card"><h3>Find the middle</h3><div class="row"><button data-med="9">Nine commuters</button><button data-med="10">A tenth joins (60 min)</button></div><div class="row" id="line"></div><div class="readout" id="medOut" aria-live="polite"></div></div>
+<p>With nine commuters the mean (40) sits above the median (35). The single 80-minute commute pulls the mean towards itself. The median only cares that 80 is on the upper side, not how far up.</p>
+</section>
+
+<section id="outlier">
+<h2><span>How an average lies</span>Bill Gates walks into a bar</h2>
+<p>Five friends in a bar earn, in ₹ lakh per year: <b>8, 10, 12, 14, 16</b>. The mean and the median are both 12. Then Bill Gates walks in.</p>
+<p><small><b>Disclaimer:</b> the income used for him, 60,000 lakh (₹600 crore) a year, is a round number chosen for the arithmetic. It is not an estimate of anyone's real earnings.</small></p>
+<div class="card"><div class="row"><button data-bar="0">Five friends</button><button data-bar="1">Bill Gates walks in</button></div><div class="row" id="room"></div><div class="stats"><div class="stat"><b id="bMean"></b>Mean (₹ lakh)</div><div class="stat"><b id="bMed"></b>Median (₹ lakh)</div></div><div class="readout" id="barOut" aria-live="polite"></div></div>
+<div class="tw"><table class="num"><tr><th>Measure</th><th>Before</th><th>After</th><th>Change</th></tr><tr><td>Mean (₹ lakh)</td><td>12</td><td>10,010</td><td class="hl2">+9,998</td></tr><tr><td>Median (₹ lakh)</td><td>12</td><td>13</td><td class="hl">+1</td></tr></table></div>
+<p>The mean now says everyone in the bar earns about ₹100 crore, and not one of the six earns anything close to that. The median moved by ₹1 lakh and still describes the room. Nobody's income changed; only the mix of people did.</p>
+<div class="key"><b>"When would the mean mislead?"</b> A strong answer names the shape of the data (a few very large or very small values), gives an example such as incomes or order values, and says what you would report instead.</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="mode">
+<h2><span>Popularity and resistance</span>Mode, robustness and comparison</h2>
+<p>The <b>mode</b> is the value that occurs most often. It needs no arithmetic, only counting. A shoe shop does not stock the mean shoe size; it stocks most of the size that sells most.</p>
+<div class="card"><h3>Nine QuickBite ratings: 5, 4, 5, 3, 5, 4, 2, 5, 4</h3><svg viewBox="0 0 600 200" role="img" aria-label="Frequency of ratings: 2 occurs once, 3 once, 4 three times, 5 four times"><line x1="60" x2="540" y1="165" y2="165" stroke="#6b5562"/><g text-anchor="middle"><rect x="90" y="135" width="70" height="30" fill="#f9d3df"/><rect x="210" y="135" width="70" height="30" fill="#f9d3df"/><rect x="330" y="75" width="70" height="90" fill="#f9d3df"/><rect x="450" y="45" width="70" height="120" fill="#9d2f5a"/><text x="125" y="127">1</text><text x="245" y="127">1</text><text x="365" y="67">3</text><text x="485" y="37">4 (mode)</text><text x="125" y="185">rating 2</text><text x="245" y="185">rating 3</text><text x="365" y="185">rating 4</text><text x="485" y="185">rating 5</text></g></svg>
+<div class="stats"><div class="stat"><b>5</b>Mode</div><div class="stat"><b>4</b>Median (5th sorted value)</div><div class="stat"><b>4.11</b>Mean = 37/9</div></div></div>
+<p>The mode is the only one of the three that works on unordered categories. You can find the most ordered cuisine, but you cannot average "Biryani" and "Pizza".</p>
+<details><summary><span class="tag">Doubt</span>What if two values tie, or no value repeats?</summary><p>With two clear peaks the data is <b>bimodal</b>, and you report both. Order hours in a food app often peak at lunch and again at dinner, and a single average of the two would point at the quiet afternoon.</p><svg viewBox="0 0 600 130" role="img" aria-label="Illustrative sketch of a bimodal curve with lunch and dinner peaks"><path d="M30 100C90 100 100 20 160 20S230 95 300 95S380 15 450 15S530 100 570 100" fill="#f9d3df" stroke="#9d2f5a" stroke-width="2"/><g text-anchor="middle"><text x="160" y="118">lunch peak</text><text x="300" y="118">quiet afternoon</text><text x="450" y="118">dinner peak</text><text x="300" y="20">illustrative sketch</text></g></svg><p>If no value repeats, there is no useful mode. On measurements with many possible values, such as exact bill amounts, the mode is fragile.</p></details>
+<h3>Robustness</h3>
+<p>A measure is <b>robust</b> if a few extreme values cannot move it much. The median and mode are robust. The mean is not: change one value enough and you can push it anywhere.</p>
+<div class="card"><h3>Outlier lab</h3><p>Drag the largest commute and watch which measure follows it.</p><div class="row"><label for="ol">Largest commute: <b id="olv"></b> min</label><input type="range" id="ol" min="55" max="500" step="5" value="80"></div><svg id="olSvg" viewBox="0 0 600 170" aria-label="Dot plot showing how mean, median and mode respond to the largest value"></svg><div class="stats"><div class="stat"><b id="oMean"></b>Mean</div><div class="stat"><b id="oMed"></b>Median</div><div class="stat"><b id="oMode"></b>Mode</div></div></div>
+<div class="tw"><table><tr><th></th><th>Mean</th><th>Median</th><th>Mode</th></tr><tr><th>How to get it</th><td>Add, then divide</td><td>Sort, take the middle</td><td>Count, take the most frequent</td></tr><tr><th>Uses the size of every value</th><td>Yes</td><td>No, only the order</td><td>No, only the counts</td></tr><tr><th>Effect of an outlier</th><td>Large</td><td>Small</td><td>Usually none</td></tr><tr><th>Works on categories</th><td>No</td><td>Only if they have an order</td><td>Yes</td></tr><tr><th>Google Sheets</th><td><code>=AVERAGE(range)</code></td><td><code>=MEDIAN(range)</code></td><td><code>=MODE.MULT(range)</code></td></tr><tr><th>Typical use</th><td>Totals, symmetric data</td><td>Skewed data: income, time, price</td><td>Most popular item or category</td></tr></table></div>
+<details><summary><span class="tag">Doubt</span>So is the median just a better mean?</summary><p>No. The median ignores how large the large values are. For total payroll or total revenue, the mean multiplied by the count gives it exactly, and the median cannot.</p></details>
+</section>
+
+<section id="weighted">
+<h2><span>When values count unequally</span>Weighted averages</h2>
+<p>A simple mean lets every value count once. A <b>weighted average</b> lets some count more, because they stand for more orders, credits or money. With a final exam worth 70% and an internal test worth 30%, nobody would add the two marks and halve them.</p>
+<div class="formula">x̄<sub>w</sub> = <span class="frac"><span>Σ w<sub>i</sub> x<sub>i</sub></span><span>Σ w<sub>i</sub></span></span></div>
+<p>x<sub>i</sub> is the i-th value and w<sub>i</sub> its weight. The top adds each value counted w<sub>i</sub> times. The bottom is the total number of counts, so you divide by the <b>sum of weights</b>, not the number of rows.</p>
+<div class="card"><h3>Example 1: a blended rating for two outlets</h3>
+<div class="row"><label for="n1">New outlet, rated 4.8: <b id="n1v"></b> ratings</label><input type="range" id="n1" min="0" max="1000" step="10" value="20"></div>
+<div class="row"><label for="n2">Old outlet, rated 4.0: <b id="n2v"></b> ratings</label><input type="range" id="n2" min="10" max="1000" step="10" value="480"></div>
+<svg id="see" viewBox="0 0 600 120" aria-label="Rating scale showing simple and weighted averages"></svg><div class="readout" id="seeOut" aria-live="polite"></div></div>
+<div class="work"><h4>With 20 and 480 ratings</h4><p>Simple average = (4.8 + 4.0)/2 = 4.40</p><p>Rating points = 4.8 × 20 + 4.0 × 480 = 96 + 1,920 = 2,016</p><p><b>Weighted average = 2,016 / 500 = 4.03</b></p></div>
+<p>The simple average lets 20 customers speak as loudly as 480. The weighted average is what you would get from averaging all 500 ratings one by one.</p>
+<div class="card"><h3>Example 2: GPA from four courses</h3><p>Change a grade and see how much the GPA moves.</p>
+<div class="tw"><table class="num"><tr><th>Course</th><th>Credits (weight)</th><th>Grade point</th><th>Credits × grade</th></tr><tbody id="gpa"></tbody></table></div><div class="readout" id="gpaOut" aria-live="polite"></div>
+<div class="row"><button id="g1">Raise Communication to 10</button><button id="g2">Raise it, then drop Statistics to 5</button><button id="g0">Reset</button></div></div>
+<p>The original GPA, 86/10 = <b>8.6</b>, is above the simple average 8.25 because the weak grade sits in the course with the fewest credits. Raising Communication from 6 to 10 gives 9.0. Then lowering Statistics from 9 to 5 gives 7.4: the same 4 points move the GPA four times as much in the 4-credit course.</p>
+<details><summary>Do it in Google Sheets</summary><ol><li>Import <code>gpa_credits.csv</code> from <em>Files for Class 3.zip</em>. Course names are in column A, credits in B and grade points in C, rows 2 to 5.</li><li><code>=SUMPRODUCT(B2:B5, C2:C5)</code> returns 86.</li><li><code>=SUMPRODUCT(B2:B5, C2:C5) / SUM(B2:B5)</code> returns 8.6.</li><li>Shortcut: <code>=AVERAGE.WEIGHTED(C2:C5, B2:B5)</code> also returns 8.6.</li></ol></details>
+<div class="card drill" data-ans="4.16" data-unit=""><h3>Your turn: three outlets</h3><p>Koramangala is rated 4.6 from 150 ratings, Indiranagar 4.2 from 600, and Whitefield 3.8 from 250 (<code>outlet_ratings.csv</code>). What is the blended rating?</p>
+<details><summary>Show the working</summary><p>4.6 × 150 = 690, 4.2 × 600 = 2,520, 3.8 × 250 = 950. Total points 4,160, total ratings 1,000. <b>Blended rating = 4.16</b> (the simple average would be 4.20). The common slip is dividing by 3 instead of 1,000.</p></details></div>
+<details><summary><span class="tag">Doubt</span>My weights are percentages that add to 100%. Do I still divide?</summary><p>You divide by their sum, which is 1, so nothing changes. An internal test of 80 weighted 0.3 and a final of 60 weighted 0.7 gives 0.3 × 80 + 0.7 × 60 = 24 + 42 = 66.</p></details>
+<details><summary><span class="tag">Doubt</span>Is an average of averages ever correct?</summary><p>Only when every group has the same size, or when you deliberately want each group to count once. For an average per order or per person, weight each group by its size.</p></details>
+<div class="key"><b>Interview habit:</b> given group averages and asked for the overall average, ask for the group sizes first. Without them the question cannot be answered.</div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="choose">
+<h2><span>Judgement</span>Choosing the right measure of centre</h2>
+<p>Ten people on a QuickBite team earn, in ₹ lakh per year (<code>team_salaries.csv</code>): <b>6, 7, 7, 8, 9, 10, 11, 12, 20, 90</b>. The job advert says "average salary on this team: ₹18 lakh". Is it lying?</p>
+<div class="card"><h3>Salary explorer</h3><div class="row"><button data-sal="all">All ten</button><button data-sal="no90">Without the 90</button><button data-sal="flat">Everyone +₹2 lakh</button><button data-sal="pct">Everyone +10%</button></div><svg id="salSvg" viewBox="0 0 600 190" aria-label="Dot plot of team salaries with mean, median and mode"></svg><div class="readout" id="salOut" aria-live="polite"></div></div>
+<p>The advert's arithmetic is right and its message is misleading. A candidate hears "typical", and the typical person earns about ₹9.5 lakh. Eight of the ten earn less than the mean.</p>
+<div class="tw"><table><tr><th>Who is asking and why</th><th>Data</th><th>Report</th><th>Reason</th></tr><tr><td>Candidate: what would someone like me earn?</td><td>Skewed salaries</td><td><b>Median</b></td><td>The middle person is not dragged by the top earner</td></tr><tr><td>Finance: what is the payroll?</td><td>Same salaries</td><td><b>Mean × count</b></td><td>18 × 10 = 180 lakh, the true total</td></tr><tr><td>Product: which cuisine to promote?</td><td>Categories</td><td><b>Mode</b></td><td>Categories cannot be added or sorted by size</td></tr><tr><td>Quality team: typical weight of a sealed 500 g pack</td><td>Roughly symmetric</td><td><b>Mean</b></td><td>Mean and median agree, and the mean uses all values</td></tr></table></div>
+<div class="card"><h3>Which would you report?</h3><div id="chooser"></div></div>
+<h3>A quick signal of skew</h3>
+<p>If the mean is well above the median, suspect a long tail of large values. If well below, suspect a long tail of small values. This is a clue to go and look at the data, not a proof. Class 4 studies shape properly.</p>
+<details><summary><span class="tag">Doubt</span>Should I just delete the ₹90 lakh salary and report the mean?</summary><p>Not silently. That person exists and is paid. The median gives a typical figure without removing anyone. If you report a figure with someone excluded, state who and why.</p></details>
+<details><summary><span class="tag">Doubt</span>Everyone gets a raise. Do I need individual salaries to find the new mean?</summary><p>No. A flat ₹2 lakh raise adds 2 to both mean and median: 18 becomes 20 and 9.5 becomes 11.5. A 10% raise multiplies both by 1.1: 19.8 and 10.45.</p></details>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>Grading the AI's reading</h2>
+<p>First summarise the 1,000 orders, then hand the output to an AI assistant and grade what comes back.</p>
+<details open><summary>The summary code and its output</summary>
+<pre><code>import pandas as pd
+
+orders = pd.read_csv("orders.csv")
+
+for col in ["delivery_time_min", "order_value_inr"]:
+    x = orders[col]
+    print(col)
+    print("  mean", round(x.mean(), 1), "| median", x.median(),
+          "| mode", x.mode().tolist(), "| max", x.max())
+
+by_city = orders.groupby("city")["order_value_inr"].agg(["count", "mean", "median"])
+print(by_city.round(2))
+print("Most ordered cuisine:", orders["cuisine"].mode()[0])</code></pre>
+<pre class="out"><code>delivery_time_min
+  mean 39.3 | median 37.0 | mode [31] | max 347
+order_value_inr
+  mean 441.5 | median 314.5 | mode [205, 387] | max 6920
+           count    mean  median
+city                            
+Bengaluru    600  496.25   353.5
+Mysuru       100  314.14   226.5
+Pune         300  374.34   271.0
+Most ordered cuisine: Biryani</code></pre></details>
+<p><b>Prompt:</b> "This is a summary of 1,000 food-delivery orders. For each column, tell me the typical value and which measure of centre I should report to my manager. Also give the overall average order value across cities."</p>
+<div class="card"><h3>Grade each claim in the AI's reply</h3><div id="claims"></div><div class="readout" id="score" aria-live="polite"></div></div>
+<div class="work"><h4>Claim 3 by hand</h4><p>Bengaluru: 600 × 496.25 = 297,750</p><p>Mysuru: 100 × 314.14 = 31,414</p><p>Pune: 300 × 374.34 = 112,302</p><p><b>Overall mean = 441,466 / 1,000 = ₹441.47</b></p></div>
+<p>The AI's addition in claim 3 was fine, yet the answer was wrong: it gave every city one vote. The question was about the average <em>order</em>, so each city must count as many times as it has orders.</p>
+<div class="key"><b>Habit to carry forward:</b> check the measure the AI chose, whether group averages were weighted, and whether it invented a cause.</div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="drills">
+<h2><span>Practice</span>Working with averages backwards and forwards</h2>
+<p>Nearly every average puzzle opens with one rearrangement of the mean formula.</p>
+<div class="formula">total = x̄ × n</div>
+<p>Turn every stated average into a total, do the arithmetic on totals, and divide again only at the end. Try each drill before opening the steps.</p>
+<h3>Working backwards from an average</h3>
+<div class="card drill" data-ans="52"><h3>Drill 1</h3><p>Five orders have a mean delivery time of 40 minutes. Four took 28, 35, 38 and 47. How long did the fifth take?</p><details><summary>Show the steps</summary><p>Required total = 40 × 5 = 200. Known total = 148. <b>Missing value = 52 minutes.</b></p></details></div>
+<div class="card drill" data-ans="12"><h3>Drill 2</h3><p>The values 3, 7, x, 12, 15 have a mean of 10. Find x, then enter the <b>median</b>.</p><details><summary>Show the steps</summary><p>x = 50 − 37 = 13. Sorted: 3, 7, 12, 13, 15. <b>Median = 12.</b> The trap: x was written in the middle of the list, but its value places it fourth.</p></details></div>
+<div class="card drill" data-ans="49.1"><h3>Drill 3</h3><p>The mean of 20 delivery times is 50 minutes. One time was typed as 86 but was really 68. What is the correct mean?</p><details><summary>Show the steps</summary><p>Old total = 1,000. Correct total = 1,000 − 86 + 68 = 982. <b>Correct mean = 49.1 minutes.</b></p></details></div>
+<h3>When the average changes</h3>
+<div class="card drill" data-ans="32"><h3>Drill 4</h3><p>Ten deliveries average 30 minutes. An eleventh takes 52. What does the average become?</p><details><summary>Show the steps</summary><p>(300 + 52) / 11 = <b>32 minutes</b>. Shortcut: the new order is 22 above the old mean, shared among 11 orders: 22/11 = 2.</p></details></div>
+<div class="card drill" data-ans="90"><h3>Drill 5</h3><p>A batter averages 40 over 9 innings, getting out every time. What must she score in the 10th to average 45?</p><details><summary>Show the steps</summary><p>Runs so far = 360. Needed = 45 × 10 = 450. <b>Score needed = 90.</b></p></details></div>
+<div class="card drill" data-ans="24"><h3>Drill 6</h3><p>A restaurant averages 4.2 from 40 ratings. How many new 5-star ratings does it need to reach 4.5?</p><div class="row"><label for="k5">Try it: add <b id="k5v"></b> five-star ratings</label><input type="range" id="k5" min="0" max="60" value="0"></div><div class="readout" id="k5Out" aria-live="polite"></div><details><summary>Show the steps</summary><p>Current total = 168. (168 + 5k)/(40 + k) = 4.5, so 168 + 5k = 180 + 4.5k, giving 0.5k = 12 and <b>k = 24</b>. Averages built on many values are slow to move.</p></details></div>
+<div class="card drill" data-ans="14"><h3>Drill 7</h3><p>Team A has 30 people with mean salary ₹12 lakh. Team B has 20 with ₹17 lakh. What is the combined mean (₹ lakh)?</p><details><summary>Show the steps</summary><p>Totals 360 and 340. <b>Combined mean = 700/50 = ₹14 lakh.</b></p></details></div>
+<div class="card drill" data-ans="49"><h3>Drill 8</h3><p>Eight numbers average 25. One of them, 33, is replaced, and the average becomes 27. What is the new number?</p><details><summary>Show the steps</summary><p>The total rises by 8 × 2 = 16. <b>New number = 33 + 16 = 49.</b></p></details></div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>Know what your claim covers</h3><p>Ask whether it describes the data in hand or infers beyond it.</p></div>
+<div class="card"><h3>Match the measure to the shape and the question</h3><p>The mean uses every value and can be dragged by a few. The median holds the middle. The mode counts popularity and is the only one for unordered categories.</p></div>
+<div class="card"><h3>Weight by size, solve with totals</h3><p>When groups differ in size, weight them. For average puzzles, convert averages into totals.</p></div>
+<h3>Formula notes</h3>
+<div class="tw"><table><tr><th>Measure</th><th>Formula or rule</th><th>Watch out for</th></tr><tr><td><b>Mean</b></td><td>x̄ = Σx<sub>i</sub> / n, so total = x̄ × n</td><td>Outliers drag it</td></tr><tr><td><b>Median</b></td><td>Value at position (n + 1)/2 in sorted data; average the two neighbours if it ends in .5</td><td>Sort first</td></tr><tr><td><b>Mode</b></td><td>Value with the highest frequency</td><td>Ties, or no repeats</td></tr><tr><td><b>Weighted average</b></td><td>x̄<sub>w</sub> = Σw<sub>i</sub>x<sub>i</sub> / Σw<sub>i</sub></td><td>Divide by the sum of weights</td></tr></table></div>
+<div class="key"><b>Up next, Beyond the Average:</b> two sets of numbers that share a centre and still behave very differently. We will measure that spread and find the values that do not fit.</div>
+<h3>Practice resource</h3>
+<ul class="res"><li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey: try the One Quantitative Variable tool</a></li></ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 3 (Post-Read)</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const fmt=n=>(+n.toFixed(2)).toLocaleString('en-US');
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',K='#33232d';
+const txt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const mode=a=>{const c={};a.forEach(v=>c[v]=(c[v]||0)+1);const m=Math.max(...Object.values(c));return +Object.keys(c).find(k=>c[k]==m)};
+const C9=[20,25,30,30,35,40,45,55,80];
+// dot plot; marks: [value,label,colour,dash]
+function dots(id,data,lo,hi,marks,base=120){const X=v=>35+(v-lo)/(hi-lo)*530,c={};let s=`<line x1="25" x2="575" y1="${base}" y2="${base}" stroke="#6b5562"/>`;
+data.forEach(v=>{const k=Math.round(X(v)/11);c[k]=(c[k]||0)+1;s+=`<circle cx="${X(v)}" cy="${base+2-c[k]*14}" r="6" fill="${PL}" stroke="${P}" stroke-width="1.5"/>`});
+for(let i=0;i<=6;i++){const v=lo+(hi-lo)*i/6;s+=txt(X(v),base+18,Math.round(v))}
+marks.forEach(([v,l,col,dash],i)=>{const x=X(v),lx=marks.length>1?60+i*180:250,d=dash?`stroke-dasharray="${dash}"`:'';s+=`<line x1="${x}" x2="${x}" y1="34" y2="${base}" stroke="${col}" stroke-width="2.5" ${d}/><line x1="${lx}" x2="${lx+28}" y1="14" y2="14" stroke="${col}" stroke-width="3" ${d}/>`+txt(lx+36,18,l,'start')});$(id).innerHTML=s}
+// opening pick
+dots('#pickSvg',C9,15,85,[]);
+[[40,'This is the <b>mean</b>: the total shared equally (360 / 9).'],[35,'This is the <b>median</b>: the middle value of the sorted list.'],[30,'This is the <b>mode</b>: the value that occurs most often.']].forEach(([v,m])=>{const b=el('button',v+' minutes');b.onclick=()=>{press($$('#pickBtns button'),b);dots('#pickSvg',C9,15,85,[[v,v+' min',M]]);$('#pickOut').innerHTML=m+' It is defensible.'};$('#pickBtns').append(b)});
+// samples
+(()=>{const X=v=>40+(v-36)/5*520;let s='<line x1="30" x2="570" y1="70" y2="70" stroke="#6b5562"/>';[36,37,38,39,40,41].forEach(v=>s+=txt(X(v),90,v));s+=`<line x1="${X(39.3)}" x2="${X(39.3)}" y1="25" y2="75" stroke="${P}" stroke-width="4"/>`+txt(X(39.3)+8,30,'population 39.3','start');[[38.6,'S1: 38.6',40],[37.0,'S2: 37.0',52],[38.5,'S3: 38.5',58]].forEach(([v,l,y],i)=>{s+=`<circle cx="${X(v)}" cy="70" r="7" fill="${M}"/>`;s+=txt(X(v)+(i==2?-10:0),i==0?22:i==2?50:52,l,i==2?'end':'middle')});$('#samp').innerHTML=s+txt(300,112,'average delivery time (minutes)')})();
+// pick-one rows
+function rows(host,items,opts){items.forEach(([q,a,why])=>{const r=el('div',null,'row'),s=el('div',q),o=el('div');s.style.flexBasis='100%';s.style.fontWeight=600;o.style.flexBasis='100%';o.setAttribute('aria-live','polite');r.append(s);opts.forEach(c=>{const b=el('button',c);b.onclick=()=>{press([...r.querySelectorAll('button')],b);o.textContent=c==a?'✓ Yes. '+why:'✗ Not the best choice. Try another.'};r.append(b)});r.append(o);$(host).append(r)})}
+rows('#sorter',[['"Our 50 sampled orders averaged 38.6 minutes."','Descriptive','It stays inside the 50 measured orders.'],['"All orders average about 38.6 minutes, judging from these 50."','Inferential','It reaches beyond the sample.'],['"The 1,000 orders in the file averaged 39.3 minutes."','Descriptive','It summarises exactly the records in hand.']],['Descriptive','Inferential']);
+rows('#chooser',[['Shirt size to restock','Mode','The size that sells most.'],['House price in a locality','Median','Prices are skewed by a few very expensive homes.'],['Average runs needed per over in a chase','Mean','The total matters.']],['Mean','Median','Mode']);
+// balance beam
+function beam(){const p=+$('#piv').value;$('#pivv').textContent=p;const X=v=>35+(v-15)/70*530;let s=`<line x1="25" x2="575" y1="90" y2="90" stroke="${K}" stroke-width="5"/><path d="M${X(p)} 93l-18 30h36z" fill="${M}"/>`+txt(X(p),142,'pivot '+p);const c={};C9.forEach(v=>{c[v]=(c[v]||0)+1;s+=`<circle cx="${X(v)}" cy="${90-c[v]*16+5}" r="7" fill="${v<p?PL:P}" stroke="${P}"/>`});[...new Set(C9)].forEach(v=>s+=txt(X(v),35,v));$('#beam').innerHTML=s;
+const neg=C9.filter(v=>v<p).reduce((s,v)=>s+v-p,0),pos=C9.filter(v=>v>p).reduce((s,v)=>s+v-p,0),t=neg+pos;$('#beamOut').innerHTML=`Deviations below: ${neg} · above: +${pos} · total: <b>${t>0?'+':''}${t}</b><br>${t==0?'✓ Balanced. The pivot is at the mean.':t>0?'The right side outweighs. Move the pivot right.':'The left side outweighs. Move the pivot left.'}`}
+$('#piv').oninput=beam;beam();
+// median
+function med(n){press($$('[data-med]'),$(`[data-med="${n}"]`));const d=[...C9,...(n==10?[60]:[])].sort((a,b)=>a-b),L=$('#line');L.innerHTML='';d.forEach((v,i)=>{const c=el('code',v);c.style.padding='6px 9px';if(n==9?i==4:i==4||i==5){c.style.background=M;c.style.color='#fff'}L.append(c)});$('#medOut').innerHTML=n==9?'Position = (9 + 1)/2 = 5. The 5th value is <b>35 minutes</b>.':'Position = (10 + 1)/2 = 5.5. Average the 5th and 6th values: (35 + 40)/2 = <b>37.5 minutes</b>.'}
+$$('[data-med]').forEach(b=>b.onclick=()=>med(+b.dataset.med));med(9);
+// bar
+function bar(g){press($$('[data-bar]'),$(`[data-bar="${g}"]`));const d=[8,10,12,14,16,...(g?[60000]:[])],R=$('#room');R.innerHTML='';d.forEach(v=>{const c=el('code','₹'+fmt(v)+' L');c.style.padding='8px 10px';if(v>100){c.style.background=P;c.style.color='#fff'}R.append(c)});$('#bMean').textContent=fmt(mean(d));$('#bMed').textContent=fmt(median(d));$('#barOut').innerHTML=g?'Total 60 + 60,000 = 60,060. Mean = 60,060/6 = <b>10,010 lakh</b>, about ₹100 crore. Median = (12 + 14)/2 = <b>13 lakh</b>.':'Mean = 60/5 = 12 lakh and median = 12 lakh. Both agree on a typical person.'}
+$$('[data-bar]').forEach(b=>b.onclick=()=>bar(+b.dataset.bar));bar(0);
+// outlier lab
+function ol(){const v=+$('#ol').value,d=[...C9.slice(0,8),v],m=mean(d);$('#olv').textContent=v;dots('#olSvg',d,15,Math.max(85,v+10),[[m,'mean',P],[median(d),'median',M,'7 4'],[mode(d),'mode',K,'2 3']]);$('#oMean').textContent=fmt(m);$('#oMed').textContent=median(d);$('#oMode').textContent=mode(d)}
+$('#ol').oninput=ol;ol();
+// two outlets
+function see(){const a=+$('#n1').value,b=+$('#n2').value,w=(4.8*a+4*b)/(a+b),X=v=>60+(v-4)/.8*480;$('#n1v').textContent=a;$('#n2v').textContent=b;
+$('#see').innerHTML=`<line x1="60" x2="540" y1="70" y2="70" stroke="${K}" stroke-width="3"/><circle cx="60" cy="70" r="${5+Math.sqrt(b)/2.2}" fill="${PL}" stroke="${P}"/><circle cx="540" cy="70" r="${5+Math.sqrt(a)/2.2}" fill="#cdeadd" stroke="${M}"/>`+txt(60,30,'old 4.0')+txt(540,30,'new 4.8')+`<path d="M${X(w)} 74l-10 20h20z" fill="${P}"/>`+txt(X(w),112,w.toFixed(2))+`<line x1="300" x2="300" y1="40" y2="68" stroke="${M}" stroke-width="2" stroke-dasharray="4 3"/>`+txt(300,32,'simple 4.40');
+$('#seeOut').innerHTML=`Weighted = (4.8 × ${a} + 4.0 × ${b}) / ${a+b} = <b>${w.toFixed(2)}</b>. Simple average stays 4.40.${a==b?' Equal group sizes, so the two agree.':''}`}
+$('#n1').oninput=$('#n2').oninput=see;see();
+// gpa
+const CR=[['Statistics',4,9],['SQL',3,8],['Python',2,10],['Communication',1,6]];
+CR.forEach(([c,w,g],i)=>{const tr=el('tr');tr.innerHTML=`<td>${c}</td><td>${w}</td><td><input type="number" min="0" max="10" value="${g}" aria-label="${c} grade point"></td><td></td>`;$('#gpa').append(tr)});
+const gi=$$('#gpa input');function gpa(){let s=0;gi.forEach((x,i)=>{const v=Math.max(0,Math.min(10,+x.value||0)),p=v*CR[i][1];s+=p;$('#gpa').rows[i].cells[3].textContent=fmt(p)});$('#gpaOut').innerHTML=`GPA = ${fmt(s)} / 10 = <b>${fmt(s/10)}</b> · simple average = ${fmt(mean(gi.map(x=>+x.value||0)))}`}
+const setG=a=>{a.forEach((v,i)=>gi[i].value=v);gpa()};gi.forEach(x=>x.oninput=gpa);$('#g0').onclick=()=>setG([9,8,10,6]);$('#g1').onclick=()=>setG([9,8,10,10]);$('#g2').onclick=()=>setG([5,8,10,10]);gpa();
+// salaries
+const S=[6,7,7,8,9,10,11,12,20,90],SM={all:[S,'Mean = 180/10 = <b>18</b> · median = <b>9.5</b> · mode = <b>7</b>'],no90:[S.slice(0,9),'Mean = 90/9 = <b>10</b> · median = <b>9</b> · mode = <b>7</b>. One person moved the mean from 10 to 18.'],flat:[S.map(v=>v+2),'Flat raise: mean <b>20</b> · median <b>11.5</b> · mode <b>9</b>. Each shifts by 2.'],pct:[S.map(v=>+(v*1.1).toFixed(1)),'10% raise: mean <b>19.8</b> · median <b>10.45</b> · mode <b>7.7</b>. Each is multiplied by 1.1.']};
+function sal(k){press($$('[data-sal]'),$(`[data-sal=${k}]`));const[d,m]=SM[k];dots('#salSvg',d,0,102,[[mean(d),'mean '+fmt(mean(d)),P],[median(d),'median '+fmt(median(d)),M,'7 4'],[mode(d),'mode '+fmt(mode(d)),K,'2 3']],140);$('#salOut').innerHTML=m+' (₹ lakh)'}
+$$('[data-sal]').forEach(b=>b.onclick=()=>sal(b.dataset.sal));sal('all');
+// AI claims
+const CL=[['A typical order is worth about ₹441, so a normal customer spends roughly that much.','Wrong measure','Order value is skewed: mean 441.5, median 314.5, maximum 6,920. A typical order is about ₹315.'],['A typical delivery takes about 37 minutes, and the median is a good choice because a few very long times exist.','Correct','The median, 37, suits a column with a maximum of 347.'],['The overall average order value across the three cities is (496.25 + 314.14 + 374.34) / 3 = ₹394.91.','Wrong','It averages three averages and ignores that Bengaluru has six times Mysuru\'s orders. The answer is ₹441.47.'],['The most common order value is ₹205, so price your combo meal at ₹205.','Wrong','There are two modes, ₹205 and ₹387, each appearing only 8 times in 1,000 orders. That is no basis for a price.'],['Biryani is the most ordered cuisine.','Correct','It matches the output.'],['The mean order value is far above the median, so the data has errors that should be deleted.','Unsupported','A mean above the median shows a long upper tail. Large orders may be genuine. Investigate before deleting anything.']];
+const done={};CL.forEach(([c,v,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.style.padding='8px 0';d.append(el('p',`(${i+1}) "${c}"`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong measure','Wrong','Unsupported'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g==v;o.className='readout';o.textContent=(g==v?'✓ ':'✗ ')+'Verdict: '+v+'. '+w;const n=Object.keys(done).length;$('#score').textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${n} matched.`};r.append(b)});$('#claims').append(d)});
+$('#score').textContent='Pick a verdict for each claim.';
+// drills
+$$('.drill').forEach((c,i)=>{const r=el('div',null,'row'),inp=el('input'),b=el('button','Check'),o=el('span');inp.type='number';inp.step='any';inp.setAttribute('aria-label','Your answer');inp.placeholder='Answer';o.setAttribute('aria-live','polite');r.append(inp,b,o);c.insertBefore(r,c.querySelector('details'));const chk=()=>{o.textContent=inp.value===''?'Enter a number first.':Math.abs(+inp.value-+c.dataset.ans)<.005?'✓ Correct':'✗ Not yet. Try working with totals.'};b.onclick=chk;inp.onkeydown=e=>{if(e.key=='Enter')chk()}});
+function k5(){const k=+$('#k5').value,a=(168+5*k)/(40+k);$('#k5v').textContent=k;$('#k5Out').innerHTML=`New average = (168 + 5 × ${k}) / (40 + ${k}) = <b>${a.toFixed(3)}</b>${k==24?' ✓ Exactly 4.5':''}`}$('#k5').oninput=k5;k5();
+// quizzes
+const QZ=[["QuickBite's analyst writes four lines in a weekly report. Which one is an inferential statement?", ["The 1,000 orders delivered in Zone 4 last week had an average delivery time of 39 minutes.", "Based on 200 randomly picked orders, we estimate this month's average delivery time at about 39 minutes.", "Biryani was the most ordered cuisine among all the orders recorded in last week's database export.", "Of all the 50 complaints logged yesterday, 32 were about late delivery and 18 were about wrong or missing items."], 1, ["This summarises exactly the records in hand. A large number of records does not turn a summary into inference.", "It uses 200 orders to estimate a figure for all of this month's orders, so it reaches beyond the measured data.", "This summarises the whole export, so it is descriptive.", "This summarises all of yesterday's complaints, so it is descriptive."]], ["A restaurant's last 7 delivery times are 22, 24, 25, 26, 27, 28, 30 minutes. A rain-delayed order of 180 minutes is added. What happens to the centre?", ["Both the mean and the median rise by roughly 19 minutes.", "The median jumps to about 45 while the mean barely moves.", "Neither changes much, because only one order out of eight is unusual.", "The mean rises from 26 to about 45, while the median moves only from 26 to 26.5."], 3, ["This wrongly assumes the two measures react alike.", "This swaps their behaviour.", "True of the median but not the mean, which uses the size of every value.", "Before: mean 182/7 = 26, median 26. After: mean 362/8 = 45.25, median (26 + 27)/2 = 26.5."]], ["A dine-in outlet is rated 4.5 from 100 ratings. The same brand's cloud kitchen is rated 3.9 from 300 ratings. What is the blended rating?", ["4.05", "4.20", "4.35", "810"], 0, ["(450 + 1,170) / 400 = 4.05.", "This is the simple average that ignores the rating counts.", "This attaches the weights to the wrong outlets.", "This divides the 1,620 rating points by the number of outlets instead of the number of ratings."]], ["An AI writes: \"Mean ₹18 lakh, median ₹9.5 lakh. A typical employee earns ₹18 lakh.\" A candidate wants to know what is typical. What is the best correction?", ["Accept it, since the mean uses every salary and is therefore the most accurate figure.", "Report the mode alone, since the mode is never affected by high salaries.", "Report the median of ₹9.5 lakh and note that a few high salaries pull the mean up.", "Delete the highest salaries until the mean matches the median, then report that mean as typical."], 2, ["Using every value is not the same as being typical: 8 of the 10 earn less than ₹18 lakh.", "This throws away most of the information and can sit at an unrepresentative point.", "The median describes the middle employee in a skewed column, and the note explains the gap.", "This edits the data to force a result and hides real people."]], ["Eight delivery partners average 15 trips a day. A ninth joins, and the average becomes 16. How many trips did the ninth make?", ["17", "24", "16", "23"], 1, ["This adds the rise to the new average and forgets it is shared by 9 people.", "New total 16 × 9 = 144, old total 15 × 8 = 120, so the ninth made 24.", "A newcomer equal to 16 would not lift the average from 15 to 16.", "This adds only 8 to 15, using the old count."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
