@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chance, Counting &amp; Clues</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 1</div>
+<h1>Chance, Counting &amp; Clues</h1>
+<p>How to count outcomes without fooling yourself, update a belief when new information arrives, and check the probability answers an AI gives you.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#puzzle">The puzzle</a></li><li><a href="#basics">Probability</a></li><li><a href="#sets">Events</a></li><li><a href="#or">OR rule</a></li><li><a href="#monty">Monty Hall</a></li><li><a href="#count">Counting</a></li><li><a href="#cond">Conditional</a></li><li><a href="#mult">Independence</a></li><li><a href="#bayes">Bayes</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="puzzle">
+<h2><span>Opening puzzle</span>Three doors, one car</h2>
+<p>Behind one of three doors is a car. Behind the other two are goats. You pick door 1. The host knows where the car is. He opens door 3 and shows you a goat. Then he asks: <b>stay with door 1, or switch to door 2?</b></p>
+<div class="key"><b>The rule that matters:</b> the host always opens a door that has a goat, and he never opens your door.</div>
+<div class="card"><h3>What is your gut call?</h3>
+<div class="row"><button data-gut="stay" aria-pressed="false">Stay</button><button data-gut="switch" aria-pressed="false">Switch</button></div>
+<div class="readout" id="gutOut" aria-live="polite">Choose one before reading on. We will test it by counting, then by playing 10,000 games.</div></div>
+<details><summary><span class="tag">Doubt</span>Two doors are left, so how can it not be 50-50?</summary><p>Two outcomes are not the same as two <em>equally likely</em> outcomes. A cricket match has two outcomes, win or lose, and nobody calls every match 50-50. Whether the two doors are equally likely is exactly what needs checking.</p></details>
+</section>
+
+<section id="basics">
+<h2><span>Foundations</span>What probability really means</h2>
+<p>Probability is a number from 0 to 1 that says how likely something is. <b>0</b> means it cannot happen and <b>1</b> means it always happens. A useful reading: it is the fraction of times the event happens if you could repeat the situation again and again.</p>
+<p>A weather app saying 70% chance of rain does not mean it will rain for 70% of the day. It means that on 100 days that look like today, it rains on about 70 of them.</p>
+<p>When every outcome is equally likely, we can work the number out without repeating anything. We count.</p>
+<div class="formula">P(E) = <span class="frac"><span>n(E)</span><span>n(S)</span></span></div>
+<p><b>S</b> is the sample space (the full list of outcomes), <b>E</b> is the event we care about, <b>n(E)</b> is the number of outcomes in E and <b>n(S)</b> is the number in S. The formula only works when every outcome in the bottom count is equally likely.</p>
+<div class="work"><h4>Worked example: one fair die shows an even number</h4><p>Favourable outcomes: 2, 4, 6 (3 outcomes)</p><p>Total outcomes: 1, 2, 3, 4, 5, 6 (6 outcomes)</p><p><b>P(E) = 3/6 = 1/2</b></p></div>
+
+<div class="card"><h3>Coin flip lab: watch the fraction settle</h3>
+<p>Small samples wobble. The fraction of heads settles toward 0.5 only over many flips.</p>
+<div class="row"><button data-flip="10">Flip 10</button><button data-flip="100">Flip 100</button><button data-flip="1000">Flip 1,000</button><button id="flipReset">Reset</button></div>
+<svg id="coinSvg" viewBox="0 0 600 220" role="img" aria-label="Line chart of the running fraction of heads against number of flips"></svg>
+<div class="readout" id="coinOut" aria-live="polite">No flips yet.</div></div>
+<details><summary><span class="tag">Doubt</span>After five heads in a row, isn't tails due next?</summary><p>The coin has no memory. The next flip is still 50-50. Over many flips the fraction drifts toward 0.5 because new flips keep arriving and swamp the early streak, not because the coin corrects itself.</p></details>
+
+<h3>Two dice: which sum would you bet on?</h3>
+<p>Roll two fair dice and add them. You win ₹100 if your number comes up. Rather than arguing, list every way they can land: 6 × 6 = <b>36 equally likely pairs</b>.</p>
+<div class="card"><p style="margin-top:0">Pick a sum (select a button or a bar).</p><div class="row" id="sumBtns"></div>
+<div class="grid6" id="sumGrid" aria-label="Grid of 36 dice sums. Rows are die 1, columns are die 2."></div>
+<svg id="sumBars" viewBox="0 0 600 200" aria-label="Bar chart of the number of ways to make each sum"></svg>
+<div class="readout" id="sumOut" aria-live="polite"></div></div>
+<p>The ways for sums 2 to 12 are 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, adding to 36. <b>The sums are not equally likely, but the 36 pairs are.</b> That is why counting happens on pairs. A bet on 7 has the best odds, and 1 in 6 is still not a sure thing.</p>
+<div class="key"><b>Interview habit:</b> classical probability is the most-asked probability topic in analytics interviews. Write the sample space first, check the outcomes are equally likely, then count.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="sets">
+<h2><span>Language of events</span>Sample space, events and set operations</h2>
+<p>The <b>sample space</b> is the full list of things that can happen. An <b>event</b> is any chunk of that list we care about. Once events are sets, OR, AND and NOT become union, intersection and complement.</p>
+<p>Think of the sample space as a class attendance register, and an event as a subset of names, such as everyone wearing blue. "Blue or wearing glasses" is a union of two subsets. "Blue and wearing glasses" is where they overlap.</p>
+<div class="tw"><table><tr><th>In words</th><th>Symbol</th><th>Meaning</th></tr><tr><td>A or B</td><td>A ∪ B</td><td>In A, or in B, or in both</td></tr><tr><td>A and B</td><td>A ∩ B</td><td>In both A and B</td></tr><tr><td>not A</td><td>Aᶜ</td><td>Everything in the sample space that is not in A</td></tr></table></div>
+<div class="card"><h3>Event explorer on the 36-pair grid</h3>
+<p><b>A</b> = at least one die shows 6. <b>B</b> = sum is 7.</p>
+<div class="row" id="evBtns"></div>
+<div class="grid6" id="evGrid"></div>
+<div class="legend"><span><i style="background:var(--pink);border:2px solid var(--pink-d)"></i>A only</span><span><i style="background:var(--mint);border:2px dashed var(--mint-d)"></i>B only</span><span><i style="background:var(--both)"></i>A and B</span></div>
+<div class="readout" id="evOut" aria-live="polite"></div></div>
+<h3>Three ideas that are easy to mix up</h3>
+<div class="tw"><table><tr><th>Event type</th><th>Meaning</th><th>Check on the dice grid</th></tr>
+<tr><td><b>Mutually exclusive</b></td><td>Cannot happen together, so P(A and B) = 0</td><td>Sum 7 and doubles: 0 pairs in common</td></tr>
+<tr><td><b>Independent</b></td><td>Knowing one happened does not change the chance of the other: P(A and B) = P(A) × P(B)</td><td>First die even, second die at least 5: 3 × 2 = 6 pairs, 6/36 = 1/6 = 1/2 × 1/3</td></tr>
+<tr><td><b>Exhaustive</b></td><td>Together they cover the whole sample space</td><td>A and not A: 11 + 25 = 36</td></tr></table></div>
+<div class="key"><b>Not the same thing:</b> two events with non-zero probability that are mutually exclusive are <em>dependent</em>. When one happens, the other is impossible.</div>
+<details><summary><span class="tag">Doubt</span>Are A (at least one six) and B (sum is 7) independent?</summary><p>No. P(A) × P(B) = 11/36 × 6/36 = 66/1296 = 0.0509, but P(A and B) = 2/36 = 0.0556. The numbers differ. They also share two pairs, so they are not mutually exclusive either. A pair of events can be neither.</p></details>
+</section>
+
+<section id="or">
+<h2><span>Addition rule</span>The OR rule: do not count the overlap twice</h2>
+<p>To find how many different people are in at least one of two WhatsApp groups, add the two member counts and subtract the people in both. Otherwise they are counted twice. Probability works the same way.</p>
+<div class="formula">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)</div>
+<p>When A and B are mutually exclusive, P(A ∩ B) = 0 and the subtraction disappears.</p>
+<div class="card"><h3>Card deck visualizer</h3>
+<div class="row" id="deckBtns"></div>
+<div class="deck" id="deck" aria-label="52 playing cards with the two events highlighted"></div>
+<div class="legend"><span><i style="background:var(--pink);border:2px solid var(--pink-d)"></i><span id="lA"></span> only</span><span><i style="background:var(--mint);border:2px dashed var(--mint-d)"></i><span id="lB"></span> only</span><span><i style="background:var(--both)"></i>Both</span></div>
+<div class="readout" id="deckOut" aria-live="polite"></div></div>
+<div class="work"><h4>Worked example: one card, heart OR face card</h4><p>P(heart) = 13/52 · P(face: J, Q, K in four suits) = 12/52</p><p>P(heart and face) = 3/52 (J, Q, K of hearts)</p><p><b>P(heart or face) = 13/52 + 12/52 − 3/52 = 22/52 = 11/26 = 0.4231</b></p><p>Check by listing: 13 hearts + 9 face cards that are not hearts = 22 cards. Adding without subtracting gives 25/52, more cards than the union contains.</p></div>
+<details><summary><span class="tag">Doubt</span>When do we not need to subtract anything?</summary><p>When the events are mutually exclusive. The overlap is empty, so the rule reduces to P(A) + P(B).</p></details>
+<div class="key"><b>Interview trap:</b> "or" questions invite adding without checking the overlap. Always ask: can both happen at once?</div>
+</section>
+
+<section id="monty">
+<h2><span>Puzzle solved</span>Monty Hall, by counting and by simulation</h2>
+<div class="card"><h3>Play the game</h3>
+<div class="doors"><button class="door" data-d="0">Door 1</button><button class="door" data-d="1">Door 2</button><button class="door" data-d="2">Door 3</button></div>
+<div class="row" style="justify-content:center"><button id="mStay" disabled>Stay</button><button id="mSwitch" disabled>Switch</button><button id="mNew">New game</button></div>
+<div class="readout" id="mOut" aria-live="polite">Pick a door.</div></div>
+<h3>Count the cases</h3>
+<p>You picked door 1. Here are the three equally likely places for the car.</p>
+<div class="row"><button data-col="2" aria-pressed="false">Highlight "Stay" wins</button><button data-col="3" aria-pressed="false">Highlight "Switch" wins</button></div>
+<div class="tw"><table id="mTable"><tr><th>Car is behind</th><th>Host opens</th><th>Stay with door 1</th><th>Switch</th></tr><tr><td>Door 1</td><td>door 2 or 3 (his choice)</td><td>Wins</td><td>Loses</td></tr><tr><td>Door 2</td><td>door 3 (forced)</td><td>Loses</td><td>Wins (moves to door 2)</td></tr><tr><td>Door 3</td><td>door 2 (forced)</td><td>Loses</td><td>Wins (moves to door 3)</td></tr></table></div>
+<div class="stats"><div class="stat"><b>1/3</b>P(stay wins): 1 row of 3</div><div class="stat"><b>2/3</b>P(switch wins): 2 rows of 3</div></div>
+<p>Your first pick is right with probability 1/3. When it is wrong (2/3 of the time) the host has no choice: he must open the other goat door, and the car sits behind the one remaining door. <b>Switching wins exactly when the first pick was wrong.</b></p>
+<h3>Play it 10,000 times</h3>
+<div class="card"><div class="row"><button class="solid" id="simBtn">Run 10,000 games per strategy in your browser</button></div><div id="simOut" aria-live="polite"></div></div>
+<details><summary>See the Python version</summary>
+<pre><code>import numpy as np
+rng = np.random.default_rng(42)
+
+def play(switch):
+    car, pick = rng.integers(3), rng.integers(3)
+    goats = [d for d in range(3) if d != pick and d != car]   # doors the host may open
+    host = goats[rng.integers(len(goats))]
+    if switch:
+        pick = next(d for d in range(3) if d not in (pick, host))
+    return pick == car
+
+n = 10_000
+print("stay  :", np.mean([play(False) for _ in range(n)]))
+print("switch:", np.mean([play(True) for _ in range(n)]))</code></pre>
+<pre class="out"><code>stay  : 0.3345
+switch: 0.6682</code></pre></details>
+<details><summary><span class="tag">Doubt</span>A simulation is not a proof. Why trust it?</summary><p>It is evidence, and it comes with a size. With 10,000 trials the result typically wobbles by about half a percentage point, so 0.6682 is clearly nowhere near 0.5. The table above is the proof. The simulation is how you check yourself.</p></details>
+<div class="quiz card" data-q="1"></div>
+
+<h3>AI check 1: a good simulation, a wrong sample space</h3>
+<p>Asking an AI assistant to write a quick simulation and check it against a formula saves time only if you can tell when the two disagree and which one is wrong.</p>
+<div class="card ai">
+<p><b>Prompt:</b> "Write a Python simulation with 10,000 trials for the probability of rolling two fair dice and getting at least one six OR a sum of 7. Then check the result against the addition rule using the sample space."</p>
+<pre><code>import random
+random.seed(1)
+trials, hits = 10_000, 0
+for _ in range(trials):
+    a, b = random.randint(1, 6), random.randint(1, 6)
+    if a == 6 or b == 6 or a + b == 7:
+        hits += 1
+print("Simulated P(six or sum 7):", hits / trials)</code></pre>
+<pre class="out"><code>Simulated P(six or sum 7): 0.416</code></pre>
+<p><b>The AI's check:</b> "The sample space has 21 outcomes (unordered pairs). A = at least one six: 6 outcomes. B = sum is 7: 3 outcomes. A and B: 1 outcome. So P = 6/21 + 3/21 − 1/21 = 8/21 = 0.381. The simulation (0.416) is close, so the result is confirmed."</p>
+<details><summary>Which line is wrong? Verify it</summary>
+<div class="tw"><table class="num"><tr><th></th><th>Hand count (36 ordered pairs)</th><th>AI (21 unordered pairs)</th></tr><tr><td>A: at least one six</td><td>11</td><td>6</td></tr><tr><td>B: sum is 7</td><td>6</td><td>3</td></tr><tr><td>A and B</td><td>2</td><td>1</td></tr><tr><td>P(A or B)</td><td class="hl">15/36 = 0.4167</td><td class="hl2">8/21 = 0.381 ✗</td></tr></table></div>
+<p>The 21 unordered pairs are not equally likely: {1,6} can happen in two ways, {3,3} in one. The gap between 0.416 and 0.381 is 3.5 points, far bigger than the half-point wobble expected from 10,000 trials, so "close enough" was not confirmation.</p></details></div>
+<div class="key"><b>Rule for AI-written probability work:</b> check how the sample space is built, and compare formula against simulation with the expected wobble in mind.</div>
+</section>
+
+<section id="count">
+<h2><span>Counting</span>Permutations vs combinations</h2>
+<p>A <b>permutation</b> counts arrangements where order matters. A <b>combination</b> counts selections where only who or what is chosen matters. A batting order of three openers out of 10 players is a permutation: Rohit-Gill-Kohli differs from Kohli-Gill-Rohit. A squad of three picked from 10 for a trip is a combination.</p>
+<h3>Why the formulas have this shape</h3>
+<p>Fill the slots one at a time: n choices for the first, n − 1 for the second, and so on until r slots are filled. Multiply.</p>
+<div class="formula">nPr = n × (n−1) × … × (n−r+1) = <span class="frac"><span>n!</span><span>(n−r)!</span></span></div>
+<p>Every group of r appears in that list once for each of its r! orderings. To keep one copy of each group, divide.</p>
+<div class="formula">nCr = <span class="frac"><span>nPr</span><span>r!</span></span> = <span class="frac"><span>n!</span><span>r! (n−r)!</span></span></div>
+<p><b>n</b> is how many items you pick from, <b>r</b> is how many you pick, and n! = n × (n−1) × … × 1.</p>
+<div class="card"><h3>Order explorer: pick 3 learners from A to H</h3>
+<p>Select three. See how many ordered picks collapse into one group.</p>
+<div class="row" id="people"></div><div class="row" id="orders" aria-live="polite"></div><div class="readout" id="ordOut"></div></div>
+<div class="card"><h3>nPr and nCr calculator</h3>
+<div class="row"><label for="cn">n = <b id="cnv"></b></label><input type="range" id="cn" min="1" max="15" value="8"></div>
+<div class="row"><label for="cr">r = <b id="crv"></b></label><input type="range" id="cr" min="0" max="15" value="3"></div>
+<div class="stats"><div class="stat"><b id="npr"></b>nPr: order matters</div><div class="stat"><b id="ncr"></b>nCr: order ignored</div><div class="stat"><b id="rf"></b>r!: orderings per group</div></div></div>
+<details><summary><span class="tag">Doubt</span>How do I decide quickly which one it is?</summary><p>Swap two of the chosen items. If the result is a different outcome, order matters: permutation. If it is the same outcome: combination.</p></details>
+<div class="key"><b>Interview shortcut:</b> roles, ranks or positions (captain, gold-silver-bronze, a PIN) suggest permutation. "Group", "subset" or "committee" suggest combination.</div>
+
+<h3>Handshakes and matches: nC2</h3>
+<p>Everyone in a room shakes hands once with everyone else. "n people, each shaking hands with n − 1 others" counts every handshake twice, so divide by 2.</p>
+<div class="formula">nC2 = <span class="frac"><span>n(n−1)</span><span>2</span></span></div>
+<div class="card"><div class="row"><label for="hn">People: <b id="hnv"></b></label><input type="range" id="hn" min="2" max="50" value="10"></div>
+<div class="row"><button data-hn="5">5</button><button data-hn="10">10</button><button data-hn="20">20</button><button data-hn="50">50</button></div>
+<svg id="net" viewBox="0 0 300 300" style="max-width:320px" aria-label="Network diagram: every person connected to every other"></svg>
+<svg id="curve" viewBox="0 0 600 240" aria-label="Curve of y = x(x-1)/2 from 0 to 50"></svg>
+<div class="readout" id="hOut" aria-live="polite"></div></div>
+<p>Doubling from 10 to 20 people takes handshakes from 45 to 190, roughly four times as many. The count grows with the square of the group, which is why pairwise comparisons get expensive fast.</p>
+<p>The same count answers a sports question: 10 teams playing each other exactly once play <b>45</b> matches. If every pair plays twice (home and away), that is 10 × 9 = <b>90</b>, which is 10P2.</p>
+<div class="quiz card" data-q="2"></div>
+
+<h3>The same count in SQL: the self-join</h3>
+<p>SQL does the handshake count by joining a table to itself. Every row is paired with every other row, and one condition keeps each pair only once. For 5 teams, 5C2 = 10 matches.</p>
+<pre><code>CREATE TABLE teams (team_id INTEGER, team TEXT);
+INSERT INTO teams VALUES (1, 'CSK'), (2, 'MI'), (3, 'RCB'), (4, 'KKR'), (5, 'DC');
+
+SELECT a.team AS team_a, b.team AS team_b
+FROM teams a
+JOIN teams b ON a.team_id &lt; b.team_id
+ORDER BY a.team_id, b.team_id;</code></pre>
+<p>This runs on <code>sqlite3</code>, which ships with Python.</p>
+<div class="card"><h3>Join condition visualizer</h3>
+<div class="row"><button data-op="lt">a.team_id &lt; b.team_id</button><button data-op="ne">a.team_id &lt;&gt; b.team_id</button></div>
+<div class="matrix" id="matrix"></div>
+<div class="legend"><span><i style="background:var(--mint);border:2px solid var(--mint-d)"></i>✓ kept pair</span><span><i style="background:var(--pink);border:2px dashed var(--pink-d)"></i>⟲ mirror duplicate</span></div>
+<div class="readout" id="sqlOut" aria-live="polite"></div></div>
+<details><summary>Query output (10 rows)</summary><pre class="out"><code>team_a | team_b
+CSK    | MI
+CSK    | RCB
+CSK    | KKR
+CSK    | DC
+MI     | RCB
+MI     | KKR
+MI     | DC
+RCB    | KKR
+RCB    | DC
+KKR    | DC
+(10 rows)</code></pre></details>
+<details><summary><span class="tag">Doubt</span>Why &lt; and not &lt;&gt;?</summary><p>&lt;&gt; keeps both (1,2) and (2,1). That is the permutation count. With 5 teams it returns 5 × 4 = 20 rows.</p></details>
+<div class="key"><b>Interview staple:</b> for "find all pairs of…", the &lt; self-join is the expected answer.</div>
+<h3>AI check 2: a count that doubles</h3>
+<div class="card">
+<p><b>Prompt:</b> "I have a table teams(team_id, team) with 10 IPL teams. Write SQL that counts the matches if every team plays every other team exactly once."</p>
+<p><b>AI reply:</b> "Join the table to itself on a.team_id &lt;&gt; b.team_id and count the rows. Each of the 10 teams plays the other 9, so there are 10 × 9 = 90 matches."</p>
+<details><summary>Which symbol doubles the count? Verify it</summary><p>10 × 9 = 90 counts every match twice (CSK-MI and MI-CSK). 90 / 2 = <b>45 matches</b>, which is 10C2. The AI's 90 is 10P2. Changing <code>&lt;&gt;</code> to <code>&lt;</code> fixes it. The AI's answer would only be right for a home-and-away league.</p></details></div>
+<div class="key"><b>Sanity test for any AI count:</b> is a match between two teams being listed once or twice?</div>
+</section>
+
+<section id="cond">
+<h2><span>Updating on information</span>Conditional probability</h2>
+<p><b>P(A | B)</b> reads "the probability of A, given that B has happened." It is a zoom: throw away every case where B did not happen, then find how often A happens in what is left.</p>
+<p>The chance that a random ball is a boundary is one number. The chance that it is a boundary <em>given</em> it is in the last over of a T20 innings is a different number, because you restricted yourself to the last over before counting.</p>
+<div class="formula">P(A | B) = <span class="frac"><span>P(A ∩ B)</span><span>P(B)</span></span></div>
+<p>Zooming into B makes B the denominator. Inside B we want only the cases where A also happens. In counts: cases with both, divided by cases with B.</p>
+<div class="card"><h3>Zoom into the two-way table (52-card deck)</h3>
+<div class="row" id="zBtns"></div>
+<div class="tw"><table class="num" id="zt"><tr><th></th><th>Face card</th><th>Not a face card</th><th>Total</th></tr><tr><th>Red</th><td>6</td><td>20</td><td>26</td></tr><tr><th>Black</th><td>6</td><td>20</td><td>26</td></tr><tr><th>Total</th><td>12</td><td>40</td><td>52</td></tr></table></div>
+<div class="legend"><span><i style="background:var(--pink)"></i>Denominator (the group you zoom into)</span><span><i style="background:var(--mint)"></i>Numerator</span></div>
+<div class="readout" id="zOut" aria-live="polite"></div></div>
+<details><summary>Try it in Google Sheets</summary><ol><li>Type the table above, entering only the four inner counts (6, 20, 6, 20).</li><li>Fill row totals, column totals and the grand total with <code>SUM</code>. You should get 26, 26, 12, 40 and 52.</li><li>Divide the Red / Face card cell by the Red total for P(face | red). Divide the Face card total by the grand total for P(face). A common slip is dividing by the grand total instead of the row total.</li></ol></details>
+<p>P(face) = 12/52 = 0.2308 and P(face | red) = 6/26 = 0.2308, so knowing the card is red did not change the chance of a face card. P(red | face) = 6/12 = 0.5 is a different number.</p>
+<details><summary><span class="tag">Doubt</span>Isn't P(A | B) the same as P(B | A)?</summary><p>No: 0.2308 against 0.5. The denominators are different groups, 26 red cards against 12 face cards. Mixing these two up is the most common probability error in the real world, and the Bayes story below is built on it.</p></details>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="mult">
+<h2><span>Chaining events</span>Multiplication rule and independence</h2>
+<p>Multiply both sides of the conditional formula by P(B): to get both things, first get one, then get the other given the first happened.</p>
+<div class="formula">P(A ∩ B) = P(A) × P(B | A)</div>
+<p>The chance of catching your metro and then your connecting bus is the chance of making the metro, times the chance of making the bus once you are off the metro.</p>
+<div class="card"><h3>Drawing two aces</h3>
+<div class="row"><button data-rep="0">Without replacement</button><button data-rep="1">With replacement</button></div>
+<svg id="aceTree" viewBox="0 0 600 220" aria-label="Probability tree for drawing two aces"></svg>
+<div class="readout" id="aceOut" aria-live="polite"></div></div>
+<p>Putting the card back makes the second draw ignore the first. That is what independence means.</p>
+<div class="formula">A and B are independent when P(B | A) = P(B), so P(A ∩ B) = P(A) × P(B)</div>
+<div class="tw"><table><tr><th>Pair</th><th>Conditional</th><th>Unconditional</th><th>Verdict</th></tr><tr><td>Face card and red</td><td>P(face | red) = 6/26 = 3/13</td><td>P(face) = 12/52 = 3/13</td><td><b>Independent</b> (equal)</td></tr><tr><td>King and face card</td><td>P(king | face) = 4/12 = 1/3</td><td>P(king) = 4/52 = 1/13</td><td><b>Dependent</b> (not equal)</td></tr></table></div>
+<p>Learning that a card is a face card makes a king about 4.33 times as likely (1/3 against 1/13).</p>
+<details><summary><span class="tag">Doubt</span>If events are independent, can I just multiply for any number of events?</summary><p>Yes, if they are mutually independent, meaning every combination of them is independent and not only each pair. Ten draws with replacement multiply ten identical probabilities. Without replacement each factor changes, as in 4/52 × 3/51.</p></details>
+</section>
+
+<section id="bayes">
+<h2><span>Reversing the condition</span>Bayes: the medical-test surprise</h2>
+<p>A disease affects <b>1 in 100</b> people. A screening test says positive for <b>90%</b> of sick people. It also wrongly says positive for <b>9%</b> of healthy people. You test positive.</p>
+<div class="card"><h3>Your guess first</h3><div class="row"><label for="guess">Chance you have the disease: <b id="gv">50%</b></label><input type="range" id="guess" min="0" max="100" value="50"><button class="solid" id="gBtn">Check</button></div><div class="readout" id="gOut" aria-live="polite">Go with your instinct, without calculating.</div></div>
+<h3>Imagine 10,000 people walk into the clinic</h3>
+<div class="card"><div class="row" id="bSteps"></div>
+<canvas id="people10k" width="500" height="500" role="img" aria-label="10,000 dots representing people"></canvas>
+<div class="legend"><span><i style="background:#9d2f5a"></i>Sick, positive</span><span><i style="background:#33232d"></i>Sick, negative</span><span><i style="background:#3f9c7a"></i>Healthy, positive</span><span><i style="background:#dcefe6"></i>Healthy, negative</span></div>
+<div class="readout" id="bOut" aria-live="polite"></div></div>
+<div class="tw"><table class="num"><tr><th></th><th>Test positive</th><th>Test negative</th><th>Total</th></tr><tr><th>Sick</th><td class="hl">90</td><td>10</td><td>100</td></tr><tr><th>Healthy</th><td class="hl2">891</td><td>9,009</td><td>9,900</td></tr><tr><th>Total</th><td><b>981</b></td><td>9,019</td><td>10,000</td></tr></table></div>
+<div class="formula">P(sick | positive) = <span class="frac"><span>90</span><span>981</span></span> = 0.0917, about 9%</div>
+<p>The healthy group is so large that even a 9% false-positive rate produces far more false alarms (891) than true detections (90).</p>
+<h3>From table to theorem</h3>
+<p>Every count came from a rate times a group size: 90 = 10,000 × 0.01 × 0.90, and 981 = 10,000 × 0.01 × 0.90 + 10,000 × 0.99 × 0.09. The 10,000 appears in every term, so it cancels.</p>
+<div class="formula">P(S | +) = <span class="frac"><span>P(S) × P(+ | S)</span><span>P(S) × P(+ | S) + P(H) × P(+ | H)</span></span></div>
+<p>S means sick, H healthy and + a positive test. The top is P(S and +) by the multiplication rule. The bottom is everyone who tests positive, sick plus healthy.</p>
+<div class="work"><h4>Plug in the numbers</h4><p>Top: 0.01 × 0.90 = 0.009</p><p>Bottom: 0.009 + 0.99 × 0.09 = 0.009 + 0.0891 = 0.0981</p><p><b>P(S | +) = 0.009 / 0.0981 = 0.0917</b></p></div>
+
+<h3>Going deeper: tree, total probability and vocabulary</h3>
+<div class="card"><svg viewBox="0 0 600 270" role="img" aria-label="Tree diagram. Sick 0.01 splits into positive 0.90 giving 0.009 and negative 0.10 giving 0.001. Healthy 0.99 splits into positive 0.09 giving 0.0891 and negative 0.91 giving 0.9009.">
+<g stroke="#9d2f5a" stroke-width="2" fill="none"><path d="M40 135L180 65M40 135L180 205M180 65L350 30M180 65L350 100M180 205L350 170M180 205L350 240"/></g>
+<g fill="#f9d3df"><circle cx="40" cy="135" r="8"/><circle cx="180" cy="65" r="8"/><circle cx="180" cy="205" r="8"/></g>
+<text x="60" y="88">Sick 0.01</text><text x="60" y="196">Healthy 0.99</text>
+<text x="225" y="35">+ 0.90</text><text x="245" y="102">− 0.10</text><text x="225" y="175">+ 0.09</text><text x="245" y="242">− 0.91</text>
+<rect x="355" y="15" width="235" height="30" rx="8" style="fill:#cdeadd"/><text x="368" y="35">0.01 × 0.90 = 0.009 (+)</text>
+<rect x="355" y="85" width="235" height="30" rx="8" style="fill:#fff;stroke:#f0d5de"/><text x="368" y="105">0.01 × 0.10 = 0.001 (−)</text>
+<rect x="355" y="155" width="235" height="30" rx="8" style="fill:#cdeadd"/><text x="368" y="175">0.99 × 0.09 = 0.0891 (+)</text>
+<rect x="355" y="225" width="235" height="30" rx="8" style="fill:#fff;stroke:#f0d5de"/><text x="368" y="245">0.99 × 0.91 = 0.9009 (−)</text>
+</svg>
+<p><b>Total probability:</b> add every branch that ends in a positive test. P(+) = 0.009 + 0.0891 = 0.0981.</p></div>
+<div class="tw"><table><tr><th>Term</th><th>Meaning</th><th>In this story</th></tr><tr><td><b>Prior</b></td><td>Belief before the evidence</td><td>P(S) = 0.01</td></tr><tr><td><b>Likelihood</b></td><td>Chance of the evidence if the hypothesis is true</td><td>P(+ | S) = 0.90</td></tr><tr><td><b>Evidence</b></td><td>Overall chance of seeing the evidence</td><td>P(+) = 0.0981</td></tr><tr><td><b>Posterior</b></td><td>Belief after the evidence</td><td>P(S | +) ≈ 0.0917</td></tr></table></div>
+<div class="card"><h3>What if the numbers change?</h3>
+<div class="row"><label for="p1">How common the disease is: <b id="p1v"></b></label><input type="range" id="p1" min="0.1" max="50" step="0.1" value="1"></div>
+<div class="row"><label for="p2">Sick people caught: <b id="p2v"></b></label><input type="range" id="p2" min="50" max="100" value="90"></div>
+<div class="row"><label for="p3">Healthy wrongly flagged: <b id="p3v"></b></label><input type="range" id="p3" min="0" max="30" value="9"></div>
+<div class="readout" id="expOut" aria-live="polite"></div><div class="row"><button id="expReset">Reset to the story</button></div></div>
+<details><summary><span class="tag">Doubt</span>Does that mean the test is useless?</summary><p>No. The chance moved from 1% to about 9% after a positive result, roughly a ninefold jump. It is far less than the headline 90% because that number answers a different question, P(positive | sick). Bayes moves from one to the other, and it needs how common the disease is.</p></details>
+<div class="key"><b>Interview habit:</b> say out loud what is on the left and right of the bar, then ask which group you are dividing by.</div>
+<div class="quiz card" data-q="4"></div>
+<h3>AI check 3: the 90% claim</h3>
+<div class="card"><p><b>Prompt:</b> "A disease affects 1% of people. A test catches 90% of sick people and wrongly flags 9% of healthy people. I test positive. What is the probability I have the disease?"</p>
+<p><b>AI reply:</b> "The test is 90% accurate at detecting the disease. Since you tested positive, there is about a 90% chance that you have it."</p>
+<details><summary>Which group did it divide by? Verify it</summary><div class="stats"><div class="stat"><b>90/100</b>AI answered P(positive | sick) = 0.90</div><div class="stat"><b>90/981</b>Question asked P(sick | positive) ≈ 0.09</div></div><p>The AI selected the sick people and measured how many tested positive. The question needs the reverse: select the people who tested positive and ask how many are sick.</p></details></div>
+<div class="key"><b>The rule that catches most AI errors in probability:</b> write down what is left and right of the bar, and check that the denominator is the group on the right.</div>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>Count carefully</h3><p>Probability is favourable over total outcomes when outcomes are equally likely. Write the sample space first, check equal likelihood, and subtract overlaps with the OR rule.</p></div>
+<div class="card"><h3>Ask whether order matters</h3><p>nPr = n!/(n−r)!, and nCr divides by r! to remove orderings. The same n(n−1)/2 counts handshakes, matches and SQL self-join pairs.</p></div>
+<div class="card"><h3>Read both sides of the bar</h3><p>P(A | B) = P(A ∩ B)/P(B) is a zoom, and it is not the same as P(B | A). A two-way table turns the Bayes surprise into a division. Give any AI answer the same check.</p></div>
+<div class="key"><b>Up next, The Shape of Chance:</b> from single events to whole distributions: what a distribution is, and which one fits coin flips, orders per hour and heights.</div>
+<h3>Practice and visual resources</h3>
+<ul class="res"><li><a href="https://mrbartonmaths.com/probability-tools/" target="_blank" rel="noopener">Mr Barton Maths: probability tools</a></li><li><a href="https://claude.ai/artifact/Q5XR2EGQY5fkHrLysrSfKD" target="_blank" rel="noopener">Interactive class companion</a></li><li><a href="https://seeing-theory.brown.edu" target="_blank" rel="noopener">Seeing Theory (Brown University)</a></li></ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 1 (Post-Read)</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const fmt=n=>n.toLocaleString('en-US');
+// gut call
+$$('[data-gut]').forEach(b=>b.onclick=()=>{press($$('[data-gut]'),b);$('#gutOut').innerHTML=`You chose <b>${b.dataset.gut}</b>. Hold that thought. The <a href="#monty">Monty Hall section</a> settles it.`});
+// coin
+let n=0,h=0,pts=[];
+function coin(){const L=40,R=585,T=12,B=190,N=Math.max(n,20),x=i=>L+(R-L)*i/N,y=v=>B-(B-T)*v;
+let s='';[0,.25,.5,.75,1].forEach(v=>s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${v==.5?'#1f6b52':'#f0d5de'}" ${v==.5?'stroke-dasharray="6 4"':''}/><text x="4" y="${y(v)+4}">${v}</text>`);
+if(pts.length)s+=`<polyline fill="none" stroke="#9d2f5a" stroke-width="2" points="${pts.map((v,i)=>x(i+1)+','+y(v)).join(' ')}"/>`;
+s+=`<text x="${L}" y="212">0</text><text x="${R}" y="212" text-anchor="end">${N} flips</text>`;$('#coinSvg').innerHTML=s;
+$('#coinOut').textContent=n?`${fmt(h)} heads in ${fmt(n)} flips. Fraction of heads = ${(h/n).toFixed(3)}`:'No flips yet.'}
+$$('[data-flip]').forEach(b=>b.onclick=()=>{for(let i=0;i<+b.dataset.flip&&n<20000;i++){n++;if(Math.random()<.5)h++;pts.push(h/n)}coin()});
+$('#flipReset').onclick=()=>{n=h=0;pts=[];coin()};coin();
+// dice grids
+function grid(id,cls){const g=$(id);g.innerHTML='';g.append(el('div','+','h'));for(let j=1;j<=6;j++)g.append(el('div',j,'h'));
+for(let i=1;i<=6;i++){g.append(el('div',i,'h'));for(let j=1;j<=6;j++){const d=el('div',i+j,cls(i,j));d.title=`(${i}, ${j}) sum ${i+j}`;g.append(d)}}}
+const ways=s=>6-Math.abs(s-7);
+function sum(s){grid('#sumGrid',(i,j)=>i+j==s?'a':'');press($$('#sumBtns button'),$(`#sumBtns [data-s="${s}"]`));
+let v='';for(let k=2;k<=12;k++){const x=20+(k-2)*52,hh=ways(k)*25;v+=`<g data-s="${k}" style="cursor:pointer"><title>Sum ${k}: ${ways(k)} of 36 ways</title><rect x="${x}" y="${170-hh}" width="40" height="${hh}" rx="5" fill="${k==s?'#9d2f5a':'#f9d3df'}"/><text x="${x+20}" y="${164-hh}" text-anchor="middle">${ways(k)}</text><text x="${x+20}" y="190" text-anchor="middle" style="font-weight:${k==s?700:400}">${k}</text></g>`}
+$('#sumBars').innerHTML=v;$$('#sumBars g').forEach(g=>g.onclick=()=>sum(+g.dataset.s));
+const p=[];for(let i=1;i<=6;i++)if(s-i>=1&&s-i<=6)p.push(`(${i},${s-i})`);
+$('#sumOut').innerHTML=`Sum <b>${s}</b>: ${p.join(' ')}<br>P(sum ${s}) = <b>${ways(s)}/36</b> = ${(ways(s)/36).toFixed(4)}`}
+for(let s=2;s<=12;s++){const b=el('button',s);b.dataset.s=s;b.onclick=()=>sum(s);$('#sumBtns').append(b)}sum(7);
+// events
+const A=(i,j)=>i==6||j==6,Bf=(i,j)=>i+j==7;
+const EV=[['A',(i,j)=>A(i,j),'A = at least one six: <b>11 pairs</b> (6 in the sixth row, 6 in the sixth column, minus (6,6) counted twice). P = 11/36'],
+['B',(i,j)=>Bf(i,j),'B = sum is 7: <b>6 pairs</b>. P = 6/36'],
+['A ∩ B',(i,j)=>A(i,j)&&Bf(i,j),'A and B: (1,6) and (6,1), <b>2 pairs</b>. P = 2/36'],
+['A ∪ B',(i,j)=>A(i,j)||Bf(i,j),'A or B: 11 + 6 − 2 = <b>15 pairs</b>. P = 15/36'],
+['not A',(i,j)=>!A(i,j),'not A: 36 − 11 = <b>25 pairs</b>. P = 25/36']];
+EV.forEach(([name,f,msg],k)=>{const b=el('button',name);b.onclick=()=>{press($$('#evBtns button'),b);grid('#evGrid',(i,j)=>!f(i,j)?'':k==4?'b':A(i,j)&&Bf(i,j)?'ab':A(i,j)?'a':'b');$('#evOut').innerHTML=msg};$('#evBtns').append(b)});
+$$('#evBtns button')[3].click();
+// deck
+const ranks=['A',2,3,4,5,6,7,8,9,10,'J','Q','K'],suits=['♠','♥','♦','♣'],face=r=>['J','Q','K'].includes(r),red=s=>s=='♥'||s=='♦';
+[['Heart or face card','Heart','Face',(r,s)=>s=='♥',r=>face(r),'13/52 + 12/52 − 3/52 = <b>22/52 = 11/26 ≈ 0.4231</b>'],
+['Red or king','Red','King',(r,s)=>red(s),r=>r=='K','26/52 + 4/52 − 2/52 = <b>28/52</b>']].forEach(([name,a,b,fa,fb,msg])=>{const btn=el('button',name);btn.onclick=()=>{press($$('#deckBtns button'),btn);const d=$('#deck');d.innerHTML='';suits.forEach(s=>ranks.forEach(r=>{const x=fa(r,s),y=fb(r,s);d.append(el('div',r+s,x&&y?'ab':x?'a':y?'b':''))}));$('#lA').textContent=a;$('#lB').textContent=b;$('#deckOut').innerHTML=`P(${name.toLowerCase()}) = ${msg}`};$('#deckBtns').append(btn)});
+$('#deckBtns button').click();
+// monty game
+let car,pick,opened,done;const doors=$$('.door');
+function mNew(){car=Math.random()*3|0;pick=opened=null;done=false;doors.forEach((d,i)=>{d.className='door';d.textContent='Door '+(i+1);d.disabled=false});$('#mStay').disabled=$('#mSwitch').disabled=true;$('#mOut').textContent='Pick a door.'}
+let tally={stay:[0,0],switch:[0,0]};
+doors.forEach((d,i)=>d.onclick=()=>{if(pick!==null)return;pick=i;const g=[0,1,2].filter(k=>k!==pick&&k!==car);opened=g[Math.random()*g.length|0];d.classList.add('pick');doors[opened].classList.add('open');doors[opened].textContent='Goat';doors.forEach(x=>x.disabled=true);$('#mStay').disabled=$('#mSwitch').disabled=false;$('#mOut').textContent=`You picked door ${i+1}. The host opens door ${opened+1}: a goat. Stay or switch?`});
+function finish(k){if(done||pick===null)return;done=true;const f=k=='switch'?3-pick-opened:pick,win=f===car;tally[k][0]+=win;tally[k][1]++;doors.forEach((d,i)=>{d.classList.remove('pick');d.textContent=i===car?'Car':'Goat';if(i===car)d.classList.add('car')});doors[f].classList.add('pick');$('#mStay').disabled=$('#mSwitch').disabled=true;$('#mOut').innerHTML=`<b>${win?'You win the car!':'You got a goat.'}</b><br>Your record: stay ${tally.stay[0]}/${tally.stay[1]} wins, switch ${tally.switch[0]}/${tally.switch[1]} wins.`}
+$('#mStay').onclick=()=>finish('stay');$('#mSwitch').onclick=()=>finish('switch');$('#mNew').onclick=mNew;mNew();
+$$('[data-col]').forEach(b=>b.onclick=()=>{press($$('[data-col]'),b);$$('#mTable tr').slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.className=i==b.dataset.col&&c.textContent.startsWith('Wins')?'hl':''))});
+$('#simBtn').onclick=()=>{const run=sw=>{let w=0;for(let i=0;i<1e4;i++){const c=Math.random()*3|0,p=Math.random()*3|0;w+=sw?c!==p:c===p}return w/1e4};const s=run(false),w=run(true);$('#simOut').innerHTML=[['Stay',s,'#9d2f5a'],['Switch',w,'#1f6b52']].map(([l,v,c])=>`<div style="margin:10px 0">${l}: <b>${v.toFixed(4)}</b><div style="background:#fdeaf0;border-radius:8px"><div style="width:${v*100}%;height:18px;background:${c};border-radius:8px"></div></div></div>`).join('')+'<p>Compare with 1/3 and 2/3. Each run differs slightly.</p>'};
+// permutations
+let sel=['A','B','C'];
+function people(){const p=$('#people');p.innerHTML='';[...'ABCDEFGH'].forEach(c=>{const b=el('button',c);b.setAttribute('aria-pressed',sel.includes(c));b.onclick=()=>{sel=sel.includes(c)?sel.filter(x=>x!=c):[...sel,c].slice(-3);people();$(`#people button:nth-child(${c.charCodeAt(0)-64})`).focus()};p.append(b)});
+const o=$('#orders');o.innerHTML='';if(sel.length<3){$('#ordOut').textContent=`Select ${3-sel.length} more.`;return}const s=[...sel].sort();[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(q=>o.append(el('code',q.map(i=>s[i]).join(''))));
+$('#ordOut').innerHTML=`These <b>6 ordered picks</b> (3!) are <b>1 group</b> {${s.join(', ')}}.<br>8P3 = 8 × 7 × 6 = 336, and 8C3 = 336 / 6 = <b>56</b>.`}people();
+function calc(){const N=+$('#cn').value;$('#cr').max=N;const r=Math.min(+$('#cr').value,N);let p=1,f=1;for(let i=0;i<r;i++){p*=N-i;f*=i+1}$('#cnv').textContent=N;$('#crv').textContent=r;$('#npr').textContent=fmt(p);$('#ncr').textContent=fmt(p/f);$('#rf').textContent=fmt(f)}
+$('#cn').oninput=$('#cr').oninput=calc;calc();
+// handshakes
+function hand(){const N=+$('#hn').value,c=N*(N-1)/2;$('#hnv').textContent=N;const P=[...Array(N)].map((_,i)=>[150+135*Math.cos(2*Math.PI*i/N-Math.PI/2),150+135*Math.sin(2*Math.PI*i/N-Math.PI/2)]);let s='';P.forEach((a,i)=>P.slice(i+1).forEach(b=>s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#9d2f5a" stroke-opacity="${N>25?.15:.45}"/>`));P.forEach(a=>s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${N>25?3:6}" fill="#1f6b52"/>`);$('#net').innerHTML=s;
+const x=v=>50+v*10.6,y=v=>205-v*190/1225;let q=[...Array(51)].map((_,i)=>x(i)+','+y(i*(i-1)/2)).join(' ');let g='';[0,300,600,900,1225].forEach(v=>g+=`<line x1="50" x2="580" y1="${y(v)}" y2="${y(v)}" stroke="#f0d5de"/><text x="44" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`);[0,10,20,30,40,50].forEach(v=>g+=`<text x="${x(v)}" y="224" text-anchor="middle">${v}</text>`);
+$('#curve').innerHTML=g+`<polyline points="${q}" fill="none" stroke="#9d2f5a" stroke-width="3"/><circle cx="${x(N)}" cy="${y(c)}" r="7" fill="#1f6b52"/><text x="315" y="238" text-anchor="middle">people (n)</text><text x="70" y="30">handshakes = n(n−1)/2</text>`;
+$('#hOut').innerHTML=`${N} × ${N-1} / 2 = <b>${fmt(c)} handshakes</b>`}
+$('#hn').oninput=hand;$$('[data-hn]').forEach(b=>b.onclick=()=>{$('#hn').value=b.dataset.hn;hand()});hand();
+// sql
+const T=['CSK','MI','RCB','KKR','DC'];function sql(op){press($$('[data-op]'),$(`[data-op=${op}]`));const m=$('#matrix');m.innerHTML='';m.append(el('div','a \\ b','h'));T.forEach(t=>m.append(el('div',t,'h')));T.forEach((a,i)=>{m.append(el('div',a,'h'));T.forEach((b,j)=>{const keep=op=='lt'?i<j:i!=j,dup=op=='ne'&&i>j;m.append(el('div',keep?(dup?'⟲':'✓'):'·',keep?(dup?'dup':'on'):''))})});
+$('#sqlOut').innerHTML=op=='lt'?'<b>10 rows</b>: each pair once. This is 5C2.':'<b>20 rows</b>: each pair twice. This is 5P2 = 5 × 4.'}
+$$('[data-op]').forEach(b=>b.onclick=()=>sql(b.dataset.op));sql('lt');
+// zoom table: [label, denominator cells, numerator cells, text]
+const Z=[['P(face)',[[3,3]],[[3,1]],'12/52 = 3/13 = <b>0.2308</b>'],['P(face | red)',[[1,3]],[[1,1]],'6/26 = 3/13 = <b>0.2308</b>. Same as (6/52) / (26/52).'],['P(red | face)',[[3,1]],[[1,1]],'6/12 = <b>0.5</b>']];
+Z.forEach(([l,d,m,t])=>{const b=el('button',l);b.onclick=()=>{press($$('#zBtns button'),b);$$('#zt td').forEach(c=>c.className='');const r=$('#zt').rows;d.forEach(([i,j])=>r[i].cells[j].className='hl2');m.forEach(([i,j])=>r[i].cells[j].className='hl');$('#zOut').innerHTML=`${l} = ${t}`};$('#zBtns').append(b)});$$('#zBtns button')[1].click();
+// ace tree
+function ace(rep){press($$('[data-rep]'),$(`[data-rep="${rep}"]`));const q=rep?'4/52':'3/51';$('#aceTree').innerHTML=`<g stroke="#f0d5de" stroke-width="2"><path d="M40 110L220 170M300 55L470 100"/></g><g stroke="#9d2f5a" stroke-width="4"><path d="M40 110L220 55M300 55L470 35"/></g><circle cx="40" cy="110" r="9" fill="#9d2f5a"/><text x="90" y="68">4/52</text><text x="90" y="165">48/52</text><rect x="220" y="38" width="80" height="34" rx="9" style="fill:#f9d3df"/><text x="260" y="60" text-anchor="middle">Ace</text><rect x="220" y="153" width="80" height="34" rx="9" style="fill:#fff;stroke:#f0d5de"/><text x="260" y="175" text-anchor="middle">Not ace</text><text x="370" y="30">${q}</text><text x="352" y="105">${rep?'48/52':'48/51'}</text><rect x="470" y="18" width="110" height="34" rx="9" style="fill:#cdeadd"/><text x="525" y="40" text-anchor="middle">Ace, Ace</text><rect x="470" y="85" width="110" height="34" rx="9" style="fill:#fff;stroke:#f0d5de"/><text x="525" y="107" text-anchor="middle">Ace, not ace</text>`;
+$('#aceOut').innerHTML=rep?'P(both aces) = 4/52 × 4/52 = 16/2704 = <b>1/169 ≈ 0.0059</b>. The second draw ignores the first.':'P(both aces) = 4/52 × 3/51 = 12/2652 = <b>1/221 ≈ 0.0045</b>. After one ace, 3 aces remain in 51 cards.'}
+$$('[data-rep]').forEach(b=>b.onclick=()=>ace(+b.dataset.rep));ace(0);
+// bayes
+$('#guess').oninput=e=>$('#gv').textContent=e.target.value+'%';
+$('#gBtn').onclick=()=>$('#gOut').innerHTML=`You guessed <b>${$('#guess').value}%</b>. The answer is about <b>9%</b>. Many people say 80 to 90 because the test sounds "90% accurate". See why below.`;
+const cx=$('#people10k').getContext('2d');
+const BS=[['1. Everyone','10,000 people walk into the clinic.'],['2. Who is sick','1% are sick: <b>100</b>. The other <b>9,900</b> are healthy.'],['3. Test results','Sick: <b>90</b> positive, 10 negative. Healthy: <b>891</b> positive, 9,009 negative.'],['4. Only positives','<b>981</b> test positive, and only <b>90</b> of them are sick: 90/981 ≈ <b>9%</b>.']];
+function bayes(k){press($$('#bSteps button'),$$('#bSteps button')[k]);cx.clearRect(0,0,500,500);for(let i=0;i<10000;i++){const sick=i<100,pos=sick?i<90:i<991;let c='#d9c7cf';if(k==1)c=sick?'#9d2f5a':'#dcefe6';if(k>=2)c=sick?(pos?'#9d2f5a':'#33232d'):(pos?'#3f9c7a':'#dcefe6');if(k==3&&!pos)c='#f6eef1';cx.fillStyle=c;cx.fillRect(i%100*5,(i/100|0)*5,4,4)}$('#bOut').innerHTML=BS[k][1]}
+BS.forEach(([l],k)=>{const b=el('button',l);b.onclick=()=>bayes(k);$('#bSteps').append(b)});bayes(0);
+function exp(){const a=$('#p1').value/100,b=$('#p2').value/100,c=$('#p3').value/100,t=a*b,f=(1-a)*c,r=t/(t+f);$('#p1v').textContent=$('#p1').value+'%';$('#p2v').textContent=$('#p2').value+'%';$('#p3v').textContent=$('#p3').value+'%';$('#expOut').innerHTML=`P(sick | positive) = <b>${(r*100).toFixed(1)}%</b><div style="background:#fff;border-radius:8px;margin-top:6px"><div style="width:${r*100}%;height:14px;background:#9d2f5a;border-radius:8px"></div></div>Per 10,000 people: about ${fmt(Math.round(t*1e4))} true positives and ${fmt(Math.round(f*1e4))} false alarms.`}
+['#p1','#p2','#p3'].forEach(i=>$(i).oninput=exp);$('#expReset').onclick=()=>{$('#p1').value=1;$('#p2').value=90;$('#p3').value=9;exp()};exp();
+// quizzes
+const QZ=[
+['Four learners list the sample space to find P(sum = 7) for two fair dice. Whose listing gives the correct answer?',['The 11 possible sums, 2 to 12, are the outcomes, so P = 1/11.','The 36 ordered pairs are the outcomes; 6 add to 7, so P = 6/36 = 1/6.','The 21 unordered pairs are the outcomes; 3 add to 7, so P = 3/21 = 1/7.','The 12 faces across the two dice are the outcomes; 2 faces show a 6, so P = 2/12 = 1/6.'],1,['The 11 sums are not equally likely: 7 has 6 ways and 2 has only 1.','The 36 ordered pairs are equally likely, and 6 of them (1+6, 2+5, 3+4, 4+3, 5+2, 6+1) add to 7.','{1,6} can happen in two ways while {3,3} happens in one, so the 21 outcomes are not equally likely.','This counts faces, not outcomes of the experiment, and lands on 1/6 by luck.']],
+['You draw one card from a standard deck. What is P(red OR king)?',['30/52, because 26/52 + 4/52 counts every card that is red or a king.','26/52, because the kings are already inside the red cards.','2/52, because only the two red kings qualify.','28/52, from 26/52 + 4/52 − 2/52.'],3,['This forgets to subtract the overlap and counts the red kings twice.','Only 2 of the 4 kings are red.','That is P(red AND king), the overlap alone.','26 red cards and 4 kings, with 2 red kings in both groups.']],
+['A club shortlists 8 learners and will pick 3 for identical free workshop seats. How many different groups of 3 are possible?',['56, from 8 × 7 × 6 ÷ 3!','336, from 8 × 7 × 6, since people are picked one after another.','24, from 8 × 3.','512, from 8 × 8 × 8.'],0,['The seats are identical, so only the group matters: 336 ordered picks ÷ 6 = 56.','This is 8P3 and forgets to divide out the orderings.','Multiplying n by r is not a counting rule here.','This lets one learner take several seats, which is picking with repetition.']],
+['Of 200 learners, 100 practised SQL and 100 did not. 80 of those who practised cleared the interview round; 40 of the others cleared. A learner is picked at random from those who cleared. What is P(practised SQL)?',['0.80, the share of practisers who cleared.','0.40, the share of all learners who practised and cleared.','0.67, which is 80 of the 120 who cleared.','0.60, the share of all learners who cleared.'],2,['This is P(cleared | practised), the reversed question.','This is the joint probability 80/200, with the wrong denominator.','The condition shrinks the group to the 120 who cleared (80 + 40); 80 of them practised.','This is P(cleared) with no condition applied.']],
+['An AI says: "The test catches 90% of sick people, so someone who tests positive has a 90% chance of being sick." Prevalence is 1% and 9% of healthy people are wrongly flagged. What is the correct P(sick | positive)?',['0.90, which is 90 out of the 100 sick people.','0.09, which is 90 out of the 981 who test positive.','0.009, which is 90 out of all 10,000 people.','0.91, which is 891 out of the 981 who test positive.'],1,["This is P(positive | sick), the reversed question and the AI's mistake.",'100 are sick and 90 test positive; 891 of 9,900 healthy also test positive. 90/981 ≈ 0.09.','This is P(sick and positive), using the wrong denominator.','This is the share of positives who are healthy.']]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
