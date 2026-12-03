@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond the Average</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 4</div>
+<h1>Beyond the Average</h1>
+<p>Everything the centre hides: how spread out values are, which ones do not fit, and what shape they make.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#batters">Two batters</a></li><li><a href="#pct">Percentiles</a></li><li><a href="#iqr">IQR</a></li><li><a href="#box">Box plots</a></li><li><a href="#sd">Standard deviation</a></li><li><a href="#out">Outliers</a></li><li><a href="#real">1,000 orders</a></li><li><a href="#shape">Shape</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="batters">
+<h2><span>Opening question</span>Two batters, one average</h2>
+<p>You are the selector with one place in the side and two batters. Here are their last 8 innings (<code>batters.csv</code>).</p>
+<div class="tw"><table class="num"><tr><th>Innings</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>Total</th></tr><tr><th>Batter S (Sehwag-style)</th><td>5</td><td>110</td><td>12</td><td>95</td><td>0</td><td>80</td><td>18</td><td>40</td><td>360</td></tr><tr><th>Batter D (Dravid-style)</th><td>38</td><td>52</td><td>41</td><td>49</td><td>35</td><td>55</td><td>43</td><td>47</td><td>360</td></tr></table></div>
+<p><small><b>Disclaimer:</b> these scores are made up for this lesson to contrast two styles of batting. They are not the match records of Virender Sehwag or Rahul Dravid.</small></p>
+<div class="card"><h3>Same average of 45. Very different players.</h3>
+<div class="row"><label for="th">Count innings of at least <b id="thv"></b></label><input type="range" id="th" min="0" max="110" step="5" value="40"></div>
+<svg id="bats" viewBox="0 0 600 230" aria-label="Bar chart of the eight innings of both batters with a threshold line"></svg><div class="readout" id="batOut" aria-live="polite"></div></div>
+<div class="card"><h3>Your call</h3><div id="votes"></div></div>
+<p>The average is identical. The rest of this post-read is about what it hides, and the <a href="#sd">standard deviation section</a> puts a number on the difference.</p>
+</section>
+
+<section id="pct">
+<h2><span>Position in the data</span>Range, percentiles and quartiles</h2>
+<h3>Range</h3>
+<div class="formula">range = maximum − minimum</div>
+<p>Batter S: 110 − 0 = <b>110</b>. Batter D: 55 − 35 = <b>20</b>. It is quick, but depends on only two values, so one freak innings changes it completely.</p>
+<h3>Percentiles and quartiles</h3>
+<p>The <b>p-th percentile</b> is the value below which about p% of the data falls. <b>Quartiles</b> are three special percentiles: Q1 (25th), Q2 (50th, the median) and Q3 (75th). Line up 100 people by height: the person at the 90th place is taller than about 90 of them. A percentile is about your place in the line.</p>
+<div class="formula">position = 1 + p × (n − 1)</div>
+<p>p is written as a fraction (0.90 for P90) and n is the number of sorted values. There are n − 1 gaps between n values, and p × (n − 1) says how many gaps to travel from the first. If the position is not whole, move that fraction of the way between the neighbours.</p>
+<div class="card"><h3>Percentile explorer: eleven QuickBite delivery times (minutes)</h3>
+<div class="row"><button data-p="25">Q1</button><button data-p="50">Median</button><button data-p="75">Q3</button><button data-p="90">P90</button></div>
+<div class="row"><label for="pp">Percentile: <b id="ppv"></b></label><input type="range" id="pp" min="0" max="100" value="25"></div>
+<div class="row" id="cells"></div><div class="readout" id="pctOut" aria-live="polite"></div></div>
+<p>The range is 70 − 18 = 52. P90 = 44 reads as "about 9 in 10 deliveries took 44 minutes or less". Delivery teams track P90 because an average can look fine while the slowest tenth of customers wait far too long. In Google Sheets, <code>=PERCENTILE(A2:A12, 0.9)</code> returns 44 and <code>=QUARTILE(A2:A12, 1)</code> returns 24 (<code>delivery_times_11.csv</code>).</p>
+<details><summary><span class="tag">Doubt</span>My school method gives Q1 = 23 and Q3 = 38. Which is wrong?</summary><p>Neither. There are several quartile conventions. The school method takes the median of each half, leaving out the middle value. The position formula is the default in Google Sheets QUARTILE, pandas quantile and DuckDB quantile_cont. In an interview, state your method.</p></details>
+<details><summary><span class="tag">Doubt</span>If I scored at the 90th percentile, did I get 90%?</summary><p>No. You did better than about 90% of test takers. Your marks could be 55 out of 100 if the paper was hard.</p></details>
+
+<h3>Percentiles in SQL</h3>
+<p>Analytics interviews often ask for a median or P90 in SQL. DuckDB has these built in (<code>orders.csv</code> holds 1,000 orders).</p>
+<details><summary>See the DuckDB queries and output</summary>
+<pre><code>import duckdb
+
+duckdb.sql("""
+    SELECT quantile_cont(t, 0.25) AS q1,
+           median(t)              AS q2,
+           quantile_cont(t, 0.75) AS q3,
+           quantile_cont(t, 0.90) AS p90
+    FROM (VALUES (18),(21),(23),(25),(27),(29),
+                 (31),(34),(38),(44),(70)) AS d(t)
+""").show()
+
+duckdb.sql("""
+    SELECT city,
+           median(delivery_time_min)              AS p50,
+           round(quantile_cont(delivery_time_min, 0.90), 1) AS p90,
+           max(delivery_time_min)                 AS worst
+    FROM 'orders.csv'
+    GROUP BY city
+    ORDER BY city
+""").show()</code></pre>
+<pre class="out"><code>┌────────┬────────┬────────┬────────┐
+│   q1   │   q2   │   q3   │  p90   │
+│ double │ double │ double │ double │
+├────────┼────────┼────────┼────────┤
+│   24.0 │   29.0 │   36.0 │   44.0 │
+└────────┴────────┴────────┴────────┘
+
+┌───────────┬────────┬────────┬───────┐
+│   city    │  p50   │  p90   │ worst │
+│  varchar  │ double │ double │ int64 │
+├───────────┼────────┼────────┼───────┤
+│ Bengaluru │   37.0 │   57.1 │   347 │
+│ Mysuru    │   35.0 │   52.0 │   103 │
+│ Pune      │   37.0 │   54.1 │   312 │
+└───────────┴────────┴────────┴───────┘</code></pre></details>
+<div class="card"><h3>Delivery minutes by city</h3><div class="row"><button data-city="0">P50 (median)</button><button data-city="1">P90</button><button data-city="2">Worst</button></div><svg id="city" viewBox="0 0 600 130" aria-label="Bar chart of delivery time by city"></svg></div>
+<p>Medians are close (35 to 37). P90 separates the cities more. The worst values of 347 and 312 minutes return in the <a href="#real">outlier check</a>.</p>
+<div class="key"><b>SQL interview note:</b> in PostgreSQL the same P90 is <code>PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY delivery_time_min)</code>. PERCENTILE_CONT interpolates; PERCENTILE_DISC returns a value that occurs in the data. <code>NTILE(4) OVER (ORDER BY ...)</code> labels each row with a quarter and does not return the cut value.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="iqr">
+<h2><span>The middle half</span>IQR and the 1.5×IQR rule</h2>
+<p>The <b>interquartile range</b> is the width of the middle half of the data. It ignores the bottom and top quarters, so extreme values cannot stretch it. To describe a typical commute, you would skip the luckiest and unluckiest quarter of days and quote the band in between.</p>
+<div class="formula">IQR = Q3 − Q1<br>lower fence = Q1 − 1.5 × IQR<br>upper fence = Q3 + 1.5 × IQR</div>
+<p>A <b>fence</b> is a cut-off line. Values beyond it are flagged as possible outliers. Because the allowance is measured in IQRs, it widens for naturally spread-out data.</p>
+<div class="card"><h3>Fence explorer</h3>
+<div class="row"><label for="mult">Multiplier: <b id="multv"></b></label><input type="range" id="mult" min="0.5" max="3.5" step="0.1" value="1.5"></div>
+<svg id="fence" viewBox="0 0 600 130" aria-label="Delivery times with IQR box and fences"></svg><div class="readout" id="fenceOut" aria-live="polite"></div></div>
+<div class="key"><b>"Flagged" means "look at this one".</b> It does not mean wrong, and it does not mean delete.</div>
+<details><summary><span class="tag">Doubt</span>Why 1.5? Why not 1 or 2?</summary><p>It is a convention introduced by the statistician John Tukey that works well in practice. For perfectly bell-shaped data the fences sit about 2.7 standard deviations from the mean and flag roughly 0.7% of values. A smaller multiplier flags more, a larger one fewer.</p></details>
+<div class="key"><b>Among the most asked statistics items:</b> compute the fences from raw numbers, state the rule in one sentence, and say what you would do after a flag: investigate.</div>
+</section>
+
+<section id="box">
+<h2><span>Five numbers, one picture</span>Drawing and reading a box plot</h2>
+<p>A box plot shows the smallest value, Q1, median, Q3 and largest value, with flagged points drawn separately.</p>
+<div class="card"><h3>Build it step by step</h3><div class="row" id="stepBtns"></div><svg id="build" viewBox="0 0 600 130" aria-label="Box plot being built"></svg><div class="readout" id="buildOut" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Doesn't the whisker end at the fence, 54?</summary><p>No. It ends at the last real data point inside the fence, 44. The fence is a calculation line and is usually not drawn.</p></details>
+<h3>Reading two box plots side by side</h3>
+<div class="tw"><table class="num"><tr><th>Kitchen</th><th>Whisker low</th><th>Q1</th><th>Median</th><th>Q3</th><th>Whisker high</th></tr><tr><td>A</td><td>20</td><td>26</td><td>30</td><td>33</td><td>40</td></tr><tr><td>B</td><td>15</td><td>22</td><td>28</td><td>40</td><td>58</td></tr></table></div>
+<div class="card"><svg id="kitch" viewBox="0 0 600 170" role="img" aria-label="Box plots of kitchens A and B"></svg><div id="kq"></div></div>
+<div class="card"><h3>Your turn: nine order values (₹)</h3><p>120, 180, 200, 220, 250, 260, 300, 320, 900 (<code>order_values_9.csv</code>). Sketch the plot, then check your numbers.</p>
+<div id="turn"></div>
+<details><summary>Reveal the working and the plot</summary><p>Q1: position 3, so <b>200</b>. Median: position 5, so <b>250</b>. Q3: position 7, so <b>300</b>. IQR = 100. Fences: 200 − 150 = <b>50</b> and 300 + 150 = <b>450</b>. 900 is flagged. Whiskers end at 120 and 320.</p><svg id="nine" viewBox="0 0 600 100" role="img" aria-label="Box plot of nine order values with 900 flagged"></svg></details></div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="sd">
+<h2><span>How consistent?</span>Variance and standard deviation</h2>
+<p><b>Standard deviation</b> answers one question: how far from the average does a typical value sit? Two archers both average the bullseye. One puts every arrow in a tight cluster; the other sprays the whole target.</p>
+<h3>Building the formula</h3>
+<ol><li>Measure each value's distance from the mean, x<sub>i</sub> − x̄. This is the <b>deviation</b>.</li><li>Averaging deviations fails, because they always add to zero.</li><li>Square each deviation. Signs disappear and large misses count for more.</li><li>Average the squares. This is the <b>variance</b>.</li><li>Take the square root to return to the original units: the <b>standard deviation</b>.</li></ol>
+<div class="formula"><b>Population:</b> σ² = <span class="frac"><span>Σ (x<sub>i</sub> − μ)²</span><span>N</span></span>, σ = √σ²</div>
+<div class="formula"><b>Sample:</b> s² = <span class="frac"><span>Σ (x<sub>i</sub> − x̄)²</span><span>n − 1</span></span>, s = √s²</div>
+<p><b>Why n − 1?</b> Deviations are measured from the sample's own mean, which sits as close to those values as any number can. The squares come out a little too small, and dividing by n − 1 corrects for it. The <a href="#deep">proof is below</a>.</p>
+<div class="card"><h3>Warm-up: five values</h3><div class="row"><button data-w="base">4, 6, 8, 10, 12</button><button data-w="add">Add 5 to each</button><button data-w="dbl">Double each</button></div><div class="tw"><table class="num"><tbody id="warm"></tbody></table></div><div class="readout" id="warmOut" aria-live="polite"></div></div>
+<h3>Settling the two batters</h3>
+<div class="card"><div class="row"><button data-bt="D">Batter D</button><button data-bt="S">Batter S</button></div><svg id="dev" viewBox="0 0 600 220" aria-label="Deviations of each innings from the mean of 45"></svg><div class="tw"><table class="num"><tbody id="devT"></tbody></table></div><div class="readout" id="devOut" aria-live="polite"></div></div>
+<p>Both average 45. D usually lands within about 7 runs of it. S is typically more than 40 runs away. <b>For a steady 40, pick D. If only a huge innings can save the match, S's wide spread is the reason to pick S.</b> Spread is neither good nor bad until you know the job.</p>
+<div class="tw"><table><tr><th>Need (Google Sheets)</th><th>Sample (n − 1)</th><th>Population (N)</th><th>Batter D</th></tr><tr><td>Variance</td><td><code>=VAR.S(range)</code></td><td><code>=VAR.P(range)</code></td><td>48.29 and 42.25</td></tr><tr><td>Standard deviation</td><td><code>=STDEV.S(range)</code></td><td><code>=STDEV.P(range)</code></td><td>6.95 and 6.50</td></tr></table></div>
+<details><summary><span class="tag">Doubt</span>Why report standard deviation if variance already measures spread?</summary><p>Units. Variance of runs is in "runs squared", which nobody can picture. The standard deviation is back in runs.</p></details>
+<details><summary><span class="tag">Doubt</span>I add 5 bonus runs to every score. What changes?</summary><p>The mean rises by 5 and the SD does not change, because every deviation is the same. If you double every score, the SD doubles and the variance becomes four times as large (for 4 to 12, sample SD goes from 3.16 to 6.32).</p></details>
+<details><summary><span class="tag">Doubt</span>Why not just average the distances without their signs?</summary><p>That is a real measure, the mean absolute deviation. Squaring is preferred because it is easier to work with mathematically and later methods are built on it. It also makes the SD more sensitive to extreme values.</p></details>
+<div class="key"><b>"Two delivery partners have the same average time. How do you choose?"</b> Compare their standard deviations or IQRs, and tie the answer to the promise made to the customer.</div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="out">
+<h2><span>Values that do not fit</span>Outliers: IQR vs z-score</h2>
+<p>An <b>outlier</b> is a value far from the rest. It may be an error, or the most interesting row you have. First detect it; treating flagged values is a separate decision (Class 11).</p>
+<div class="card"><h3>Spot the odd one out</h3><p>Name the odd value, then choose a bucket.</p><div id="odd"></div></div>
+<p>The arithmetic of flagging is the same in every round. The action is not.</p>
+<h3>Two screening rules</h3>
+<p>From Class 2, a z-score counts standard deviations from the mean. A common rule flags a value when z is above 3 or below −3.</p>
+<div class="formula">z = <span class="frac"><span>x − x̄</span><span>s</span></span></div>
+<div class="card"><h3>Masking lab: the 70-minute delivery</h3><div class="row"><button data-m="1">70 inside the yardstick</button><button data-m="0">Measure 70 against the other ten</button></div><div class="stats"><div class="stat"><b id="mm"></b>Mean</div><div class="stat"><b id="ms"></b>Standard deviation</div><div class="stat"><b id="mz"></b>z for 70</div></div><div class="readout" id="mOut" aria-live="polite"></div></div>
+<details><summary>Squared deviations for all eleven times</summary><div class="tw"><table class="num"><tbody id="sqT"></tbody></table></div><p>x̄ = 360/11 = 32.73, sum of squares = 2,104.2, s² = 210.42, s = 14.51, z for 70 = <b>2.57</b>. Below 3, so the z-score rule does not flag it. The IQR rule does, because 70 &gt; 54.</p></details>
+<p>This is <b>masking</b>: an extreme value hides itself by widening the spread. Quartiles depend on positions in the middle of the data, so they hardly feel it. In small samples the effect is severe.</p>
+<div class="formula">maximum possible z = <span class="frac"><span>n − 1</span><span>√n</span></span></div>
+<div class="card"><div class="row"><label for="nz">Sample size n = <b id="nzv"></b></label><input type="range" id="nz" min="3" max="30" value="6"></div><div class="readout" id="nzOut" aria-live="polite"></div></div>
+<p>With 10 values or fewer, "z above 3" can never flag anything. In 21, 23, 22, 24, 95, 22 the value 95 has z = 2.04, while the IQR upper fence is about 26.4 and catches it at once.</p>
+<div class="tw"><table><tr><th></th><th>IQR rule</th><th>Z-score rule</th></tr><tr><th>Built from</th><td>Quartiles</td><td>Mean and standard deviation</td></tr><tr><th>Affected by the outlier itself</th><td>Very little</td><td>Strongly</td></tr><tr><th>Works best for</th><td>Skewed data, small samples</td><td>Large, roughly bell-shaped data</td></tr><tr><th>Typical cut-off</th><td>Beyond 1.5 × IQR from the box</td><td>Beyond 3 standard deviations</td></tr></table></div>
+<details><summary><span class="tag">Doubt</span>If the two rules disagree, which one is correct?</summary><p>Neither knows the truth. They are screening tools. Look at the shape, prefer IQR when data is skewed or small, then inspect the flagged rows.</p></details>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="real">
+<h2><span>At real volume</span>Outliers on 1,000 orders</h2>
+<details><summary>See the pandas code and output</summary>
+<pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+orders = pd.read_csv("orders.csv")
+
+def check(x, label):
+    q1, q3 = x.quantile([0.25, 0.75])
+    low, high = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    by_iqr = (x &lt; low) | (x &gt; high)
+    by_z = ((x - x.mean()) / x.std()).abs() &gt; 3
+    print(label)
+    print(f"  Q1={q1}  Q3={q3}  fences=({low}, {high})  SD={x.std():.1f}")
+    print(f"  IQR flags {by_iqr.sum()}  |  z-score flags {by_z.sum()}")
+    return by_iqr
+
+time = orders["delivery_time_min"]
+late = check(time, "Delivery time, all orders")
+print("  Five longest:", time.nlargest(5).tolist())
+check(time[time &lt; 300], "Delivery time, two stuck timers set aside")
+
+value = orders["order_value_inr"]
+big = check(value, "Order value")
+print(f"  Flagged orders: {big.mean():.1%} of orders, "
+      f"{value[big].sum() / value.sum():.1%} of revenue")
+print("  Flagged orders with 12 or more items:",
+      (orders.loc[big, "item_count"] &gt;= 12).sum())
+print("  Median items, flagged vs rest:",
+      orders.loc[big, "item_count"].median(), "vs",
+      orders.loc[~big, "item_count"].median())
+print(f"  Mean value, all vs flagged removed: {value.mean():.0f} vs {value[~big].mean():.0f}")
+print(f"  Median value, all vs flagged removed: {value.median()} vs {value[~big].median()}")
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 3.5))
+sns.histplot(value, bins=60, ax=axes[0])
+sns.boxplot(data=orders, x="order_value_inr", y="city", ax=axes[1])
+plt.tight_layout()
+plt.show()</code></pre>
+<pre class="out"><code>Delivery time, all orders
+  Q1=30.0  Q3=45.0  fences=(7.5, 67.5)  SD=18.7
+  IQR flags 39  |  z-score flags 6
+  Five longest: [347, 312, 109, 105, 105]
+Delivery time, two stuck timers set aside
+  Q1=30.0  Q3=44.0  fences=(9.0, 65.0)  SD=13.4
+  IQR flags 48  |  z-score flags 17
+Order value
+  Q1=223.0  Q3=447.5  fences=(-113.75, 784.25)  SD=649.2
+  IQR flags 39  |  z-score flags 25
+  Flagged orders: 3.9% of orders, 26.3% of revenue
+  Flagged orders with 12 or more items: 25
+  Median items, flagged vs rest: 14.0 vs 2.0
+  Mean value, all vs flagged removed: 441 vs 338
+  Median value, all vs flagged removed: 314.5 vs 307.0</code></pre></details>
+<div class="card"><h3>Flag counts: delivery time</h3><div class="row"><button data-f="0">All orders</button><button data-f="1">Two stuck timers set aside</button></div><svg id="flags" viewBox="0 0 600 100" aria-label="Number of orders flagged by each rule"></svg><div class="readout" id="flagOut" aria-live="polite"></div></div>
+<p>The 347 and 312 minute orders are far beyond the next longest, 109. In this story, the operations team confirms the delivery timer was never closed in the app, so they are recording errors. The data alone cannot prove that, which is why someone had to ask.</p>
+<div class="card"><h3>Order value: a few orders, a lot of money</h3><svg viewBox="0 0 600 120" role="img" aria-label="Flagged orders are 3.9 percent of orders but 26.3 percent of revenue"><text x="0" y="30">Share of orders</text><rect x="130" y="14" width="450" height="24" fill="#f9d3df"/><rect x="130" y="14" width="17.6" height="24" fill="#9d2f5a"/><text x="155" y="31">flagged: 3.9%</text><text x="0" y="85">Share of revenue</text><rect x="130" y="69" width="450" height="24" fill="#f9d3df"/><rect x="130" y="69" width="118.4" height="24" fill="#9d2f5a"/><text x="256" y="86">flagged: 26.3%</text></svg><p>25 of the 39 flagged orders have 12 or more items (median 14 items against 2 for the rest). The lower fence is negative (−113.75), so no order can be flagged as too small.</p></div>
+<details><summary><span class="tag">Doubt</span>IQR flagged 39 delivery times. Are there really that many mistakes?</summary><p>Almost certainly not. Delivery times have a long upper tail, and rainy days and long trips are real. A screening rule will flag genuine extremes in skewed data.</p></details>
+<h3>AI check: did it over-trim?</h3>
+<p><b>Prompt:</b> "Here are outlier checks on delivery time and order value for 1,000 food orders. Which values are outliers, what should I do with them, and which chart should I show?"</p>
+<div class="card"><h3>Grade each claim in the AI's reply</h3><div id="claims"></div><div class="readout" id="score" aria-live="polite"></div></div>
+<div class="work"><h4>What the trim removes</h4><p>Rows removed: 39 of 1,000, leaving 961</p><p>Total revenue: 1,000 × 441.466 = ₹441,466</p><p>Revenue kept: 961 × 338.367 ≈ ₹325,171</p><p><b>Revenue removed: ₹116,295, or 26.3%</b></p></div>
+<div class="key"><b>Habit to carry forward:</b> never let a tool delete rows until you have counted them, valued them and looked at them. A flag is not a verdict.</div>
+</section>
+
+<section id="shape">
+<h2><span>Lopsidedness</span>Shape: which way does the tail point?</h2>
+<p><b>Skew</b> describes a lopsided shape, named after the long tail. Right-skewed data has a long tail of large values, left-skewed a long tail of small values, and symmetric data looks alike on both sides. In a food-counter queue, the skew points where the stragglers are.</p>
+<div class="card"><div class="row"><button data-sk="left">Left-skewed</button><button data-sk="sym">Symmetric</button><button data-sk="right">Right-skewed</button></div><svg id="skew" viewBox="0 0 600 170" aria-label="Sketch of a skewed or symmetric distribution"></svg><div class="readout" id="skOut" aria-live="polite"></div></div>
+<div class="formula">median skewness = <span class="frac"><span>3 × (x̄ − median)</span><span>s</span></span></div>
+<p>This is Pearson's quick measure. The mean chases the tail while the median stays put. Dividing by s removes units. Near 0 suggests symmetry, positive right skew, negative left skew.</p>
+<div class="work"><h4>Delivery times: mean 32.73, median 29, s = 14.51</h4><p>3 × (32.73 − 29) / 14.51 = <b>+0.77, right-skewed</b></p></div>
+<div class="work"><h4>Scores on an easy test: 35, 70, 78, 82, 85, 88, 90, 92, 94</h4><p>Mean 79.33, median 85, s = 18.23</p><p>3 × (79.33 − 85) / 18.23 = <b>−0.93, left-skewed</b></p></div>
+<p>The Class 3 salary column (mean ₹18 lakh, median ₹9.5 lakh) is strongly right-skewed. In the 1,000 orders, delivery time has mean 39.3 against median 37, and order value 441.5 against 314.5.</p>
+<details><summary><span class="tag">Doubt</span>Most of the bars are on the left. Isn't that left skew?</summary><p>Skew is named after the tail, not the crowd. Bars bunched on the left with a tail running right is right skew.</p></details>
+<h3>Histogram vs box plot vs bar chart</h3>
+<div class="tw"><table><tr><th>Chart</th><th>Use it when you ask</th><th>Data</th><th>Watch out for</th></tr><tr><td><b>Histogram</b></td><td>What shape is this one number?</td><td>One numeric column cut into bins</td><td>Bin width can hide or invent bumps</td></tr><tr><td><b>Box plot</b></td><td>How do spread and outliers compare across groups?</td><td>One numeric column, split by group</td><td>It cannot show two peaks</td></tr><tr><td><b>Bar chart</b></td><td>How much or how many in each category?</td><td>Categories with a count or total</td><td>A bar of averages hides all spread</td></tr></table></div>
+<div class="card"><h3>Histogram of the eleven delivery times</h3><div class="row"><label for="bw">Bin width: <b id="bwv"></b> min</label><input type="range" id="bw" min="5" max="30" step="5" value="10"></div><svg id="hist" viewBox="0 0 600 200" aria-label="Histogram of eleven delivery times"></svg></div>
+<div class="card"><h3>Bar chart: orders per city</h3><svg viewBox="0 0 600 170" role="img" aria-label="Bar chart: Bengaluru 600 orders, Pune 300, Mysuru 100"><g text-anchor="middle"><rect x="100" y="20" width="90" height="120" fill="#9d2f5a"/><rect x="255" y="80" width="90" height="60" fill="#9d2f5a"/><rect x="410" y="120" width="90" height="20" fill="#9d2f5a"/><text x="145" y="14">600</text><text x="300" y="74">300</text><text x="455" y="114">100</text><text x="145" y="160">Bengaluru</text><text x="300" y="160">Pune</text><text x="455" y="160">Mysuru</text></g></svg></div>
+<p>Histogram bars touch because bins are neighbouring stretches of one number line in a fixed order. Bar chart bars have gaps because categories are separate and can be reordered. In Google Sheets, select the column, choose Insert, then Chart, and set the type to Histogram.</p>
+<h3>Reading the two charts from the pandas run</h3>
+<p><b>Histogram of order value:</b> tall bars below about ₹1,000, then a thin scatter from about ₹2,400 to ₹6,900. Strong right skew, with a separate group of very large orders.</p>
+<p><b>Box plots by city:</b> all three boxes sit far to the left with many dots to the right. Bengaluru has the highest median and the most large-order dots.</p>
+<div class="card"><h3>Which chart?</h3><div id="chooser"></div></div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>The sum-of-squares algebra</h3>
+<div class="work"><h4>Expand the square, using Σx<sub>i</sub> = n x̄</h4><p>Σ(x<sub>i</sub> − x̄)² = Σx<sub>i</sub>² − 2x̄ Σx<sub>i</sub> + n x̄²</p><p>= Σx<sub>i</sub>² − 2n x̄² + n x̄²</p><p><b>= Σx<sub>i</sub>² − n x̄²</b></p></div>
+<div class="work"><h4>Check on batter D</h4><p>Σx² = 16,538 and n x̄² = 8 × 45² = 16,200. Difference = <b>338</b>, as before.</p></div>
+<h3>Why we divide by n − 1</h3>
+<p>Take n independent draws from a population with mean μ and variance σ².</p>
+<details><summary>Follow the proof</summary>
+<div class="work"><h4>1. Split distances from μ</h4><p>Σ(x<sub>i</sub> − μ)² = Σ(x<sub>i</sub> − x̄)² + n(x̄ − μ)²</p><p>The cross term vanishes because Σ(x<sub>i</sub> − x̄) = 0.</p></div>
+<div class="work"><h4>2. Take expected values</h4><p>Left side: each term averages σ², so the total is nσ².</p><p>Last term: the sample mean has variance σ²/n, so E[n(x̄ − μ)²] = σ².</p></div>
+<div class="work"><h4>3. Subtract</h4><p>E[Σ(x<sub>i</sub> − x̄)²] = nσ² − σ² = (n − 1)σ²</p><p><b>So dividing by n − 1 gives a variance that is right on average.</b> (This is a statement about s²; its square root s is not exactly unbiased.)</p></div></details>
+<div class="card"><h3>See it happen</h3><p>Samples are drawn from the six faces of a fair die, whose population variance is 35/12 ≈ 2.917.</p><div class="row"><label for="sn">Sample size n = <b id="snv"></b></label><input type="range" id="sn" min="2" max="20" value="5"></div><div class="row"><button class="solid" id="simBtn">Draw 20,000 samples</button></div><div class="readout" id="simOut" aria-live="polite">Compare dividing by n with dividing by n − 1.</div></div>
+<h3>Kurtosis: how heavy are the tails?</h3>
+<div class="formula">kurtosis = <span class="frac"><span>average of (x − x̄)⁴</span><span>(average of (x − x̄)²)²</span></span></div>
+<p>The fourth power gives far-off values a very large say, so kurtosis mainly reflects <b>tail heaviness</b>. A normal distribution has kurtosis 3. <b>Excess kurtosis</b> is kurtosis − 3: positive suggests heavier tails than normal, negative lighter tails.</p>
+<div class="tw"><table class="num"><tr><th>Data (using this formula)</th><th>Kurtosis</th><th>Excess</th></tr><tr><td>Batter D scores</td><td>1.77</td><td>−1.23</td></tr><tr><td>Eleven delivery times (with the 70)</td><td>5.04</td><td>+2.04</td></tr></table></div>
+<p>Small samples give very unstable kurtosis. Note that pandas <code>.kurt()</code> reports excess kurtosis with a small-sample correction, so its values differ from this simple formula.</p>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>A centre without a spread is half an answer</h3><p>Use the IQR when there are extremes, and the standard deviation for "how consistent?" in well-behaved data.</p></div>
+<div class="card"><h3>Outlier rules raise a flag</h3><p>IQR is steadier than the z-score on skewed or small data. Investigate before you remove.</p></div>
+<div class="card"><h3>Read the shape, then choose the chart</h3><p>Mean against median tells you which way the tail points. Pick histogram, box plot or bar chart by the question.</p></div>
+<div class="key"><b>Up next, Linked, or Coincidence?</b> Two columns side by side: do they move together, and does that mean anything?</div>
+<h3>Practice resource</h3>
+<ul class="res"><li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey (Lock5)</a></li></ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 4 (Post-Read)</footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const fmt=n=>(+n.toFixed(2)).toLocaleString('en-US');
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',K='#33232d';
+const txt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1))};
+const q=(a,p)=>{const h=p*(a.length-1),i=Math.floor(h);return a[i]+(h-i)*((a[i+1]??a[i])-a[i])};
+const T=[18,21,23,25,27,29,31,34,38,44,70],S=[5,110,12,95,0,80,18,40],D=[38,52,41,49,35,55,43,47];
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+function rows(host,items,opts){items.forEach(([t,a,why])=>{const r=el('div',null,'row'),s=el('div',t),o=el('div');s.style.flexBasis=o.style.flexBasis='100%';s.style.fontWeight=600;o.setAttribute('aria-live','polite');r.append(s);opts.forEach(c=>{const b=el('button',c);b.onclick=()=>{press([...r.querySelectorAll('button')],b);o.textContent=a==null?why[c]:c==a?'✓ Yes. '+why:'✗ Not the best choice. Try another.'};r.append(b)});r.append(o);$(host).append(r)})}
+// batters
+function bats(){const t=+$('#th').value;$('#thv').textContent=t;const Y=v=>200-v*1.6;let s=ln(30,200,590,200)+ln(30,Y(t),590,Y(t),K,1.5,'6 4')+ln(30,Y(45),590,Y(45),'#b8869a',1);for(let i=0;i<8;i++){const x=40+i*69;[[S[i],0,P],[D[i],27,M]].forEach(([v,dx,c])=>s+=`<rect x="${x+dx}" y="${Y(v)}" width="25" height="${200-Y(v)}" fill="${v>=t?c:'#e6dade'}"/><text x="${x+dx+12}" y="${Y(v)-4}" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${v}</text>`);s+=txt(x+26,218,i+1)}
+$('#bats').innerHTML=s;
+$('#batOut').innerHTML=`Left bar (plum) is S, right bar (green) is D. Solid line: average 45. Dashed line: your threshold.<br>Innings of at least ${t}: <b>S ${S.filter(v=>v>=t).length}/8</b> · <b>D ${D.filter(v=>v>=t).length}/8</b>`}
+$('#th').oninput=bats;bats();
+rows('#votes',[['Your team needs a steady 40 from this player to win.',null,{S:'S reached 40 in 4 of 8 innings. The spread makes a steady 40 unlikely.',D:'D reached 40 in 6 of 8 innings.'}],['Your team is far behind and only a huge innings can save it.',null,{S:'S has 2 innings of 90 or more.',D:'D has no innings of 90 or more.'}]],['S','D']);
+// percentile
+function pct(){const p=+$('#pp').value/100,pos=1+p*10,i=Math.floor(pos+1e-9),f=pos-i;$('#ppv').textContent=Math.round(p*100)+'th';const c=$('#cells');c.innerHTML='';T.forEach((v,k)=>{const e=el('code',v);e.style.padding='6px 8px';e.title='position '+(k+1);if(k==i-1||(f>.001&&k==i)){e.style.background=M;e.style.color='#fff'}c.append(e)});
+const val=q(T,p);$('#pctOut').innerHTML=`Position = 1 + ${p.toFixed(2)} × 10 = <b>${fmt(pos)}</b><br>`+(f>.001?`${fmt(f)} of the way from ${T[i-1]} to ${T[i]}: <b>${fmt(val)}</b>`:`Value at that position: <b>${fmt(val)}</b>`);press($$('[data-p]'),$(`[data-p="${$('#pp').value}"]`))}
+$('#pp').oninput=pct;$$('[data-p]').forEach(b=>b.onclick=()=>{$('#pp').value=b.dataset.p;pct()});pct();
+// city
+const CT=[['Bengaluru',37,57.1,347],['Mysuru',35,52,103],['Pune',37,54.1,312]];
+toggle('[data-city]',b=>{const k=+b.dataset.city+1,mx=Math.max(...CT.map(c=>c[k]));$('#city').innerHTML=CT.map((c,i)=>txt(0,28+i*40,c[0],'start')+`<rect x="90" y="${12+i*40}" width="${c[k]/mx*440}" height="24" fill="${P}"/>`+txt(96+c[k]/mx*440,29+i*40,c[k],'start')).join('')},1);
+// box plot drawing
+const axis=(X,ticks,y)=>ln(25,y,575,y)+ticks.map(t=>txt(X(t),y+18,t)).join('');
+function boxS(X,y,lo,q1,md,q3,hi,step=9){let s='';if(step>=2)s+=`<rect x="${X(q1)}" y="${y-22}" width="${X(q3)-X(q1)}" height="44" fill="${PL}" stroke="${P}" stroke-width="2"/>`;if(step>=3)s+=ln(X(md),y-22,X(md),y+22,K,4);if(step>=4)s+=ln(X(lo),y,X(q1),y,P)+ln(X(q3),y,X(hi),y,P)+ln(X(lo),y-12,X(lo),y+12,P)+ln(X(hi),y-12,X(hi),y+12,P);return s}
+const XT=v=>35+(v-10)/65*530,TT=[10,20,30,40,50,60,70];
+const BS=['1. Draw a number line covering the data, here 10 to 75.','2. Draw a box from Q1 (24) to Q3 (36). Its length is the IQR.','3. Draw a line inside the box at the median (29).','4. Whiskers go to the smallest and largest values inside the fences: 18 and 44.','5. Draw each value outside the fences as its own dot: 70.'];
+BS.forEach((m,i)=>{const b=el('button','Step '+(i+1));b.onclick=()=>{const k=i+1;press($$('#stepBtns button'),b);$('#build').innerHTML=axis(XT,TT,100)+boxS(XT,55,18,24,29,36,44,k)+(k>=2?txt(XT(24),22,'24')+txt(XT(36),22,'36'):'')+(k>=3?txt(XT(29),92,'29'):'')+(k>=4?txt(XT(18),35,'18')+txt(XT(44),35,'44'):'')+(k>=5?`<circle cx="${XT(70)}" cy="55" r="7" fill="${P}"/>`+txt(XT(70),35,'70'):'');$('#buildOut').textContent=m};$('#stepBtns').append(b)});$$('#stepBtns button')[4].click();
+(()=>{const X=v=>60+(v-10)/55*500;$('#kitch').innerHTML=axis(X,[10,20,30,40,50,60],145)+boxS(X,40,20,26,30,33,40)+boxS(X,105,15,22,28,40,58)+txt(10,45,'A','start')+txt(10,110,'B','start')+ln(X(40),8,X(40),145,M,1.5,'5 4')+txt(X(40)+4,16,'40 min','start')})();
+rows('#kq',[['Which kitchen is typically faster?','B','B has the lower median: 28 against 30.'],['Which is more predictable?','A','IQR 7 against 18.'],['Which would worry you for a "40 minutes or free" promise?','B','B\'s Q3 is 40, so about a quarter of its orders take 40 minutes or longer. A\'s upper whisker only reaches 40.']],['A','B']);
+// numeric checks
+function check(host,label,ans){const r=el('div',null,'row'),l=el('label',label),i=el('input'),b=el('button','Check'),o=el('span');l.style.minWidth='110px';i.type='number';i.setAttribute('aria-label',label);o.setAttribute('aria-live','polite');b.onclick=()=>o.textContent=i.value===''?'Enter a number.':+i.value==ans?'✓ Correct':'✗ Try again';i.onkeydown=e=>{if(e.key=='Enter')b.click()};r.append(l,i,b,o);$(host).append(r)}
+[['Q1',200],['Median',250],['Q3',300],['IQR',100],['Lower fence',50],['Upper fence',450]].forEach(([l,a])=>check('#turn',l,a));
+(()=>{const X=v=>35+(v-0)/1000*530;$('#nine').innerHTML=axis(X,[0,200,400,600,800,1000],75)+boxS(X,40,120,200,250,300,320)+`<circle cx="${X(900)}" cy="40" r="7" fill="${P}"/>`+txt(X(900),22,'900')})();
+// fences
+function fence(){const k=+$('#mult').value,lo=24-12*k,hi=36+12*k,X=v=>35+(v+20)/105*530,f=T.filter(v=>v<lo||v>hi);$('#multv').textContent=k.toFixed(1);
+$('#fence').innerHTML=axis(X,[-20,0,20,40,60,80],100)+`<rect x="${X(24)}" y="40" width="${X(36)-X(24)}" height="40" fill="${ML}" stroke="${M}"/>`+T.map(v=>`<circle cx="${X(v)}" cy="60" r="6" fill="${v<lo||v>hi?P:'#fff'}" stroke="${P}" stroke-width="2"/>`).join('')+ln(X(lo),20,X(lo),95,K,2,'6 4')+ln(X(hi),20,X(hi),95,K,2,'6 4')+txt(X(lo),14,'lower '+fmt(lo))+txt(X(hi),14,'upper '+fmt(hi));
+$('#fenceOut').innerHTML=`IQR = 36 − 24 = 12. Fences ${fmt(lo)} and ${fmt(hi)}.<br>Flagged: <b>${f.length?f.join(', '):'none'}</b>`}
+$('#mult').oninput=fence;fence();
+// warm up
+toggle('[data-w]',b=>{const k=b.dataset.w,v=[4,6,8,10,12].map(x=>k=='add'?x+5:k=='dbl'?x*2:x),m=mean(v),d=v.map(x=>x-m),ss=d.reduce((s,x)=>s+x*x,0);$('#warm').innerHTML=`<tr><th>Value</th>${v.map(x=>`<td>${x}</td>`).join('')}</tr><tr><th>Deviation</th>${d.map(x=>`<td>${x>0?'+':''}${x}</td>`).join('')}</tr><tr><th>Squared</th>${d.map(x=>`<td>${x*x}</td>`).join('')}</tr>`;$('#warmOut').innerHTML=`Mean ${m}, sum of squares ${ss}<br>Population: variance ${ss/5}, σ = <b>${Math.sqrt(ss/5).toFixed(2)}</b><br>Sample: variance ${ss/4}, s = <b>${Math.sqrt(ss/4).toFixed(2)}</b>`});
+// deviations
+toggle('[data-bt]',b=>{const v=b.dataset.bt=='D'?D:S,d=v.map(x=>x-45),ss=d.reduce((s,x)=>s+x*x,0),Y=x=>200-x*1.6;let s=ln(30,Y(45),580,Y(45),K)+txt(580,Y(45)-5,'mean 45','end')+ln(30,200,580,200,'#d9c7cf');v.forEach((x,i)=>{const px=55+i*63;s+=ln(px,Y(45),px,Y(x),d[i]<0?P:M,5)+`<circle cx="${px}" cy="${Y(x)}" r="7" fill="${d[i]<0?P:M}"/>`+txt(px+10,Y(x)+4,(d[i]>0?'+':'−')+Math.abs(d[i]),'start')});$('#dev').innerHTML=s;
+$('#devT').innerHTML=`<tr><th>Score</th>${v.map(x=>`<td>${x}</td>`).join('')}<th>Sum</th></tr><tr><th>Deviation</th>${d.map(x=>`<td>${x>0?'+':''}${x}</td>`).join('')}<td>0</td></tr><tr><th>Squared</th>${d.map(x=>`<td>${x*x}</td>`).join('')}<td>${fmt(ss)}</td></tr>`;$('#devOut').innerHTML=`s² = ${fmt(ss)} / 7 = ${fmt(ss/7)}, so <b>s = ${Math.sqrt(ss/7).toFixed(2)} runs</b>`});
+// odd one out
+const OD=[['Delivery minutes: 21, 23, 22, 24, 95, 22','Unusual but believable','95 is believable (rain, a long trip) and worth a look.'],['Delivery minutes: 312, 36, 41, 28, 33','Suspicious','312 is over five hours for a food order.'],['Star rating out of 5: 4, 5, 4, 50, 5','Impossible','50 cannot occur on a 5-star scale.'],['Order value in ₹: 310, 290, 6920, 350','Unusual but believable','₹6,920 is believable as an office order.']];
+rows('#odd',OD,['Impossible','Suspicious','Unusual but believable']);
+// masking
+toggle('[data-m]',b=>{const inc=b.dataset.m=='1',a=inc?T:T.slice(0,10),m=mean(a),s=sd(a);$('#mm').textContent=m.toFixed(2);$('#ms').textContent=s.toFixed(2);$('#mz').textContent=((70-m)/s).toFixed(2);$('#mOut').textContent=inc?'70 drags the mean up and inflates the SD. z is below 3, so it is not flagged.':'Against the other ten, 70 is 5.13 standard deviations away.'});
+$('#sqT').innerHTML='<tr><th>x</th><th>x − x̄</th><th>Squared</th></tr>'+T.map(v=>{const d=v-360/11;return`<tr><td>${v}</td><td>${d.toFixed(2)}</td><td>${(d*d).toFixed(1)}</td></tr>`}).join('');
+function nz(){const n=+$('#nz').value,z=(n-1)/Math.sqrt(n);$('#nzv').textContent=n;$('#nzOut').innerHTML=`Largest z any single value can reach: (${n} − 1)/√${n} = <b>${z.toFixed(2)}</b>. ${z<=3?'"z above 3" can never fire.':'"z above 3" is now possible.'}`}$('#nz').oninput=nz;nz();
+// flags
+toggle('[data-f]',b=>{const i=+b.dataset.f,[a,c]=i?[48,17]:[39,6];$('#flags').innerHTML=[['IQR rule',a,P],['Z-score rule',c,M]].map(([l,v,col],k)=>txt(0,30+k*45,l,'start')+`<rect x="110" y="${14+k*45}" width="${v*9}" height="24" fill="${col}"/>`+txt(118+v*9,31+k*45,v,'start')).join('');$('#flagOut').textContent=i?'SD drops from 18.7 to 13.4 and the z-score count jumps from 6 to 17: masking on real volume. The upper IQR fence moves only from 67.5 to 65.':'IQR flags 39 orders and the z-score only 6.'});
+// AI claims
+const CL=[['The 39 flagged order values are outliers and should be removed before any reporting.','Wrong','It over-trims real data. 25 of the 39 rows have 12 or more items: office and party orders. They hold much of the revenue.'],['After removal the average order value is ₹338, which represents the business better.','Wrong','It reports a business without its large orders. For a typical order use the median: 314.5 with all rows, 307 without.'],['Only 6 delivery times are real outliers according to the z-score, so the IQR rule is too aggressive.','Wrong','The z-score is masked by two stuck timers. Without them it flags 17.'],['Order value is strongly right-skewed.','Correct','Mean 441.5 is well above median 314.5, with a long upper tail.'],['Show a bar chart of the average order value per city.','Poor choice','A bar of means hides shape and extremes. Use a histogram for shape and box plots to compare cities.']];
+const done={};CL.forEach(([c,v,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) "${c}"`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong','Poor choice'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g==v;o.className='readout';o.textContent=(g==v?'✓ ':'✗ ')+'Verdict: '+v+'. '+w;$('#score').textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$('#claims').append(d)});$('#score').textContent='Pick a verdict for each claim.';
+// skew
+toggle('[data-sk]',b=>{const k=b.dataset.sk,p=[];for(let i=0;i<=200;i++){let t=i/200;if(k=='left')t=1-t;const v=k=='sym'?Math.exp(-(((i/200-.5)/.14)**2)/2):(t*9)*Math.exp(1-t*9);p.push(30+540*i/200+','+(145-v*125))}$('#skew').innerHTML=`<polygon points="30,145 ${p.join(' ')} 570,145" fill="${PL}" stroke="${P}" stroke-width="2"/>`+txt(300,165,'illustrative sketch');$('#skOut').textContent={left:'Long tail of small values. The mean is pulled below the median.',sym:'Both sides look alike. Mean and median sit close together.',right:'Long tail of large values. The mean is pulled above the median.'}[k]},2);
+// histogram
+function hist(){const w=+$('#bw').value;$('#bwv').textContent=w;const lo=10,n=Math.ceil((80-lo)/w),c=[...Array(n)].map((_,i)=>T.filter(v=>v>=lo+i*w&&v<lo+(i+1)*w).length),mx=Math.max(...c),bw=540/n;$('#hist').innerHTML=ln(30,170,570,170)+c.map((v,i)=>`<rect x="${30+i*bw}" y="${170-v/mx*140}" width="${bw}" height="${v/mx*140}" fill="${PL}" stroke="${P}"/>`+txt(30+i*bw+bw/2,163-v/mx*140,v)+txt(30+i*bw,188,lo+i*w)).join('')+txt(570,188,lo+n*w)}$('#bw').oninput=hist;hist();
+rows('#chooser',[['What is the shape of delivery time?','Histogram','Shape of one numeric column.'],['How do spread and outliers of order value compare across cities?','Box plot','One numeric column split by group.'],['How many orders came from each city?','Bar chart','A count per category.']],['Histogram','Box plot','Bar chart']);
+// n-1 sim
+function sn(){$('#snv').textContent=$('#sn').value}$('#sn').oninput=sn;sn();
+$('#simBtn').onclick=()=>{const n=+$('#sn').value,N=20000;let a=0,b=0;for(let k=0;k<N;k++){const v=[...Array(n)].map(()=>1+Math.floor(Math.random()*6)),m=mean(v),ss=v.reduce((s,x)=>s+(x-m)**2,0);a+=ss/n;b+=ss/(n-1)}$('#simOut').innerHTML=`n = ${n}, average over 20,000 samples<br>Divide by n: <b>${(a/N).toFixed(3)}</b> (too small)<br>Divide by n − 1: <b>${(b/N).toFixed(3)}</b><br>True population variance: 2.917`};
+// quizzes
+const QZ=[["Eight sorted wait times are 12, 15, 17, 20, 22, 25, 28, 30. Using position = 1 + p × (n − 1), what is Q3?", ["25", "26.5", "25.75", "22.5"], 2, ["This drops the 0.25 and stops at the 6th value.", "This takes the midpoint, as if the position were 6.5.", "Position = 1 + 0.75 × 7 = 6.25: 25 + 0.25 × 3 = 25.75.", "This takes 75% of the largest value, which is not a percentile."]], ["For a set of delivery values, Q1 = 40 and Q3 = 60. Which of 8, 12, 88 and 95 does the 1.5×IQR rule flag?", ["8 and 95", "Only 95", "8, 12, 88 and 95", "None of the four"], 0, ["IQR = 20, so the fences are 10 and 90. Only 8 and 95 are outside.", "This forgets to check the lower side.", "This uses 1 × IQR, giving fences of 20 and 80.", "This multiplies 1.5 by Q3 instead of the IQR, giving fences too wide to catch anything."]], ["Two kitchens both average 30 minutes to pickup. Kitchen P has an SD of 3 minutes and Kitchen Q has 11. You want pickup times riders can plan around. Which statement is sound?", ["Both are equally easy to plan around, because their averages are identical.", "Kitchen Q, since its larger SD guarantees more orders are ready well before 30 minutes.", "Kitchen P, because a smaller SD means its average pickup time is lower.", "Kitchen P, because with equal means its times stay closer to 30 minutes."], 3, ["This ignores spread, which is the whole question.", "A larger spread allows both much earlier and much later orders.", "Right kitchen, false reason: SD says nothing about how high the mean is.", "With the same mean, the smaller SD means times cluster more tightly around 30."]], ["In 11 delivery times, 70 is above the IQR upper fence of 54, but its z-score is 2.57. An AI concludes: \"z is below 3, so 70 is not an outlier and needs no check.\" What is the best response?", ["Accept it, because the z-score uses every value and is therefore stronger.", "Investigate 70, since it inflates the mean and SD used to judge it, while the quartiles hardly move.", "Delete 70 straight away, because any IQR flag is proven to be an error.", "Raise the IQR multiplier until the fence passes 70, so both rules agree."], 1, ["Using every value does not make it reliable here.", "This is masking, and the IQR flag is a good reason to look.", "A flag is not proof; a 70-minute delivery can be entirely real.", "This changes the rule to get a wanted answer and learns nothing."]], ["Order values have a mean of ₹520 and a median of ₹340. You must show the shape of the column, then compare spread across six cities. Which plan fits?", ["Likely left-skewed; histogram for shape and box plots for the cities.", "Likely right-skewed; pie chart for shape and a line chart joining the cities.", "Likely right-skewed; a histogram, then side-by-side box plots.", "Likely symmetric; one bar chart of mean order value per city for both."], 2, ["The charts are right but the skew is read backwards.", "A pie shows shares of a whole, and a line implies an order between cities.", "A mean well above the median points to a long upper tail; the charts fit both tasks.", "This ignores the gap between mean and median, and a bar of means shows no spread."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
