@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Sample to Truth</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+.story{background:#fff0f4;border:1.5px solid #e7a9bd;border-left:6px solid var(--pink-d);border-radius:12px;padding:12px 18px;margin:22px 0}
+.story .st{display:block;font:700 .72rem/1.8 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-d)}
+.story p{margin:.35em 0}
+.story details{border:0;background:none;padding:0;margin:4px 0 0}.story summary{padding:4px 0;color:var(--pink-d)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:600px;margin:12px auto}
+.hm .h{background:var(--pink-l);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.hm .s{display:none}
+.hm button.c{border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:.85rem;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.hm button.c[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 3px var(--both) inset}
+.hm button.c.dim{opacity:.22}
+.sim{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sim i{width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #cbb3be;display:inline-block}
+.sim i.s{background:var(--pink-d);border-color:var(--pink-d)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vote{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){svg text{font-size:15px}.hm .f{display:none}.hm .s{display:inline}.hm .h{font-size:.62rem}.hm button.c{font-size:.74rem;padding:9px 0}.simgrid{grid-template-columns:1fr}.sim i{width:10px;height:10px}}
+.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:420px;margin:12px auto}
+.pg div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.75rem;font-weight:700;border:1.5px solid var(--line)}
+.pg .B{background:var(--pink-l)}.pg .P{background:var(--mint-l)}.pg .M{background:#fff}
+.pg .sel{background:var(--pink-d)!important;color:#fff;border-color:var(--pink-d)}
+.chipx{display:inline-block;background:var(--pink-l);border-radius:8px;padding:2px 8px;margin:2px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 6</div>
+<h1>From Sample to Truth</h1>
+<p>How far can a number computed from a sample be trusted? Standard error, the Central Limit Theorem, confidence intervals and the bootstrap, using a cab-booking app called Voyago.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#claims">Two averages</a></li><li><a href="#sample">Why we sample</a></li><li><a href="#se">Standard error</a></li><li><a href="#clt">CLT</a></li><li><a href="#ci">Confidence intervals</a></li><li><a href="#ai">AI check</a></li><li><a href="#boot">Bootstrap</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="claims">
+<h2><span>Opening question</span>Two averages, one quarter</h2>
+<aside class="story"><b class="st">Voyago story · 1 of 6 · Which average is the truth?</b>
+<p><b>Situation:</b> Tanya joins Voyago, a cab-booking app, and is asked for the average fare of last quarter. Siddharth sends the average of the trips whose riders left a rating. Lakshmi sends the average of every trip in the log.</p>
+<p><b>Question:</b> Why do two honest averages disagree by about ₹92, and which one can Voyago use when it cannot read every trip?</p>
+<details><summary>The idea at work</summary><p>Who ends up in the sample decides what the sample says.</p></details></aside>
+<p>A story runs through this post-read in six rose-coloured boxes. It follows <b>Tanya</b>, a new analyst, and her colleagues <b>Siddharth</b> (operations) and <b>Lakshmi</b> (data). All Voyago data is made up: <code>voyago_trips.csv</code> holds 10,000 trips from one quarter, treated here as the whole population so the true answer is known, and <code>fares_40.csv</code> holds 40 of those fares for a Sheets activity.</p>
+<p>Three claims reach Tanya's desk before lunch. Decide how far to trust each one, and keep your votes in mind: they are settled later.</p>
+<div class="card" id="cl3"></div>
+<p>Siddharth's number comes from riders who chose to rate. Lakshmi's covers every trip, but a company rarely has that luxury. Claim 3 is a small sample, and its average is close to the truth without being the truth. Today's question: <b>how far can a number computed from a sample be trusted?</b></p>
+</section>
+
+<section id="sample">
+<h2><span>Population and sample</span>Why we sample</h2>
+<p>A <b>population</b> is every trip, rider or listing the question is about. A <b>sample</b> is the part of it we actually look at. Samples are used because reading everything costs too much, takes too long, or is impossible: a tasting spoon of dal tells the cook about the whole pot, but only if the pot was stirred first.</p>
+<h3>Four ways to pick a sample</h3>
+<div class="tw"><table><tr><th>Method</th><th>How trips are picked</th><th>Main risk</th></tr>
+<tr><th>Random</th><td>Every trip has the same chance, like numbered chits drawn from a bowl</td><td>Small samples can miss a small group by luck</td></tr>
+<tr><th>Stratified</th><td>Split into groups (city), then pick randomly inside each group in proportion to its size</td><td>Needs the group of every trip known in advance</td></tr>
+<tr><th>Cluster</th><td>Pick whole groups at random (three zones) and take every trip in them</td><td>Trips in one zone resemble each other, so it gives less information per trip</td></tr>
+<tr><th>Convenience</th><td>Whoever is easiest to reach, such as riders who rate</td><td>Easy-to-reach trips can differ from the rest, and nothing evens this out</td></tr></table></div>
+<div class="card"><h3>See who ends up in the sample</h3>
+<p style="margin-top:0">A made-up population of 100 trips: 55 in B (Bengaluru), 30 in P (Pune) and 15 in M (Mysuru), laid out in 10 rows that stand for zones. Pick a method to select about 20 trips. This is a generated sketch, not <code>voyago_trips.csv</code>.</p>
+<div class="row" id="meth"></div><div class="row"><button id="again">Draw again</button></div>
+<div class="pg" id="pop" role="img" aria-label="A ten by ten grid of trips with the chosen sample highlighted"></div>
+<div class="readout" id="popOut" aria-live="polite"></div></div>
+<p><b>Random sampling is the standard.</b> Because every trip has the same chance, the sample leans neither toward rated trips nor busy zones, and the leftover error is chance alone, which the next sections measure.</p>
+<div class="work"><h4>Hand example: stratified weights by city</h4><p>Voyago has 10,000 trips: Bengaluru 5,525, Pune 3,000, Mysuru 1,475</p><p>Shares: 5,525 / 10,000 = 0.5525, 3,000 / 10,000 = 0.30, 1,475 / 10,000 = 0.1475</p><p>A stratified sample of 200 trips takes about 110 from Bengaluru, 60 from Pune and 30 from Mysuru</p><p>City average fares are ₹245.7, ₹210.3 and ₹149.2</p><p>Weighted average = 0.5525 × 245.7 + 0.30 × 210.3 + 0.1475 × 149.2</p><p><b>= 135.74 + 63.09 + 22.01 = 220.84, the true average</b></p></div>
+<h3>Five estimates of one quantity</h3>
+<div class="card"><svg id="est" viewBox="0 0 600 260" role="img" aria-label="Bar chart of five estimates of the average fare against the true average of 220.84"></svg><div class="readout" id="estOut" aria-live="polite"></div></div>
+<details><summary>See the pandas code and output</summary>
+<p>This needs pandas, numpy and matplotlib (<code>pip install pandas numpy matplotlib</code>). Run the code blocks of this post-read in order in one notebook, since later blocks reuse the variables of earlier ones.</p>
+<pre><code>import pandas as pd
+
+trips = pd.read_csv("voyago_trips.csv")
+print(f"All {len(trips):,} trips: mean fare = {trips['fare_inr'].mean():.2f}")
+
+rated = trips[trips["rated"] == 1]
+print(f"Rated trips only ({len(rated)}): mean fare = {rated['fare_inr'].mean():.2f}")
+
+random_sample = trips.sample(200, random_state=1)
+print(f"Random sample ({len(random_sample)}): mean fare = {random_sample['fare_inr'].mean():.2f}")
+
+stratified = trips.groupby("city").sample(frac=0.02, random_state=1)
+print(f"Stratified by city ({len(stratified)}): mean fare = {stratified['fare_inr'].mean():.2f}")
+
+zones = trips["zone"].drop_duplicates().sample(3, random_state=1)
+cluster = trips[trips["zone"].isin(zones)]
+print(f"Cluster of 3 zones ({len(cluster)}): mean fare = {cluster['fare_inr'].mean():.2f}")</code></pre>
+<pre class="out"><code>All 10,000 trips: mean fare = 220.84
+Rated trips only (617): mean fare = 313.34
+Random sample (200): mean fare = 222.85
+Stratified by city (200): mean fare = 215.13
+Cluster of 3 zones (1202): mean fare = 214.73</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The 617 rated trips average ₹313.34, about ₹92.50 above the true ₹220.84. Riders who rate tend to take the longer, pricier trips, so convenience sampling is off in one direction.</li>
+<li>The random, stratified and cluster samples land near ₹220.84 without hitting it. Each is one sample, and another draw would give slightly different numbers.</li>
+<li>Making the convenience sample bigger would not help. A larger group of rated trips is still rated trips.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>If the sample is random, will it match the population exactly?</summary><p>No. A random sample can only be right on average over many draws. How far one sample typically lands from the truth is the standard error, which comes next.</p></details>
+<div class="key"><b>Interview question:</b> “How would you check whether a sample is biased?” Compare the sample with something known about the population, such as the share of each city, before trusting any average from it.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="se">
+<h2><span>How wrong can one sample be?</span>Standard error</h2>
+<aside class="story"><b class="st">Voyago story · 2 of 6 · How wrong can one sample be?</b>
+<p><b>Situation:</b> Tanya has a random sample of trips and its average. Siddharth asks how far from the true average it could be, and how many more trips it would take to halve that.</p>
+<p><b>Question:</b> What number measures how much a sample average wobbles from sample to sample?</p>
+<details><summary>The idea at work</summary><p>The standard error is the standard deviation of the sample average, and it shrinks with the square root of the sample size.</p></details></aside>
+<p>Draw a random sample, take its average, then draw another. The averages will not match. The <b>standard error (SE)</b> is the standard deviation of those averages. A large SE means one sample average can sit far from the truth, and a small SE means it sits close.</p>
+<p>Think of a batter's average from 5 matches against one from 50. The 5-match figure swings wildly from series to series, and the 50-match figure barely moves. Averages from bigger samples are steadier.</p>
+<h3>Seeing it with a tiny population</h3>
+<p>Take a population of four values, 2, 4, 6 and 8, and draw samples of size 2 with replacement. There are 16 equally likely samples.</p>
+<div class="card"><div class="row"><button id="s16" class="solid">Show the 16 samples</button></div><div id="s16Tab"></div>
+<svg id="s16Svg" viewBox="0 0 600 220" role="img" aria-label="Bar chart of how often each sample mean from 2 to 8 occurs among the 16 samples"></svg></div>
+<div class="work"><h4>Hand example: all 16 samples of size 2</h4><p>Population mean μ = (2 + 4 + 6 + 8) / 4 = 5</p><p>Squared distances from 5: 9, 1, 1, 9, so variance σ² = 20 / 4 = 5 and σ = √5 = 2.236</p><p>Sample means from the 16 pairs: 2 (once), 3 (twice), 4 (three times), 5 (four times), 6 (three times), 7 (twice), 8 (once)</p><p>Mean of the 16 sample means = 80 / 16 = 5, the same as μ</p><p>Squared distances of the means from 5: 9, 4 × 2, 1 × 3, 0 × 4, 1 × 3, 4 × 2, 9 = 9 + 8 + 3 + 0 + 3 + 8 + 9 = 40</p><p>Variance of the sample means = 40 / 16 = 2.5</p><p><b>SE = √2.5 = 1.581</b></p></div>
+<p>Compare 1.581 with σ = 2.236. The ratio is 2.236 / 1.581 = 1.414 = √2, and the sample size was 2. This is no accident.</p>
+<div class="formula">SE = <span class="frac"><span>σ</span><span>√n</span></span></div>
+<p>Here σ is the standard deviation of the individual values and n is the sample size. In the example, 2.236 / √2 = 1.581, the same figure as the long way. The shape makes sense: in an average, high values and low values partly cancel, and the more values there are, the more cancelling takes place. The cancelling grows with √n, not with n. The derivation is in <a href="#deep">Going deeper</a>.</p>
+<div class="card"><h3>Voyago fares with σ = ₹60</h3>
+<div class="row"><label for="sen">Sample size n = <b id="senv"></b></label><input type="range" id="sen" min="1" max="1000" step="1" value="36"></div>
+<div class="row"><button data-n="36">n = 36</button><button data-n="144">n = 144</button><button data-n="576">n = 576</button></div>
+<div class="stats"><div class="stat"><b id="seV"></b>SE = 60 / √n</div><div class="stat"><b id="seR"></b>compared with n = 36</div></div>
+<div class="readout" id="seOut" aria-live="polite"></div></div>
+<div class="work"><h4>Hand example: Voyago fares with σ = ₹60</h4><p>n = 36: SE = 60 / √36 = 60 / 6 = ₹10</p><p>n = 144: SE = 60 / √144 = 60 / 12 = ₹5</p><p>Four times the trips gives half the SE, because √4 = 2</p><p>Halving the SE again, to ₹2.50, needs 16 times the original trips (576)</p></div>
+<p>This is why precision is expensive. <b>Halving the error costs four times the data.</b> In real work σ is not known, so the sample's own standard deviation s stands in for it: SE = s / √n.</p>
+<h3>Check it with a simulation on the Voyago fares</h3>
+<p>Here σ is known. For each sample size, draw 2,000 random samples, take the 2,000 averages, and compare their standard deviation with σ / √n.</p>
+<div class="card"><svg id="sim" viewBox="0 0 600 260" role="img" aria-label="Grouped bars comparing the simulated standard deviation of sample means with sigma over root n for four sample sizes"></svg></div>
+<details><summary>See the numpy code and output</summary>
+<pre><code>import numpy as np
+
+fares = trips["fare_inr"].to_numpy()
+rng = np.random.default_rng(42)
+sigma = fares.std()
+print(f"Population SD (sigma) = {sigma:.2f}")
+print("   n   SD of 2,000 sample means   sigma / sqrt(n)")
+for n in [10, 40, 160, 640]:
+    means = [rng.choice(fares, n).mean() for _ in range(2000)]
+    print(f"{n:4d}   {np.std(means):>22.2f}   {sigma / np.sqrt(n):>15.2f}")</code></pre>
+<pre class="out"><code>Population SD (sigma) = 134.40
+   n   SD of 2,000 sample means   sigma / sqrt(n)
+  10                    42.48             42.50
+  40                    20.95             21.25
+ 160                    10.61             10.62
+ 640                     5.22              5.31</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The simulated SDs (42.48, 20.95, 10.61, 5.22) sit very close to σ/√n (42.50, 21.25, 10.62, 5.31). Small gaps come from using 2,000 draws instead of every possible sample.</li>
+<li>Each time n is multiplied by 4, the SE roughly halves, as the hand example showed: 42.5 to 21.3 to 10.6 to 5.3.</li>
+<li>The population σ of 134.40 did not change at all. Only n changed the SE.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>What is the difference between standard deviation and standard error?</summary><p>Standard deviation measures how much individual fares differ from each other, here about ₹134. Standard error measures how much the average of a sample differs from sample to sample, here ₹21 for 40 trips. The first describes the data, and the second describes the uncertainty of the average.</p></details>
+<details><summary><span class="tag">Doubt</span>Why √n and not n? (optional)</summary><p>Cancelling between ups and downs is partial, not complete, so doubling the data does not halve the error. The variance of an average falls as σ² / n, and the SE is the square root of that variance, so it falls as σ / √n.</p></details>
+<div class="key"><b>Interview line:</b> “to halve the margin of error, I need four times the sample”. It follows straight from σ / √n.</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="clt">
+<h2><span>Fares are skewed, averages are not</span>The Central Limit Theorem, live</h2>
+<aside class="story"><b class="st">Voyago story · 3 of 6 · Fares are skewed. Averages are not.</b>
+<p><b>Situation:</b> Tanya plots the fares and sees a long right tail of airport and outstation trips. Lakshmi says that the averages of samples will still look like a bell.</p>
+<p><b>Question:</b> Why does the average of a skewed column come out in a bell shape?</p>
+<details><summary>The idea at work</summary><p>For a large enough sample, the distribution of the sample average is close to normal, centred on the population mean, with spread σ / √n.</p></details></aside>
+<p>The <b>Central Limit Theorem (CLT)</b> says that if the sample is big enough, the averages of random samples follow a bell curve around the true mean, whatever the shape of the individual values, as long as the SD is finite. The individual fares stay skewed. Only the averages turn bell-shaped.</p>
+<h3>Seeing it with dice</h3>
+<p>One die is flat: each face 1 to 6 has chance 1 / 6. Add two dice and the sums start to bunch up in the middle.</p>
+<div class="card"><div class="row" id="dice"></div><svg id="diceSvg" viewBox="0 0 600 250" role="img" aria-label="Bar chart of the chance of each total for the chosen number of dice, with a bell curve drawn over it"></svg><div class="readout" id="diceOut" aria-live="polite"></div></div>
+<div class="work"><h4>Hand example: two dice</h4><p>The 36 equally likely pairs give sums 2 to 12</p><p>Ways to get each sum: 2 (1), 3 (2), 4 (3), 5 (4), 6 (5), 7 (6), 8 (5), 9 (4), 10 (3), 11 (2), 12 (1)</p><p>Check: 1 + 2 + 3 + 4 + 5 + 6 + 5 + 4 + 3 + 2 + 1 = 36</p><p>P(7) = 6 / 36 = 1 / 6 and P(2) = 1 / 36</p></div>
+<p>A flat shape became a triangle with a peak at 7. Averages of more dice round it into a bell, as the buttons above show. The dashed curve is a normal curve with the same mean and spread.</p>
+<h3>Activity: the human CLT</h3>
+<p>Open <code>fares_40.csv</code> in Google Sheets. The 40 fares are in column B, rows 2 to 41. In cell D2, enter this formula. It averages 5 fares picked at random from the 40:</p>
+<pre><code>=AVERAGE(INDEX($B$2:$B$41,RANDBETWEEN(1,40)),INDEX($B$2:$B$41,RANDBETWEEN(1,40)),INDEX($B$2:$B$41,RANDBETWEEN(1,40)),INDEX($B$2:$B$41,RANDBETWEEN(1,40)),INDEX($B$2:$B$41,RANDBETWEEN(1,40)))</code></pre>
+<p>Press Enter. The five fares are re-drawn each time the sheet recalculates, for example when any cell is edited. Copy the value in D2 as plain text into another column to keep it, since a link to D2 would change at the next recalculation. Collect a few dozen averages and plot a histogram.</p>
+<p>The 40 fares have mean 223.85 and SD 112.43, so the SE for 5 fares is 112.43 / √5 = 50.3. Most averages should fall within roughly 2 SE of 223.85, that is between about 123 and 324, and the histogram looks more bell-shaped than the 40 fares themselves, though with 5 fares per average and a small set of averages it is rough.</p>
+<details><summary>Before you run it: will the averages be spread more narrowly or more widely than the 40 fares themselves? Why?</summary><p>Narrowly. Each average blends 5 fares, so highs and lows partly cancel, and the spread of averages is about 50 against the spread of single fares near 112.</p></details>
+<h3>The CLT at scale</h3>
+<p>Run it on all 10,000 fares: draw 5,000 samples for each n = 1, 5, 30 and 100, and check the mean of the averages, their SD, and the share landing within 1 SE and within 2 SE of the true mean.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 4, figsize=(13, 3))
+for ax, n in zip(axes, [1, 5, 30, 100]):
+    means = np.array([rng.choice(fares, n).mean() for _ in range(5000)])
+    se = sigma / np.sqrt(n)
+    within1 = (np.abs(means - fares.mean()) &lt; se).mean()
+    within2 = (np.abs(means - fares.mean()) &lt; 2 * se).mean()
+    print(f"n = {n:3d}: mean of means = {means.mean():6.1f}, SD of means = {means.std():6.1f}, "
+          f"within 1 SE = {within1:.1%}, within 2 SE = {within2:.1%}")
+    ax.hist(means, bins=40)
+    ax.set_title(f"n = {n}")
+plt.tight_layout()
+plt.show()</code></pre>
+<pre class="out"><code>n =   1: mean of means =  221.2, SD of means =  133.8, within 1 SE = 78.0%, within 2 SE = 95.2%
+n =   5: mean of means =  220.4, SD of means =   59.0, within 1 SE = 70.6%, within 2 SE = 96.5%
+n =  30: mean of means =  221.2, SD of means =   24.6, within 1 SE = 69.4%, within 2 SE = 95.4%
+n = 100: mean of means =  221.0, SD of means =   13.5, within 1 SE = 68.1%, within 2 SE = 95.5%</code></pre></details>
+<div class="tw"><table class="num"><tr><th>n</th><th>Mean of averages</th><th>SD of averages</th><th>σ / √n</th><th>Within 1 SE</th><th>Within 2 SE</th></tr>
+<tr><td>1</td><td>221.2</td><td>133.8</td><td>134.4</td><td>78.0%</td><td>95.2%</td></tr>
+<tr><td>5</td><td>220.4</td><td>59.0</td><td>60.1</td><td>70.6%</td><td>96.5%</td></tr>
+<tr><td>30</td><td>221.2</td><td>24.6</td><td>24.5</td><td>69.4%</td><td>95.4%</td></tr>
+<tr><td>100</td><td>221.0</td><td>13.5</td><td>13.4</td><td>68.1%</td><td>95.5%</td></tr></table></div>
+<h3>What to notice</h3>
+<ul>
+<li>The mean of the averages stays near 220.84 for every n, so the average is not pulled off target by sampling.</li>
+<li>The SD of the averages falls from 133.8 to 59.0 to 24.6 to 13.5. These match σ/√n: 134.4, 60.1, 24.5, 13.4.</li>
+<li>At n = 1 the histogram is the skewed fare distribution itself. By n = 30 it is clearly bell-shaped, and by n = 100 it is close to symmetrical.</li>
+<li>For a normal curve, about 68% of averages fall within 1 SE and about 95% within 2 SE. At n = 30 the output shows 69.4% and 95.4%.</li>
+</ul>
+<div class="card"><h3>Try it yourself: a made-up skewed column</h3>
+<p style="margin-top:0">The fares file is not on this page, so this lab uses a made-up right-skewed column of 10,000 values generated in your browser. It is not <code>voyago_trips.csv</code>. Pick a sample size, then draw 2,000 samples and watch their averages.</p>
+<div class="row" id="lab"></div><div class="row"><button id="labAgain">Draw 2,000 new samples</button></div>
+<svg id="labSvg" viewBox="0 0 600 240" role="img" aria-label="Histogram of 2,000 sample averages for the chosen sample size"></svg>
+<div class="stats"><div class="stat"><b id="lMean"></b>mean of averages</div><div class="stat"><b id="lSd"></b>SD of averages</div><div class="stat"><b id="lSe"></b>σ / √n</div></div>
+<div class="readout" id="labOut" aria-live="polite"></div></div>
+<h3>What the CLT says and does not say</h3>
+<ul>
+<li><b>It says:</b> for large n, the sample averages are roughly normal, centred at μ with spread σ / √n.</li>
+<li><b>It does not say</b> the data become normal. Individual fares stay skewed.</li>
+<li><b>It does not say</b> any n is large enough. A very skewed column needs more trips than a mild one. For fares, n = 30 already looks good.</li>
+<li><b>It does not say</b> one sample average equals μ. It says how far averages typically land from it.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Is n = 30 a magic number?</summary><p>No. It is a rule of thumb. The skewer the data, the larger the sample must be. The proof of the CLT is in <a href="#deep">Going deeper</a>.</p></details>
+<div class="key"><b>Interview trap:</b> “fares are skewed, so we cannot use a normal curve for the average”. The correct reply: the normal curve applies to the average, not to the fares.</div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="ci">
+<h2><span>A number with a margin</span>Confidence intervals</h2>
+<aside class="story"><b class="st">Voyago story · 4 of 6 · A number with a margin</b>
+<p><b>Situation:</b> Siddharth wants Tanya to report the average fare with a margin, not as a single number.</p>
+<p><b>Question:</b> How can Tanya turn one sample average into a range that is honest about the SE?</p>
+<details><summary>The idea at work</summary><p>A 95% confidence interval is the sample average plus or minus about 2 SEs. The 95% describes the method, not one interval.</p></details></aside>
+<p>A single sample average is a guess at the true average. An interval states the guess together with how wrong it could be. It is the sample average with a margin on each side, and the margin is built from the SE. A point estimate is like saying a train arrives at 6:10. An interval is like saying 6:10, give or take five minutes. The second is more useful for planning.</p>
+<div class="formula">x̄ ± 1.96 × <span class="frac"><span>s</span><span>√n</span></span></div>
+<p>Here x̄ is the sample average, s is the sample standard deviation, n is the sample size, and s / √n is the SE. The 1.96 comes from the normal curve: 95% of sample averages fall within 1.96 SEs of the true mean. The CLT is what lets us use that curve. The derivation is in <a href="#deep">Going deeper</a>. For small samples a slightly larger multiplier than 1.96 is needed, the t correction, which Class 8 covers.</p>
+<div class="card"><h3>Build the interval</h3>
+<p style="margin-top:0">36 random trips: average ₹197 and sample SD ₹102 (these are the trips of claim 3).</p>
+<div class="row"><label for="cin">Sample size n = <b id="cinv"></b></label><input type="range" id="cin" min="4" max="400" step="1" value="36"></div>
+<div class="row"><button data-cn="36">n = 36</button><button data-cn="144">n = 144</button></div>
+<svg id="ciSvg" viewBox="0 0 600 120" role="img" aria-label="Number line showing the confidence interval around 197 and the true average 220.84"></svg>
+<div class="readout" id="ciOut" aria-live="polite"></div></div>
+<div class="work"><h4>Hand example: a 95% interval for the average fare</h4><p>36 random trips: average ₹197 and sample SD ₹102</p><p>SE = 102 / √36 = 102 / 6 = ₹17</p><p>Margin = 1.96 × 17 = ₹33.32</p><p><b>Interval = 197 ± 33.32 = (₹163.68, ₹230.32)</b></p><p>Larger sample, same average and SD, n = 144: SE = 102 / 12 = ₹8.50 and margin = 1.96 × 8.50 = ₹16.66</p><p><b>Interval = (₹180.34, ₹213.66), half as wide</b></p></div>
+<h3>Back to the three claims</h3>
+<div class="card" id="settle"></div>
+<h3>What “95%” means</h3>
+<p>The 95% describes the <b>method</b>. If Voyago repeated the whole process many times, drawing 36 trips and building an interval each time, about 95% of those intervals would contain the true average. For any one interval, the true average is either inside it or it is not.</p>
+<p>Test this with the full 10,000 trips, where the true average ₹220.84 is known: draw 1,000 samples of 36 trips, build an interval from each, and count how many contain 220.84.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>mu = fares.mean()
+hits = 0
+for i in range(1000):
+    s = rng.choice(fares, 36)
+    se = s.std(ddof=1) / np.sqrt(36)
+    low, high = s.mean() - 1.96 * se, s.mean() + 1.96 * se
+    hits += low &lt;= mu &lt;= high
+    if i &lt; 5:
+        print(f"Interval {i + 1}: ({low:6.1f}, {high:6.1f})  contains {mu:.2f}? {low &lt;= mu &lt;= high}")
+print(f"\nTrue mean = {mu:.2f}. Intervals that contain it: {hits} of 1000")</code></pre>
+<pre class="out"><code>Interval 1: ( 170.8,  243.7)  contains 220.84? True
+Interval 2: ( 164.7,  257.0)  contains 220.84? True
+Interval 3: ( 171.5,  261.6)  contains 220.84? True
+Interval 4: ( 178.5,  255.2)  contains 220.84? True
+Interval 5: ( 170.7,  271.9)  contains 220.84? True
+
+True mean = 220.84. Intervals that contain it: 920 of 1000</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The five intervals shown all contain 220.84, and they differ in position and in width. Each sample gives its own interval.</li>
+<li>In this run 920 of 1,000 intervals contain the true mean, which is 92.0%, a little under the 95% the method promises.</li>
+<li>The shortfall is mainly because 36 is a small sample on skewed fares, and s only roughly measures σ. A larger n, and the t correction in Class 8, close most of the gap.</li>
+<li>No single interval can be called “95% likely”. The 92% and the 95% both describe repeated use of the method.</li>
+</ul>
+<div class="card"><h3>Repeat the method (made-up skewed column)</h3>
+<p style="margin-top:0">Same idea on the generated column from the CLT lab, where the true average is known. Each line is one interval from 36 trips. Lines that miss are drawn dashed and labelled.</p>
+<div class="row"><button id="covBtn" class="solid">Build 1,000 intervals</button></div>
+<svg id="covSvg" viewBox="0 0 600 330" role="img" aria-label="Fifty confidence intervals drawn as horizontal lines around a vertical line at the true mean"></svg>
+<div class="readout" id="covOut" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Can I say there is a 95% chance the true average lies in my interval?</summary><p>No. The true average is a fixed number, so it is inside the interval or it is not. The 95% is the success rate of the method over many samples. The correct statement is: “we are 95% confident, meaning the method captures the true value in about 95% of repeats”.</p></details>
+<details><summary><span class="tag">Doubt</span>Does a wider interval mean a worse sample? (optional)</summary><p>Wider means less precision, which usually comes from a smaller n or noisier data. A wider interval is more honest, not wrong.</p></details>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>Explain the interval: did the AI over-claim?</h2>
+<aside class="story"><b class="st">Voyago story · 5 of 6 · Explain it to operations</b>
+<p><b>Situation:</b> Siddharth asks an AI tool to explain Tanya's interval to the operations managers in plain words.</p>
+<p><b>Question:</b> What should Tanya check before the explanation goes out?</p>
+<details><summary>The idea at work</summary><p>AI tools compute intervals correctly and then explain them wrongly, in ways that sound reasonable.</p></details></aside>
+<p><b>Step 1.</b> Paste this into an AI assistant:</p>
+<div class="key">“36 random Voyago trips have an average fare of ₹197 and a sample SD of ₹102. The 95% confidence interval for the average fare is (₹163.68, ₹230.32). Explain it to a non-technical operations manager.”</div>
+<div class="card"><h3>The AI replies</h3><p style="margin-top:0"><em>“(1) There is a 95% probability that the true average fare lies between ₹163.68 and ₹230.32. (2) So about 95% of Voyago trips cost between ₹163.68 and ₹230.32. (3) With 144 trips instead of 36, the interval would be about half as wide. (4) Since ₹250 is outside the interval, we can be certain the true average fare is not ₹250.”</em></p>
+<p><small>This reply is written to show slips that AI tools commonly make, with one correct claim mixed in. It is not captured from a live model. Run the same prompt on your own AI tool: if its reply differs, the verify step still applies.</small></p></div>
+<p><b>Step 2.</b> Verify each claim against the hand work and the coverage output, one at a time, before accepting it.</p>
+<div class="card"><h3>Grade each claim</h3><div id="claims5"></div><div class="readout" id="score5" aria-live="polite"></div></div>
+<details><summary>Claim 3 is the only correct one, and it was the dullest. Why is the confident-sounding claim 2 the more dangerous?</summary><p>Managers would plan on the fare range ₹163 to ₹230 for individual trips, when most trips fall outside it.</p></details>
+<div class="key"><b>Habit to carry out of this class:</b> when a tool explains an interval, check whether it describes the average or individual trips, and whether it gives the 95% to the method or to this one interval.</div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="boot">
+<h2><span>No formula, no problem</span>Bootstrap in ten lines</h2>
+<aside class="story"><b class="st">Voyago story · 6 of 6 · The median needs a margin too</b>
+<p><b>Situation:</b> Siddharth prefers the median fare because a few airport trips pull the average up. Tanya has one random sample of 80 trips and has no formula for the SE of a median.</p>
+<p><b>Question:</b> How can a margin for a median be found from the one sample in hand?</p>
+<details><summary>The idea at work</summary><p>The bootstrap treats the sample as a stand-in for the population, resamples it with replacement many times, and reads the spread of the results.</p></details></aside>
+<p>The SE formulas of the last sections need an average. For a median, a trimmed mean or a ratio there is no simple formula. The <b>bootstrap</b> gets around this: take the one sample you have, draw from it again and again with replacement, and watch how the statistic wobbles.</p>
+<p>Think of a bag holding your 80 trips. Pull one out, note it, put it back, and repeat 80 times. That is one fake sample. Do this 5,000 times, and the 5,000 medians show how much the median wobbles.</p>
+<h3>The steps</h3>
+<ol>
+<li><b>Resample:</b> draw n values from the sample with replacement, so some trips appear twice and some not at all.</li>
+<li><b>Compute</b> the statistic (average or median) on the resample.</li>
+<li><b>Repeat</b> thousands of times.</li>
+<li>Take the <b>2.5th and 97.5th percentiles</b> of the results. That is the 95% bootstrap interval.</li>
+</ol>
+<div class="work"><h4>Hand example: two resamples of five fares</h4><p>Sample: 180, 210, 240, 300, 450 and average = 1,380 / 5 = 276</p><p>Resample 1: 240, 180, 450, 240, 210 with average = 1,320 / 5 = 264</p><p>Resample 2: 450, 450, 210, 300, 180 with average = 1,590 / 5 = 318</p><p>Resample 1 has 240 twice and no 300. Resample 2 has 450 twice and no 240.</p></div>
+<p>Averages 264 and 318 differ from 276 only because of which fares were drawn. Thousands of resamples chart this wobble.</p>
+<div class="card"><h3>Resample the five fares</h3>
+<p style="margin-top:0">Sample: 180, 210, 240, 300, 450 (a tiny teaching sample; the Voyago run below uses 80 trips).</p>
+<div class="row"><button data-bs="mean">Statistic: average</button><button data-bs="median">Statistic: median</button></div>
+<div class="row"><button id="bs1">Resample once</button><button id="bs5k" class="solid">Resample 5,000 times</button></div>
+<div class="readout" id="bs1Out" aria-live="polite"></div>
+<svg id="bsSvg" viewBox="0 0 600 220" role="img" aria-label="Histogram of the statistic over many resamples of the five fares, with the middle 95 percent marked"></svg>
+<div class="readout" id="bsOut" aria-live="polite"></div></div>
+<p>Now run it on one random sample of 80 Voyago trips: 5,000 resamples, for both the average and the median. The average has a formula interval to compare with.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>sample = trips["fare_inr"].sample(80, random_state=3).to_numpy()
+rng = np.random.default_rng(0)
+boot_means, boot_medians = [], []
+for _ in range(5000):
+    resample = rng.choice(sample, size=len(sample), replace=True)
+    boot_means.append(resample.mean())
+    boot_medians.append(np.median(resample))
+
+se = sample.std(ddof=1) / np.sqrt(len(sample))
+print(f"Sample of 80: mean = {sample.mean():.1f}, median = {np.median(sample):.1f}")
+print(f"Formula 95% CI for the mean:   ({sample.mean() - 1.96 * se:.1f}, {sample.mean() + 1.96 * se:.1f})")
+print("Bootstrap 95% CI for the mean:  ", np.percentile(boot_means, [2.5, 97.5]).round(1))
+print("Bootstrap 95% CI for the median:", np.percentile(boot_medians, [2.5, 97.5]).round(1))</code></pre>
+<pre class="out"><code>Sample of 80: mean = 215.6, median = 175.5
+Formula 95% CI for the mean:   (186.7, 244.4)
+Bootstrap 95% CI for the mean:   [187.4 244.9]
+Bootstrap 95% CI for the median: [151.5 209. ]</code></pre></details>
+<div class="card"><svg id="bsCmp" viewBox="0 0 600 200" role="img" aria-label="Three intervals on one axis: formula interval for the mean, bootstrap interval for the mean, bootstrap interval for the median"></svg></div>
+<h3>What to notice</h3>
+<ul>
+<li>For the average, the bootstrap interval (187.4, 244.9) is close to the formula interval (186.7, 244.4). The bootstrap agrees with the formula where a formula exists.</li>
+<li>For the median, the bootstrap gives (151.5, 209.0), a margin no formula in this class provides. The sample median is 175.5.</li>
+<li>The median interval sits below the average interval because fares are skewed to the right, and the median ignores the long tail.</li>
+<li>The bootstrap runs on a few lines of code and depends on the sample being a fair draw from the population.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Does the bootstrap create new data?</summary><p>No. It reshuffles the data already there. It shows how much a statistic wobbles because of which trips happened to be drawn, but adds no new information about the population.</p></details>
+<div class="key"><b>The bootstrap cannot fix a biased sample.</b> Resampling the 617 rated trips gives a tight interval around ₹313, an answer that is precise and still wrong.</div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>Where σ / √n comes from</h3>
+<p>The sample average is X̄ = (X₁ + X₂ + … + Xₙ) / n, where the draws are independent and each has variance σ². Variances of independent values add, so Var(X₁ + … + Xₙ) = nσ². Dividing a quantity by n divides its variance by n², so:</p>
+<div class="formula">Var(X̄) = <span class="frac"><span>nσ²</span><span>n²</span></span> = <span class="frac"><span>σ²</span><span>n</span></span>  so  SE = <span class="frac"><span>σ</span><span>√n</span></span></div>
+<p>The tiny population confirms it: σ² = 5 and n = 2 give 5 / 2 = 2.5, the variance of the 16 sample means. The same argument shows E(X̄) = μ, so the average is aimed at the truth and only its scatter changes with n. Drawing <em>without</em> replacement from a small population shrinks the SE a little further, by a factor √((N − n) / (N − 1)). For 36 trips out of 10,000 the factor is about 0.998, so it can be ignored.</p>
+<h3>Why the averages turn into a bell: a proof sketch of the CLT</h3>
+<p>Standardise each value: Zᵢ = (Xᵢ − μ) / σ has mean 0 and variance 1. The standardised sample average is</p>
+<div class="formula">Z<sub>n</sub> = <span class="frac"><span>X̄ − μ</span><span>σ / √n</span></span> = <span class="frac"><span>1</span><span>√n</span></span> (Z₁ + Z₂ + … + Z<sub>n</sub>)</div>
+<p>Use the moment generating function M(t) = E(e<sup>tZ</sup>). For independent draws, the function of the sum is the product, so M<sub>Zₙ</sub>(t) = [M(t / √n)]ⁿ. A single Z has mean 0 and variance 1, so near 0 its function expands as M(s) = 1 + s² / 2 + (smaller terms). Put s = t / √n:</p>
+<div class="formula">M<sub>Zₙ</sub>(t) = [ 1 + <span class="frac"><span>t²</span><span>2n</span></span> + (terms smaller than 1/n) ]ⁿ → e<sup>t² / 2</sup></div>
+<p>The limit uses the fact that (1 + a / n)ⁿ approaches eᵃ. And e<sup>t² / 2</sup> is the moment generating function of the standard normal curve. So Z<sub>n</sub> approaches a standard normal as n grows. This sketch assumes the moment generating function exists. The general proof, which needs only a finite SD, uses the characteristic function E(e<sup>itZ</sup>) in the same way. Nothing in it depends on the shape of the Xᵢ, which is why skewed fares still give bell-shaped averages.</p>
+<h3>Where x̄ ± 1.96 × s / √n comes from</h3>
+<p>By the CLT, (X̄ − μ) / (σ / √n) is roughly standard normal. A standard normal value lies between −1.96 and 1.96 with probability 0.95:</p>
+<div class="formula">P(−1.96 ≤ <span class="frac"><span>X̄ − μ</span><span>σ / √n</span></span> ≤ 1.96) ≈ 0.95</div>
+<p>Multiply through by σ / √n and rearrange to isolate μ:</p>
+<div class="formula">P(X̄ − 1.96 <span class="frac"><span>σ</span><span>√n</span></span> ≤ μ ≤ X̄ + 1.96 <span class="frac"><span>σ</span><span>√n</span></span>) ≈ 0.95</div>
+<p>The probability statement is about the <em>random</em> endpoints, which change from sample to sample, and the fixed μ. This is why the 95% belongs to the method. In practice σ is unknown, so s replaces it, and for small n that extra uncertainty is what the t correction of Class 8 deals with. The multiplier comes from the normal curve: 1.96 for 95%, and other confidence levels use other values.</p>
+<div class="card"><div class="row" id="lvl"></div><div class="stats"><div class="stat"><b id="lvZ"></b>multiplier</div><div class="stat"><b id="lvM"></b>margin (SE = 17)</div><div class="stat"><b id="lvI"></b>interval</div></div><div class="readout" id="lvOut" aria-live="polite"></div></div>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>A sample is only as good as how it was picked</h3><p>Random sampling lets chance alone drive the error. Convenience sampling can be off by about ₹92 with no way to see it from the sample.</p></div>
+<div class="card"><h3>SE and the CLT</h3><p>SE = σ / √n measures how much a sample average wobbles. The CLT says those averages are roughly normal for large n, even when the data are skewed. Four times the data halves the SE.</p></div>
+<div class="card"><h3>Intervals and the bootstrap</h3><p>A 95% confidence interval is the average ± 1.96 SE, and the 95% belongs to the method. The bootstrap gives intervals for statistics without a formula, such as the median.</p></div>
+<div class="key"><b>Up next, Hypothesis Testing starts:</b> when is a gap between two groups just sampling wobble, and when is it real?</div>
+<h3>Practice resources</h3>
+<ul class="res">
+<li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey: Sampling Distributions and Bootstrap tools</a></li>
+<li><a href="https://seeing-theory.brown.edu" target="_blank" rel="noopener">Seeing Theory</a></li>
+<li><a href="https://claude.ai/artifact/Q5XR2EGQY5fkHrLysrSfKD" target="_blank" rel="noopener">Interactive demo</a></li>
+<li><a href="https://statulator.com/SampleSize/ss1P.html" target="_blank" rel="noopener">Sample size calculator</a></li>
+</ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 6 (Post-Read)</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const m=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',PLL='#fdeaf0',MLL='#eaf7f1',K='#33232d';
+const txt=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const halo='style="paint-order:stroke;stroke:#fff;stroke-width:4px"';
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sdp=a=>{const mu=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-mu)**2,0)/a.length)};
+const sds=a=>{const mu=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-mu)**2,0)/(a.length-1))};
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=(a,R)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=(a,p)=>{const s=[...a].sort((x,y)=>x-y),h=p*(s.length-1),i=Math.floor(h);return s[i]+(h-i)*((s[i+1]??s[i])-s[i])};
+
+// ---- made-up skewed population (generated, not voyago_trips.csv)
+const RP=rng(2024),POP=Array.from({length:10000},()=>50-Math.log(1-RP())*170),PMU=mean(POP),PSD=sdp(POP);
+
+// ---- three claims
+const votes={};
+const CLM=['<b>Siddharth:</b> “I used the 617 rated trips. The average fare is ₹313.34.”','<b>Lakshmi:</b> “I used all 10,000 trips. The average fare is ₹220.84.”','<b>A quick check:</b> 36 trips picked at random average ₹197. “So the true average fare is ₹197.”'];
+const VO=['It can be trusted','It is roughly right','It cannot be trusted'];
+CLM.forEach((c,i)=>{const d=el('div',null,i?'vote':''),p=el('p');p.innerHTML=`<b>Claim ${i+1}.</b> ${c}`;const r=el('div',null,'row'),o=el('div');o.setAttribute('aria-live','polite');VO.forEach(v=>{const b=el('button',v);b.onclick=()=>{press([...r.children],b);votes[i]=v;o.className='readout';o.textContent=`Vote kept: “${v}”. Hold on to it: claims 1 and 2 are checked in the next section, and all three are settled in the confidence interval section.`;const s=$('#mv'+i);if(s)s.textContent=v};r.append(b)});d.append(p,r,o);$('#cl3').append(d)});
+
+// ---- sampling methods grid
+const CITY=i=>i<55?'B':i<85?'P':'M',NAMES={B:'Bengaluru',P:'Pune',M:'Mysuru'};
+const MT={random:'Random',strat:'Stratified',cluster:'Cluster',conv:'Convenience'};
+Object.keys(MT).forEach(k=>{const b=el('button',MT[k]);b.dataset.k=k;$('#meth').append(b)});
+(()=>{const g=$('#pop');for(let i=0;i<100;i++){const d=el('div',CITY(i));d.className=CITY(i);d.dataset.i=i;g.append(d)}})();
+function draw(){const k=$('#meth [aria-pressed=true]').dataset.k,R=rng(Math.floor(Math.random()*1e9)),all=[...Array(100).keys()];let sel;
+if(k==='random')sel=shuffle(all,R).slice(0,20);
+else if(k==='strat')sel=[[0,55,11],[55,85,6],[85,100,3]].flatMap(([a,b,n])=>shuffle(all.slice(a,b),R).slice(0,n));
+else if(k==='cluster'){const rows=shuffle([...Array(10).keys()],R).slice(0,2);sel=all.filter(i=>rows.includes(Math.floor(i/10)))}
+else sel=all.slice(0,20);
+const S=new Set(sel);$$('#pop div').forEach((d,i)=>{d.classList.toggle('sel',S.has(i));d.textContent=S.has(i)?CITY(i)+'✓':CITY(i)});
+const c={B:0,P:0,M:0};sel.forEach(i=>c[CITY(i)]++);
+const note={random:'Every trip had the same chance, so any difference from 55 / 30 / 15 is chance alone. Draw again and the mix changes.',strat:'The mix matches the population by design: about 11 from B, 6 from P and 3 from M.',cluster:'Two whole zones (rows) were taken, so every selected trip comes from just those zones, and trips in one zone resemble each other.',conv:'The trips easiest to reach all sit in one corner, and nothing evens this out. Drawing again changes nothing.'}[k];
+$('#popOut').innerHTML=`<b>${sel.length} trips selected:</b> B ${c.B}, P ${c.P}, M ${c.M}. The population is 55% B, 30% P and 15% M.<br>${note}`}
+toggle('#meth button',draw);$('#again').onclick=draw;
+
+// ---- five estimates
+(()=>{const D=[['All 10,000',220.84,M],['Rated 617',313.34,P],['Random 200',222.85,M],['Stratified 200',215.13,M],['Cluster 1,202',214.73,M]],Y=v=>200-v*.55;let s=ln(40,200,580,200);
+D.forEach(([n,v,c],i)=>{const x=60+i*105;s+=`<rect x="${x}" y="${Y(v)}" width="70" height="${200-Y(v)}" fill="${c}"/>`+txt(x+35,Y(v)-6,v.toFixed(2))+txt(x+35,218,n)});
+s+=ln(40,Y(220.84),580,Y(220.84),K,2,'7 5')+txt(576,Y(220.84)-26,'true average 220.84','end',halo)+txt(60+105+35,238,'(convenience sample)');$('#est').innerHTML=s;
+$('#estOut').textContent='Differences from the true ₹220.84: rated trips +92.50, random +2.01, stratified −5.71, cluster −6.11. Only the convenience sample is off by a lot.'})();
+
+// ---- 16 samples
+(()=>{const V=[2,4,6,8],pairs=[];V.forEach(a=>V.forEach(b=>pairs.push([a,b,(a+b)/2])));const cnt={};pairs.forEach(p=>cnt[p[2]]=(cnt[p[2]]||0)+1);
+let s=ln(40,170,580,170);[2,3,4,5,6,7,8].forEach((v,i)=>{const x=70+i*72,h=cnt[v]*34;s+=`<rect x="${x}" y="${170-h}" width="50" height="${h}" fill="${v===5?M:P}"/>`+txt(x+25,164-h,cnt[v]+(cnt[v]===1?' sample':' samples'))+txt(x+25,190,'mean '+v)});s+=txt(315,212,'Each bar: how many of the 16 samples have that mean');$('#s16Svg').innerHTML=s;
+$('#s16').onclick=()=>{const t=$('#s16Tab'),on=!t.innerHTML;t.innerHTML=on?'<p style="margin-top:12px">'+pairs.map(p=>`<span class="chipx">(${p[0]}, ${p[1]}) → ${p[2]}</span>`).join('')+'</p>':'';$('#s16').textContent=on?'Hide the 16 samples':'Show the 16 samples'}})();
+
+// ---- SE calculator
+function sen(){const n=+$('#sen').value;$('#senv').textContent=n;const se=60/Math.sqrt(n);$('#seV').textContent='₹'+se.toFixed(2);$('#seR').textContent='×'+(se/10).toFixed(2);
+$('#seOut').textContent=`SE = 60 / √${n} = ₹${se.toFixed(2)}. ${n===144?'Four times the trips gives half the SE.':n===576?'Sixteen times the trips gives a quarter of the SE.':n===36?'This is the starting point: ₹10.':`The SE is ${(se/10).toFixed(2)} times its value at n = 36.`}`}
+$('#sen').oninput=sen;sen();$$('[data-n]').forEach(b=>b.onclick=()=>{$('#sen').value=b.dataset.n;sen()});
+
+// ---- simulation vs formula
+(()=>{const N=[10,40,160,640],A=[42.48,20.95,10.61,5.22],B=[42.50,21.25,10.62,5.31],Y=v=>200-v*3.6;let s=ln(40,200,580,200);N.forEach((n,i)=>{const x=70+i*125;s+=`<rect x="${x}" y="${Y(A[i])}" width="48" height="${200-Y(A[i])}" fill="${P}"/><rect x="${x+54}" y="${Y(B[i])}" width="48" height="${200-Y(B[i])}" fill="${M}"/>`+txt(x+24,Y(A[i])-5,A[i].toFixed(2))+txt(x+78,Y(B[i])-5,B[i].toFixed(2))+txt(x+51,218,'n = '+n)});
+s+=`<rect x="170" y="236" width="12" height="12" fill="${P}"/>`+txt(188,247,'SD of 2,000 sample means','start')+`<rect x="370" y="236" width="12" height="12" fill="${M}"/>`+txt(388,247,'σ / √n','start');$('#sim').innerHTML=s})();
+
+// ---- dice
+const normpdf=(x,mu,s)=>Math.exp(-((x-mu)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+[1,2,3,5,10].forEach(n=>{const b=el('button',n===1?'1 die':n+' dice');b.dataset.n=n;$('#dice').append(b)});
+toggle('#dice button',b=>{const n=+b.dataset.n;let p=[1];for(let k=0;k<n;k++){const q=Array(p.length+5).fill(0);p.forEach((v,i)=>{for(let f=1;f<=6;f++)q[i+f-1]+=v/6});p=q}
+const lo=n,len=p.length,w=520/len,H=Math.max(...p),Y=v=>200-v/H*170*0.95,mu=3.5*n,sd=Math.sqrt(35/12*n);let s=ln(40,200,580,200);
+p.forEach((v,i)=>{s+=`<rect x="${50+i*w}" y="${Y(v)}" width="${Math.max(w-2,1)}" height="${200-Y(v)}" fill="${P}"/>`});
+let d='M';for(let t=lo-.5;t<=lo+len-.5;t+=.25){d+=`${50+(t-lo+.5)*w},${Y(normpdf(t,mu,sd)).toFixed(1)} `}
+s+=`<path d="${d}" fill="none" stroke="${M}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+[lo,Math.round(mu),lo+len-1].forEach(t=>{s+=txt(50+(t-lo+.5)*w,218,t)});s+=txt(315,240,'total of the dice');$('#diceSvg').innerHTML=s;
+const md=p.map((v,i)=>v>H-1e-12?i+lo:null).filter(v=>v!=null).join(' and ');$('#diceOut').textContent=n===1?'One die is flat: each face 1 to 6 has chance 1 / 6.':n===2?'Two dice: the 36 equally likely pairs give sums 2 to 12. P(7) = 6 / 36 = 1 / 6 and P(2) = 1 / 36. A flat shape became a triangle with a peak at 7.':`${n} dice: totals run from ${n} to ${6*n}. The most likely total${md.includes('and')?'s are':' is'} ${md}, each with chance ${(H*100).toFixed(1)}%. The bars already hug the dashed bell curve.`});
+
+// ---- CLT lab on the made-up column
+[1,5,30,100].forEach(n=>{const b=el('button','n = '+n);b.dataset.n=n;$('#lab').append(b)});
+function lab(){const n=+$('#lab [aria-pressed=true]').dataset.n,R=rng(Math.floor(Math.random()*1e9)),means=[];for(let k=0;k<2000;k++){let s=0;for(let i=0;i<n;i++)s+=POP[Math.floor(R()*10000)];means.push(s/n)}
+const se=PSD/Math.sqrt(n),lo=Math.max(0,PMU-(n<5?1:4.5)*se),hi=PMU+(n<5?6:4.5)*se,B=30,bw=(hi-lo)/B,cnt=Array(B).fill(0);means.forEach(v=>{cnt[Math.min(B-1,Math.max(0,Math.floor((v-lo)/bw)))]++});
+const H=Math.max(...cnt),Y=c=>200-c/H*175,X=v=>40+(v-lo)/(hi-lo)*540;let s=ln(40,200,580,200);cnt.forEach((c,i)=>{s+=`<rect x="${40+i*18}" y="${Y(c)}" width="16.5" height="${200-Y(c)}" fill="${P}" fill-opacity=".85"/>`});
+let d='M';for(let k=0;k<=B*4;k++){const v=lo+k*bw/4;d+=`${X(v).toFixed(1)},${Y(normpdf(v,PMU,se)*bw*2000).toFixed(1)} `}
+s+=`<path d="${d}" fill="none" stroke="${M}" stroke-width="2.5" stroke-dasharray="6 4"/>`+ln(X(PMU),20,X(PMU),200,K,1.5,'4 4')+txt(X(PMU)+5,30,'true mean '+PMU.toFixed(1),'start',halo)+txt(40,218,lo.toFixed(0),'start')+txt(580,218,hi.toFixed(0),'end')+txt(310,236,'sample average');
+$('#labSvg').innerHTML=s;const mm=mean(means),ss=sdp(means),w1=means.filter(v=>Math.abs(v-PMU)<se).length/20,w2=means.filter(v=>Math.abs(v-PMU)<2*se).length/20;
+$('#lMean').textContent=mm.toFixed(1);$('#lSd').textContent=ss.toFixed(1);$('#lSe').textContent=se.toFixed(1);
+$('#labOut').textContent=`n = ${n}: the averages centre on ${mm.toFixed(1)} (true mean ${PMU.toFixed(1)}) and spread ${ss.toFixed(1)}, close to σ/√n = ${se.toFixed(1)}. Within 1 SE: ${w1.toFixed(1)}%. Within 2 SE: ${w2.toFixed(1)}%. ${n===1?'With n = 1 the histogram is the skewed column itself.':n<30?'Already less lopsided.':'Bell-shaped. The dashed curve is a normal curve with mean μ and spread σ/√n.'}`}
+toggle('#lab button',lab,2);$('#labAgain').onclick=lab;
+
+// ---- interval builder
+function ci(){const n=+$('#cin').value;$('#cinv').textContent=n;const se=102/Math.sqrt(n),mg=1.96*se,lo=197-mg,hi=197+mg,X=v=>30+(v-100)/(320-100)*540;
+let s=ln(30,90,570,90,K,1)+[100,150,200,250,300].map(t=>ln(X(t),90,X(t),95,K,1)+txt(X(t),110,t)).join('')+ln(X(lo),55,X(hi),55,P,5)+ln(X(lo),45,X(lo),65,P,3)+ln(X(hi),45,X(hi),65,P,3)+`<circle cx="${X(197)}" cy="55" r="6" fill="${P}"/>`+ln(X(220.84),20,X(220.84),90,M,2,'6 4')+txt(X(220.84)+5,24,'220.84','start',halo)+txt(X(197),42,'197','middle',halo);
+$('#ciSvg').innerHTML=s;const inside=lo<=220.84&&220.84<=hi;$('#ciOut').textContent=`SE = 102 / √${n} = ₹${se.toFixed(2)}. Margin = 1.96 × ${se.toFixed(2)} = ₹${mg.toFixed(2)}. Interval = (₹${lo.toFixed(2)}, ₹${hi.toFixed(2)}), width ₹${(2*mg).toFixed(2)}. Lakshmi’s 220.84 is ${inside?'inside':'outside'} it.${n!==36?' Holding the average at 197 and the SD at 102 for other sizes is a what-if, not a new sample.':''}`}
+$('#cin').oninput=ci;ci();$$('[data-cn]').forEach(b=>b.onclick=()=>{$('#cin').value=b.dataset.cn;ci()});
+
+// ---- settle claims
+(()=>{const S=[['Claim 1: the 617 rated trips average ₹313.34.','Cannot be trusted as the quarter’s average. Riders who rate tend to take longer, pricier trips, so it sits about ₹92.50 above the true ₹220.84, and a bigger group of rated trips would not fix that.'],['Claim 2: all 10,000 trips average ₹220.84.','This is the true average, because it covers every trip. A company rarely has that luxury, which is why samples and intervals matter.'],['Claim 3: 36 random trips average ₹197, so the true average is ₹197.','Roughly right as an estimate, wrong as a statement of truth. The honest version is an interval: plausibly between ₹163.68 and ₹230.32. Lakshmi’s ₹220.84 sits inside it.']];
+S.forEach(([c,v],i)=>{const d=el('details'),s=el('summary',c),p=el('p');p.innerHTML=`<b>Your earlier vote:</b> <span id="mv${i}">${votes[i]||'none recorded'}</span><br>${v}`;d.append(s,p);$('#settle').append(d)})})();
+
+// ---- coverage
+function cov(){const R=rng(Math.floor(Math.random()*1e9)),I=[];let hits=0;for(let k=0;k<1000;k++){const a=[];for(let i=0;i<36;i++)a.push(POP[Math.floor(R()*10000)]);const mu=mean(a),se=sds(a)/6,lo=mu-1.96*se,hi=mu+1.96*se,ok=lo<=PMU&&PMU<=hi;if(ok)hits++;I.push([lo,hi,ok])}
+const X=v=>30+(v-(PMU-140))/280*540;let s=ln(X(PMU),6,X(PMU),322,K,1.5,'5 4')+txt(X(PMU)+4,14,'true mean '+PMU.toFixed(1),'start');
+I.slice(0,50).forEach(([lo,hi,ok],i)=>{const y=24+i*6;const a=Math.max(30,X(lo)),b=Math.min(570,X(hi));s+=ln(a,y,b,y,ok?M:P,ok?2:3,ok?'':'5 3');if(!ok)s+=txt(b+4,y+4,'miss','start','style="font-size:10px"')});
+$('#covSvg').innerHTML=s;const f=I.slice(0,50).filter(x=>x[2]).length;$('#covOut').textContent=`Of the 50 intervals drawn, ${f} contain the true mean. Across all 1,000 built just now, ${hits} do (${(hits/10).toFixed(1)}%). The method promises about 95%; on skewed data with only 36 trips it can land a little lower, as in the Voyago run (920 of 1,000).`}
+$('#covBtn').onclick=cov;
+
+// ---- AI claims
+const CL=[['There is a 95% probability that the true average fare lies between ₹163.68 and ₹230.32.','Wrong','the true mean is a fixed number. The 95% belongs to the method. The coverage run found 920 of 1,000 such intervals contain it.','95% describes how often the method captures the true mean, not the chance for this one interval.'],['So about 95% of Voyago trips cost between ₹163.68 and ₹230.32.','Wrong','fares vary with SD ₹102 (and ₹134.40 across all trips), but this interval is only 230.32 − 163.68 = ₹66.64 wide, so it cannot hold 95% of trips. On the full log, 23.3% of trips fall inside it.','The interval is for the average fare. Individual trips vary far more than the average does.'],['With 144 trips instead of 36, the interval would be about half as wide.','Correct','SE falls from 17 to 8.50 and the margin from 33.32 to 16.66, so the width halves.','Four times the trips halves the SE and the margin.'],['Since ₹250 is outside the interval, we can be certain the true average fare is not ₹250.','Wrong','values outside an interval are not ruled out with certainty. About 5% of intervals built this way miss the true mean, so the claim is too strong.','An interval is evidence, not proof. A fraction of intervals built this way miss the truth.']];
+const done={};CL.forEach(([c,v,ch,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) “${c}”`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g===v;o.className='readout';o.innerHTML=`${g===v?'✓':'✗'} <b>Verdict: ${v}.</b> Check: ${ch}<br>${w}`;$('#score5').textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$('#claims5').append(d)});$('#score5').textContent='Pick a verdict for each claim.';
+
+// ---- bootstrap on five fares
+const F5=[180,210,240,300,450],med=a=>pct(a,.5);let stat='mean';
+const sf=a=>stat==='mean'?mean(a):med(a);
+toggle('[data-bs]',b=>{stat=b.dataset.bs;$('#bs1Out').textContent=`Sample: 180, 210, 240, 300, 450. Its ${stat==='mean'?'average is 276':'median is 240'}. Draw a resample.`;bs5k()});
+$('#bs1').onclick=()=>{const r=Array.from({length:5},()=>F5[Math.floor(Math.random()*5)]);const miss=F5.filter(v=>!r.includes(v));$('#bs1Out').textContent=`Resample: ${r.join(', ')}. ${stat==='mean'?'Average':'Median'} = ${sf(r).toFixed(stat==='mean'?1:0)}. ${miss.length?'Left out: '+miss.join(', ')+'.':'Every fare appeared.'} Repeated fares: ${F5.filter(v=>r.filter(x=>x===v).length>1).join(', ')||'none'}.`};
+function bs5k(){const R=rng(Math.floor(Math.random()*1e9)),v=[];for(let k=0;k<5000;k++)v.push(sf(Array.from({length:5},()=>F5[Math.floor(R()*5)])));const lo=pct(v,.025),hi=pct(v,.975),B=27,cnt=Array(B).fill(0);v.forEach(x=>cnt[Math.min(B-1,Math.floor((x-180)/10))]++);const H=Math.max(...cnt),Y=c=>170-c/H*140,X=x=>40+(x-180)/270*540;
+let s=ln(40,170,580,170)+ln(X(lo),20,X(lo),170,M,2,'6 4')+ln(X(hi),20,X(hi),170,M,2,'6 4');cnt.forEach((c,i)=>s+=`<rect x="${40+i*20}" y="${Y(c)}" width="18" height="${170-Y(c)}" fill="${P}" fill-opacity=".85"/>`);
+s+=txt(X(lo)-4,16,lo.toFixed(1),'end')+(X(hi)>520?txt(X(hi)-4,16,hi.toFixed(1),'end'):txt(X(hi)+4,16,hi.toFixed(1),'start'))+txt(40,190,'180','start')+txt(580,190,'450','end')+txt(310,212,'the '+(stat==='mean'?'average':'median')+' of each resample');$('#bsSvg').innerHTML=s;
+$('#bsOut').textContent=`5,000 resamples: the middle 95% of the ${stat==='mean'?'averages':'medians'} runs from ${lo.toFixed(1)} to ${hi.toFixed(1)} (2.5th to 97.5th percentile). With only five fares the wobble is wide. It will differ a little each time you run it.`}
+$('#bs5k').onclick=bs5k;
+(()=>{const R=[['Formula, mean',186.7,244.4,215.6,'mean 215.6'],['Bootstrap, mean',187.4,244.9,215.6,'mean 215.6'],['Bootstrap, median',151.5,209.0,175.5,'median 175.5']],X=v=>30+(v-130)/(260-130)*540;let s=ln(30,170,570,170,K,1);[140,160,180,200,220,240,260].forEach(t=>s+=ln(X(t),170,X(t),175,K,1)+txt(X(t),190,t));
+R.forEach(([n,a,b,c,l],i)=>{const y=40+i*45;s+=txt(30,y-14,n,'start')+ln(X(a),y,X(b),y,i===2?M:P,5)+ln(X(a),y-8,X(a),y+8,i===2?M:P,3)+ln(X(b),y-8,X(b),y+8,i===2?M:P,3)+`<circle cx="${X(c)}" cy="${y}" r="5" fill="#fff" stroke="${K}" stroke-width="2"/>`+txt(X(a)-6,y+4,a.toFixed(1),'end')+txt(X(b)+6,y+4,b.toFixed(1),'start')});$('#bsCmp').innerHTML=s})();
+
+// ---- confidence levels
+const LV=[[90,1.645],[95,1.96],[99,2.576]];LV.forEach(([l])=>{const b=el('button',l+'% interval');b.dataset.l=l;$('#lvl').append(b)});
+toggle('#lvl button',b=>{const z=LV.find(x=>x[0]==b.dataset.l)[1],mg=z*17;$('#lvZ').textContent=z;$('#lvM').textContent='₹'+mg.toFixed(2);$('#lvI').textContent=`(${(197-mg).toFixed(1)}, ${(197+mg).toFixed(1)})`;$('#lvOut').textContent=`Average 197, SD 102, n = 36, so SE = 17. A higher confidence level uses a bigger multiplier from the normal curve, so the interval gets wider: more confidence is bought with less precision. Values rounded to 1 decimal.`},1);
+// quizzes
+const QZ=[["Voyago wants the average fare of last quarter, and the full trip log is too large to read. Which plan gives the most trustworthy estimate?", ["Use the 617 trips whose riders left a rating, since they come with full feedback.", "Ask the 200 riders who happened to open the app during the morning rush.", "Pick 200 trips at random from the full trip log.", "Take every trip from the three busiest zones, since those have the most data."], 2, ["Rated trips average ₹313.34 against the true ₹220.84, because riders who rate differ from riders who do not.", "This is a convenience sample, since morning riders may differ from evening riders.", "Random picking gives every trip the same chance, so the sample does not lean toward any kind of trip and its error is only chance.", "The zones are chosen by size, not by chance, and trips in busy zones may differ from the rest."]], ["The standard deviation of Voyago fares is about ₹60. A random sample of 36 trips has an SE of ₹10 for its average. The team raises the sample to 144 trips. What is the new SE?", ["₹5, since four times the trips only halves the SE", "₹2.50, since four times the trips cuts the SE to a quarter", "₹0.42, since the SE is the SD divided by the sample size", "₹10, since the SD of the fares itself has not changed"], 0, ["SE = 60 / √144 = 60 / 12 = ₹5. The sample is 4 times bigger and the SE falls by √4 = 2.", "This divides the SE by 4, forgetting that it follows √n and not n.", "This divides σ by n (60 / 144) instead of by √n.", "This confuses the SD of fares, which stays at ₹60, with the SE of the average, which falls."]], ["Voyago’s fares are strongly skewed to the right. An analyst says, “So we cannot say anything about the shape of the sample average.” Which correction is right?", ["The CLT needs the fares to be normal first, so the analyst is right.", "With a large n, the CLT makes the fares themselves look normal.", "With a large n, the CLT makes the sample average equal the true mean.", "With a large n, the sample averages pile up roughly into a bell around the true mean."], 3, ["The CLT does not require a normal population.", "The fares stay skewed, and only the average changes shape.", "The average gets closer to μ as n grows, but the SE stays above zero, so it does not equal μ every time.", "The CLT is about the sample average: for large n, the averages are roughly normal around μ, even when single fares are skewed."]], ["A random sample of 64 trips has an average fare of ₹200 and a sample SD of ₹48. Which interval and reading are both correct?", ["(₹198.53, ₹201.47): SE = 48 / 64 = 0.75 and margin = 1.96 × 0.75 = 1.47, so the interval is narrow and precise.", "(₹188.24, ₹211.76): about 95% of intervals built this way would contain the true average fare.", "(₹188.24, ₹211.76): there is a 95% chance that the true average fare lies inside this interval.", "(₹105.92, ₹294.08): about 95% of individual trips cost between these two values."], 1, ["This divides s by n instead of √n, giving a far-too-narrow interval.", "SE = 48 / √64 = 48 / 8 = 6 and margin = 1.96 × 6 = 11.76, so the interval is 200 ± 11.76, and the 95% describes the method.", "This is the right interval with the wrong reading, since the true average is either inside it or not.", "This uses 1.96 × 48 = 94.08 as the margin and mistakes the interval for a range of individual trips."]], ["Voyago has one random sample of 80 trips and wants a 95% interval for the median fare. Which approach works?", ["Use the average’s formula interval, since the median and average of fares are the same thing.", "Bootstrap the 617 rated trips, since resampling removes the bias in who chooses to rate.", "Resample the 80 trips with replacement many times, compute each median, and take the middle 95% of those medians.", "Draw 80 brand-new trips from the log for every repeat, since the bootstrap needs fresh data each time."], 2, ["The median and the average of a skewed column differ, and the formula is for the average.", "Resampling cannot repair a biased sample, only describe its wobble.", "The bootstrap treats the 80 trips as the population, resamples them with replacement, and reads the spread of the medians.", "That would be new sampling and not bootstrap, which works from the one sample in hand."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
