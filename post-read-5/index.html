@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linked, or Coincidence?</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+.story{background:#fff0f4;border:1.5px solid #e7a9bd;border-left:6px solid var(--pink-d);border-radius:12px;padding:12px 18px;margin:22px 0}
+.story .st{display:block;font:700 .72rem/1.8 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-d)}
+.story p{margin:.35em 0}
+.story details{border:0;background:none;padding:0;margin:4px 0 0}.story summary{padding:4px 0;color:var(--pink-d)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:600px;margin:12px auto}
+.hm .h{background:var(--pink-l);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.hm .s{display:none}
+.hm button.c{border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:.85rem;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.hm button.c[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 3px var(--both) inset}
+.hm button.c.dim{opacity:.22}
+.sim{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sim i{width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #cbb3be;display:inline-block}
+.sim i.s{background:var(--pink-d);border-color:var(--pink-d)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vote{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){svg text{font-size:15px}.hm .f{display:none}.hm .s{display:inline}.hm .h{font-size:.62rem}.hm button.c{font-size:.74rem;padding:9px 0}.simgrid{grid-template-columns:1fr}.sim i{width:10px;height:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 5</div>
+<h1>Linked, or Coincidence?</h1>
+<p>How to see whether two columns move together, put a number on it, and decide what it means, and what it does not, using a booking app called Roomly.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#claims">Three claims</a></li><li><a href="#scatter">Scatterplots</a></li><li><a href="#pearson">Pearson r</a></li><li><a href="#spearman">Spearman</a></li><li><a href="#heat">Heatmap</a></li><li><a href="#ai">AI check</a></li><li><a href="#cause">Causation</a></li><li><a href="#simpson">Simpson's paradox</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="claims">
+<h2><span>Opening question</span>Does this prove it?</h2>
+<p>You are on the analytics team at <b>Roomly</b>, a booking app for homestays and budget hotels. A story runs through this post-read in seven rose-coloured boxes. It follows <b>Ishaan</b>, a new analyst, and his colleagues <b>Pooja</b> (pricing) and <b>Dev</b> (growth). All Roomly data here is made up: <code>roomly_listings.csv</code> holds 1,000 listings and <code>roomly_visits.csv</code> holds 480 page visits.</p>
+<p>Three claims reach your desk before lunch. Decide how far each one goes, then keep your votes in mind: every claim is settled before the end.</p>
+<div class="card" id="cl3"></div>
+<p>Each claim rests on one idea: <b>two things moving together</b>. This post-read measures that, then learns when it means something and when it does not.</p>
+</section>
+
+<section id="scatter">
+<h2><span>Seeing a relationship</span>Scatterplots</h2>
+<aside class="story"><b class="st">Roomly story · 1 of 7 · Do far-away listings charge less?</b>
+<p><b>Situation:</b> Pooja suspects that listings farther from the city centre charge less, and wants to be sure before she changes the price bands.</p>
+<p><b>Question:</b> What should Ishaan draw first, and what does it show that one number cannot?</p>
+<details><summary>The idea at work</summary><p>A scatterplot shows direction, strength, shape and odd dots before any formula is run.</p></details></aside>
+<p>A <b>scatterplot</b> draws one dot per row: the first column along the bottom (x) and the second up the side (y). It is the first look at two columns together, before any formula. Think of every listing as a pin on a map whose two directions are the two columns. Patterns in the pins are patterns in the data.</p>
+<h3>What to read in a scatterplot</h3>
+<ul>
+<li><b>Direction:</b> dots rising to the right mean a positive link, dots falling to the right mean a negative link.</li>
+<li><b>Strength:</b> how tightly the dots hug a line or curve. A tight band is strong and a loose cloud is weak.</li>
+<li><b>Shape:</b> a straight line, a curve, or separate clusters.</li>
+<li><b>Odd dots:</b> a dot far from the rest is an outlier. Look at it before doing anything else.</li>
+</ul>
+<div class="card"><h3>Pattern gallery</h3>
+<p style="margin-top:0">Pick a pattern. These are generated sketches, not Roomly data, and the r under each one is computed from its own 40 dots.</p>
+<div class="row" id="gal"></div>
+<svg id="galSvg" viewBox="0 0 600 260" role="img" aria-label="Sketch scatterplot of the chosen pattern"></svg>
+<div class="readout" id="galOut" aria-live="polite"></div></div>
+<h3>Hand example: five listings, distance and price</h3>
+<div class="tw"><table class="num"><tr><th>Listing</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><th>Distance from the centre (km)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Price per night (₹ hundreds, so 9 means ₹900)</th><td>9</td><td>8</td><td>6</td><td>5</td><td>2</td></tr></table></div>
+<p>Plot the points (1, 9), (2, 8), (3, 6), (4, 5) and (5, 2). Select a dot to read it.</p>
+<div class="card"><svg id="p5" viewBox="0 0 600 290" role="group" aria-label="Scatterplot of price against distance for five listings; the dots fall from top left to bottom right"></svg><div class="readout" id="p5Out" aria-live="polite"></div></div>
+<p><b>Direction:</b> price falls as distance rises, so the link is negative. <b>Strength:</b> the dots sit close to a falling line, so it is strong. <b>Shape:</b> straight. <b>Odd dots:</b> none.</p>
+<div class="key">Two columns, four questions: direction, strength, shape and odd dots. A single number such as r answers only the first two, and only for straight lines. That is why the plot always comes first.</div>
+<details><summary><span class="tag">Doubt</span>Which column goes on the x-axis?</summary><p>Put the column you would treat as the explanation, or the one you could set yourself, on x, and the outcome on y. The correlation does not change if they are swapped, but the picture reads more naturally.</p></details>
+<p>To try it on your own data, StatKey (Descriptive Statistics and Graphs, then Two Quantitative Variables) draws a scatterplot from pairs you type in, and Guess the Correlation lets you practise reading plots. Both are listed at the end.</p>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="pearson">
+<h2><span>One number for the link</span>Covariance to Pearson r</h2>
+<aside class="story"><b class="st">Roomly story · 2 of 7 · One number for the link</b>
+<p><b>Situation:</b> Pooja wants one number for “how closely does price follow distance”, so she can compare it across cities.</p>
+<p><b>Question:</b> Why is the covariance alone not that number?</p>
+<details><summary>The idea at work</summary><p>Covariance carries the units of both columns. Dividing by both standard deviations gives r, which has no units and always lies between −1 and 1.</p></details></aside>
+<h3>Covariance: do the two columns rise and fall together?</h3>
+<p>Covariance asks one question about each row: is x above its average while y is also above its average? If most rows agree in that way, the two columns rise and fall together. If most rows disagree, one falls as the other rises.</p>
+<p>Think of two commuters on the same road. If both are slower than usual on the same days, their delays move together. If one is slow exactly when the other is quick, they move in opposite directions.</p>
+<div class="formula">s<sub>xy</sub> = <span class="frac"><span>Σ(xᵢ − x̄)(yᵢ − ȳ)</span><span>n − 1</span></span></div>
+<p>Here xᵢ and yᵢ are the values in row i, x̄ and ȳ are their means, and n is the number of rows. Each product (xᵢ − x̄)(yᵢ − ȳ) is positive when both values sit on the same side of their means and negative when they sit on opposite sides. Adding the products gives the overall tendency. Dividing by n − 1 works as it did for the sample variance in the last class.</p>
+<div class="card"><h3>See the sign of each product</h3>
+<div class="row"><button id="mn" aria-pressed="false">Show the two means</button></div>
+<svg id="pq" viewBox="0 0 600 290" role="img" aria-label="The five listings with lines at the mean distance 3 and the mean price 6, showing which quadrant each listing is in"></svg>
+<div class="readout" id="pqOut" aria-live="polite">Turn on the means to split the plot into four corners.</div></div>
+<h3>Build r step by step</h3>
+<div class="card"><div class="row" id="stBtn"></div><div class="tw"><table class="num" id="covT"></table></div><div class="readout" id="stOut" aria-live="polite"></div></div>
+<p>In Google Sheets, <code>=CORREL(A2:A6, B2:B6)</code> returns −0.981 and <code>=COVARIANCE.S(A2:A6, B2:B6)</code> returns −4.25 (<code>distance_price_5.csv</code> holds the five pairs).</p>
+<h3>Why covariance alone is not enough</h3>
+<p>Is −4.25 strong or weak? The number cannot say, because it carries the units of both columns. Measure price in rupees instead of hundreds of rupees and the same listings give a different number.</p>
+<div class="card"><div class="row"><button data-un="0">Price in ₹ hundreds</button><button data-un="1">Price in rupees</button></div>
+<div class="stats"><div class="stat"><b id="uCov"></b>Covariance</div><div class="stat"><b id="uSy"></b>s<sub>y</sub></div><div class="stat"><b id="uR"></b>r</div></div>
+<div class="readout" id="uOut" aria-live="polite"></div></div>
+<p>Same pattern, a covariance 100 times bigger. The fix is to divide by each column's spread. Covariance carries the units of x times the units of y, and the product of the two standard deviations carries the same units, so they cancel.</p>
+<div class="formula">r = <span class="frac"><span>s<sub>xy</sub></span><span>s<sub>x</sub> × s<sub>y</sub></span></span></div>
+<p>Here s<sub>xy</sub> is the covariance and s<sub>x</sub> and s<sub>y</sub> are the standard deviations of the two columns. This r is called the <b>Pearson correlation coefficient</b>. The same −0.981 comes out in both units, so r has no units. It says that distance and price follow a falling straight line very closely.</p>
+<p><small><b>Software note:</b> pandas <code>.cov()</code> and numpy <code>np.cov</code> divide by n − 1 by default, which is the sample covariance used above. <code>np.std</code>, by contrast, divides by n by default. r is the same whichever way the division is done, because it cancels.</small></p>
+<h3>Reading r</h3>
+<p>r always lies between −1 and 1. A value of 1 is a perfect rising line, −1 a perfect falling line, and 0 means no straight-line link.</p>
+<div class="tw"><table class="num"><tr><th>Size of r (ignoring the sign)</th><th>Rough reading</th></tr><tr><td>0.0 to 0.3</td><td>Weak</td></tr><tr><td>0.3 to 0.7</td><td>Moderate</td></tr><tr><td>0.7 to 1.0</td><td>Strong</td></tr></table></div>
+<p>This is a rough guide, not a rule. What counts as strong depends on the field.</p>
+<div class="card"><div class="row"><label for="rs">r = <b id="rsv"></b></label><input type="range" id="rs" min="-1" max="1" step="0.01" value="-0.98"></div>
+<div class="readout" id="rsOut" aria-live="polite"></div></div>
+<h3>r = 0 on a perfect curve</h3>
+<div class="card"><svg id="par" viewBox="0 0 600 240" role="img" aria-label="Five points lying exactly on the curve y equals x squared, which is a U shape"></svg>
+<div class="work"><h4>Hand example</h4><p>x: −2, −1, 0, 1, 2 and y = x²: 4, 1, 0, 1, 4</p><p>x̄ = 0 and ȳ = 10 / 5 = 2</p><p>y deviations: 2, −1, −2, −1, 2</p><p>Products with x: −4, 1, 0, −1, 4, and their sum is 0</p><p><b>r = 0, yet y is exactly x².</b></p></div></div>
+<p>So r = 0 means no <em>straight-line</em> link. It does not mean no link at all. A scatterplot would show the curve at once.</p>
+<p>Squaring r gives the share of the variation in y that a straight line on x accounts for. Here (−0.981)² = 0.962, about 96%.</p>
+<details><summary><span class="tag">Doubt</span>If r = 0.8, does that mean 80%?</summary><p>No. r is not a percentage. The square, 0.8 × 0.8 = 0.64, is the share of the variation in y that a straight line on x accounts for. About 64% in this case.</p></details>
+<details><summary><span class="tag">Doubt</span>Why divide by n − 1 in the covariance? (optional)</summary><p>For the same reason as in the sample variance: the means come from the sample itself. In r the division cancels, so the choice does not change r.</p></details>
+<div class="key"><b>Interview question:</b> “What are the limits of Pearson r?” It sees only straight lines, one far-off dot can swing it, and it never shows that one column causes the other.</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="spearman">
+<h2><span>Ranks and curves</span>Spearman</h2>
+<aside class="story"><b class="st">Roomly story · 3 of 7 · Spend that bends</b>
+<p><b>Situation:</b> Dev compares weekly ad spend with weekly bookings. Bookings climb every week, but faster and faster.</p>
+<p><b>Question:</b> Does Pearson tell the whole story of a steady but curved climb?</p>
+<details><summary>The idea at work</summary><p>Spearman replaces each value by its rank, so any steady rise or fall scores as a strong link, curved or not.</p></details></aside>
+<p><b>Spearman's correlation</b> replaces every value by its rank, with 1 for the smallest, and then measures how closely the two sets of ranks agree. It cares about order, not distance. Think of two judges ranking six homestays: they may give very different marks, but if their orders match, they agree.</p>
+<div class="formula">ρ = 1 − <span class="frac"><span>6 Σd²</span><span>n(n² − 1)</span></span></div>
+<p>Here d is the difference between the two ranks of the same item, and n is the number of items. If every rank matches, every d is 0 and ρ = 1. The more the orders disagree, the bigger Σd² gets and the lower ρ falls. This shortcut holds when there are no tied values.</p>
+<h3>Hand example: two judges, six homestays</h3>
+<div class="card"><svg id="jd" viewBox="0 0 600 300" role="img" aria-label="Lines joining each homestay's rank from Judge 1 to its rank from Judge 2; neighbouring pairs swap places"></svg>
+<div class="tw"><table class="num" id="jdT"></table></div>
+<div class="work"><p>Σd² = 6 and n(n² − 1) = 6 × 35 = 210</p><p><b>ρ = 1 − (6 × 6) / 210 = 1 − 0.171 = 0.829</b></p></div></div>
+<h3>Hand example: ad spend that bends</h3>
+<div class="tw"><table class="num"><tr><th>Week</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr><tr><th>Ad spend (₹ thousand)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><th>Bookings</th><td>3</td><td>5</td><td>8</td><td>12</td><td>19</td><td>30</td><td>50</td><td>90</td></tr></table></div>
+<p>Ranks of spend: 1 to 8. Ranks of bookings: 1 to 8, in the same order. Every d = 0, so Σd² = 0 and ρ = 1. Every week ranks the same on both columns, so Spearman gives a perfect 1 even though the points bend away from any straight line. Pearson cannot give a perfect score here.</p>
+<div class="card"><h3>Move one dot</h3>
+<div class="row"><label for="wk">Bookings in week 8: <b id="wkv"></b></label><input type="range" id="wk" min="0" max="400" step="1" value="90"></div>
+<svg id="ad" viewBox="0 0 600 286" role="img" aria-label="Scatterplot of weekly bookings against ad spend with a straight line fitted through the points"></svg>
+<div class="stats"><div class="stat"><b id="adP"></b>Pearson</div><div class="stat"><b id="adS"></b>Spearman</div></div>
+<div class="readout" id="adOut" aria-live="polite"></div></div>
+<p>The dashed line is the straight line Pearson is measuring against. Drag week 8 up and Pearson keeps falling, because one huge value drags it, while Spearman stays at 1: a huge value is only the top rank. Drag it below 50 and the order changes, so Spearman drops.</p>
+<details><summary>See the pandas code and output</summary>
+<pre><code>import pandas as pd
+
+x = pd.Series([1, 2, 3, 4, 5])
+y = pd.Series([9, 8, 6, 5, 2])
+print("Distance vs price, 5 listings")
+print(f"  covariance = {x.cov(y):.2f}")
+print(f"  Pearson r  = {x.corr(y):.3f}")
+
+spend = pd.Series([1, 2, 3, 4, 5, 6, 7, 8])
+sales = pd.Series([3, 5, 8, 12, 19, 30, 50, 90])
+print("Ad spend vs bookings, 8 weeks")
+print(f"  Pearson r  = {spend.corr(sales):.3f}")
+print(f"  Spearman r = {spend.corr(sales, method='spearman'):.3f}")
+
+judge1 = pd.Series([1, 2, 3, 4, 5, 6])
+judge2 = pd.Series([2, 1, 4, 3, 6, 5])
+print("Two judges ranking 6 listings")
+print(f"  Spearman r = {judge1.corr(judge2, method='spearman'):.3f}")</code></pre>
+<pre class="out"><code>Distance vs price, 5 listings
+  covariance = -4.25
+  Pearson r  = -0.981
+Ad spend vs bookings, 8 weeks
+  Pearson r  = 0.887
+  Spearman r = 1.000
+Two judges ranking 6 listings
+  Spearman r = 0.829</code></pre>
+<p>The first two lines match the hand work: covariance −4.25 and r = −0.981. Pearson gives 0.887 on the bending data, while Spearman gives exactly 1.000. The judges score 0.829, the same as the hand calculation.</p></details>
+<h3>Pearson or Spearman?</h3>
+<div class="tw"><table><tr><th></th><th>Pearson</th><th>Spearman</th></tr>
+<tr><th>Measures</th><td>A straight-line link</td><td>A steady rise or fall of any shape</td></tr>
+<tr><th>Works on</th><td>Numbers</td><td>Numbers or ranks</td></tr>
+<tr><th>A far-off dot</th><td>Can swing it a lot</td><td>Barely moves it: a huge value is only the top rank</td></tr>
+<tr><th>Reach for it when</th><td>The plot looks like a straight line</td><td>The plot curves steadily, or a column is a rank</td></tr></table></div>
+<details><summary><span class="tag">Doubt</span>What if two values are tied? (optional)</summary><p>Tied values share the average of the ranks they occupy: two values tied for 3rd and 4th both get 3.5. The shortcut formula is then slightly off, so software computes Pearson r on the ranks instead.</p></details>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="heat">
+<h2><span>Every pair at once</span>Correlation heatmap</h2>
+<aside class="story"><b class="st">Roomly story · 4 of 7 · Every pair at once</b>
+<p><b>Situation:</b> Dev wants every pair of listing columns checked at once, not one scatterplot at a time.</p>
+<p><b>Question:</b> What does one picture of all the correlations show, and what does it not?</p>
+<details><summary>The idea at work</summary><p>A correlation matrix holds r for every pair of columns, and a heatmap colours it so the strong cells stand out.</p></details></aside>
+<p>A <b>correlation matrix</b> is a table with the same columns down the side and across the top. Each cell holds r for that pair. A <b>heatmap</b> colours the cells so the strong ones stand out. It works like a distance chart in a road atlas: read the row, read the column, and the cell where they meet is the number for that pair.</p>
+<div class="card"><h3>Roomly listings: all six columns (<code>roomly_listings.csv</code>)</h3>
+<p style="margin-top:0">Pink is positive and green is negative. Every cell also shows its number. Select a cell, or raise the cut-off to fade the weak ones.</p>
+<div class="hm" id="hm" role="group" aria-label="Correlation matrix of six listing columns"></div>
+<div class="row"><label for="hmt">Fade cells with |r| below <b id="hmv"></b></label><input type="range" id="hmt" min="0" max="1" step="0.05" value="0"></div>
+<div class="readout" id="hmOut" aria-live="polite"></div></div>
+<h3>Hand example: reading one cell</h3>
+<div class="work"><p>Row price_per_night, column distance_km: r = −0.51</p><p>The mirror cell (row distance_km, column price_per_night) is also −0.51</p><p>The diagonal is 1, since every column matches itself perfectly</p><p>r² = 0.51 × 0.51 = 0.26, so a straight line on distance accounts for about a quarter of the variation in price</p></div>
+<details><summary>See the Python code and output</summary>
+<p>This needs pandas, matplotlib and seaborn (<code>pip install pandas matplotlib seaborn</code>).</p>
+<pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+listings = pd.read_csv("roomly_listings.csv")
+cols = ["price_per_night", "distance_km", "amenities", "photos",
+        "rating", "bookings_per_month"]
+corr = listings[cols].corr().round(2)
+print(corr.to_string())
+
+print("\nPhotos vs bookings, all listings:",
+      round(listings["photos"].corr(listings["bookings_per_month"]), 2))
+for flag, g in listings.groupby("superhost"):
+    print(f"  superhost = {flag}: r = {g['photos'].corr(g['bookings_per_month']):.2f}"
+          f"  (average photos {g['photos'].mean():.1f}, average bookings {g['bookings_per_month'].mean():.1f})")
+
+sns.heatmap(corr, annot=True, cmap="coolwarm", vmin=-1, vmax=1)
+plt.tight_layout()
+plt.show()</code></pre>
+<pre class="out"><code>                    price_per_night  distance_km  amenities  photos  rating  bookings_per_month
+price_per_night                1.00        -0.51       0.62    0.18    0.16                0.39
+distance_km                   -0.51         1.00       0.02    0.02    0.02               -0.15
+amenities                      0.62         0.02       1.00    0.27    0.27                0.51
+photos                         0.18         0.02       0.27    1.00    0.30                0.55
+rating                         0.16         0.02       0.27    0.30    1.00                0.29
+bookings_per_month             0.39        -0.15       0.51    0.55    0.29                1.00
+
+Photos vs bookings, all listings: 0.55
+  superhost = 0: r = -0.03  (average photos 7.9, average bookings 8.1)
+  superhost = 1: r = -0.05  (average photos 15.9, average bookings 14.3)</code></pre>
+<p>The code draws the heatmap in seaborn's red-and-blue “coolwarm” colours. The last three lines of output are needed again in the causation section.</p></details>
+<h3>What to notice</h3>
+<ul>
+<li>Price and amenities have the strongest link in the table (0.62). Price and distance are moderately negative (−0.51).</li>
+<li>Bookings link most with photos (0.55) and amenities (0.51). Rating (0.29) and distance (−0.15) are weaker.</li>
+<li>A cell near zero means no straight-line link. It does not mean no link at all.</li>
+<li>The heatmap shows only pairs, only straight lines, and nothing about cause.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Why is the diagonal always 1?</summary><p>Each column is compared with itself, and a column matches itself perfectly.</p></details>
+<div class="key"><b>Read a heatmap as a list of leads to investigate, not a list of findings.</b> Pick the strongest cells, draw their scatterplots, and ask what else could be driving both columns.</div>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>Did the AI over-claim?</h2>
+<aside class="story"><b class="st">Roomly story · 5 of 7 · The AI reads the heatmap</b>
+<p><b>Situation:</b> Dev pastes the correlation matrix into an AI tool and asks it to “tell us what matters and what to do”.</p>
+<p><b>Question:</b> What should Ishaan check before the recommendations go to hosts?</p>
+<details><summary>The idea at work</summary><p>AI tools read the r values correctly and then over-claim: they turn correlations into causes and misread what r means.</p></details></aside>
+<p><b>Step 1.</b> Dev pastes the matrix and the three photos lines from the output above into an AI assistant with this prompt:</p>
+<div class="key">“Here is the correlation matrix for 1,000 Roomly listings and a check of photos against bookings. Which relationships matter, and what should we do?”</div>
+<div class="card"><h3>The AI replies</h3><p style="margin-top:0"><em>“(1) Photos and bookings have r = 0.55, so more photos cause more bookings. Ask every host to upload 20 photos. (2) That means photos explain 55% of the variation in bookings. (3) Distance and bookings have r = −0.15, so distance has no relationship with bookings. (4) Price and distance have r = −0.51, so listings farther from the centre tend to be cheaper. (5) Rating is the strongest link to bookings, at r = 0.29.”</em></p>
+<p><small>This reply is written to show slips that AI tools commonly make, with one correct claim mixed in. It is not captured from a live model. Run the same prompt on your own AI tool: if its reply differs, the verify step still applies.</small></p></div>
+<p><b>Step 2.</b> Verify each claim against the output, one at a time, before accepting it. The evidence from the output is below.</p>
+<div class="work"><h4>Evidence from the output</h4><p>Photos vs bookings, all listings: r = 0.55</p><p>superhost = 0: r = −0.03 (average photos 7.9, average bookings 8.1)</p><p>superhost = 1: r = −0.05 (average photos 15.9, average bookings 14.3)</p><p>Correlations with bookings: photos 0.55, amenities 0.51, price 0.39, rating 0.29, distance −0.15</p></div>
+<div class="card"><h3>Grade each claim</h3><div id="claims5"></div><div class="readout" id="score5" aria-live="polite"></div></div>
+<details><summary>Why is following the AI still risky, when it quoted every r correctly?</summary><p>It turned correlations into instructions. A host told to upload 20 photos would spend effort that this data suggests changes nothing for bookings.</p></details>
+<div class="key"><b>Habit to carry out of this class:</b> when a tool says “X drives Y”, ask what else could drive both, and check r² before saying how much is explained.</div>
+</section>
+
+<section id="cause">
+<h2><span>Linked is not the same as caused</span>Correlation is not causation</h2>
+<aside class="story"><b class="st">Roomly story · 6 of 7 · Photos for everyone?</b>
+<p><b>Situation:</b> Pooja wants Roomly to pay for a photo shoot for every host, because listings with more photos book more.</p>
+<p><b>Question:</b> Will more photos raise bookings, or is something else at work?</p>
+<details><summary>The idea at work</summary><p>A third factor can drive both columns. A coin-flip experiment is the cleanest way to separate it.</p></details></aside>
+<p>Correlation says two columns move together. <b>Causation</b> says that changing one changes the other. They are different claims, and a correlation alone cannot tell them apart.</p>
+<h3>Four reasons two columns move together</h3>
+<div class="card"><div class="row" id="why"></div><div class="readout" id="whyOut" aria-live="polite"></div></div>
+<p>Ice-cream sales and drowning cases both rise in summer. Hot weather drives both. Banning ice cream would save nobody.</p>
+<h3>A worked example: photos and bookings</h3>
+<p>The first claim says more photos bring more bookings, and the data agrees at first sight: r = 0.55. Now split the listings by superhost status, using the last lines of the heatmap output.</p>
+<div class="card"><div class="row"><button data-sp="0">All listings together</button><button data-sp="1">Split by superhost</button></div>
+<svg id="sph" viewBox="0 0 600 220" role="img" aria-label="Bar chart of average photos and average bookings for superhosts and other hosts"></svg>
+<div class="stats" id="spStats"></div><div class="readout" id="spOut" aria-live="polite"></div></div>
+<div class="work"><h4>Hand example: splitting by the confounder</h4><p>Superhost = 0: average photos 7.9, average bookings 8.1, r = −0.03</p><p>Superhost = 1: average photos 15.9, average bookings 14.3, r = −0.05</p><p>Photos: 15.9 / 7.9 = about 2.0 times as many for superhosts</p><p>Bookings: 14.3 / 8.1 = about 1.8 times as many for superhosts</p><p><b>Inside each group, more photos go with no extra bookings, since r is close to 0.</b></p></div>
+<p>The overall 0.55 comes from superhosts having both more photos and more bookings. Superhost status is the <b>confounder</b>. Forcing 20 photos on every host would not copy what superhosts have.</p>
+<h3>How to find out: randomise</h3>
+<p>To test whether photos raise bookings, do not compare listings that already differ. Toss a coin for each host: heads get a free photo shoot, tails do not. A coin ignores superhost status, so both groups end up with about the same mix of superhosts, ratings and prices. Any gap in bookings can then be put down to the photos.</p>
+<div class="work"><h4>Hand example: what the coin does to the mix</h4><p>Superhosts are 353 of the 1,000 listings, about 35%</p><p>Toss a coin for 200 hosts: about 100 land in each group</p><p>Expected superhosts in each group = 35% of 100 = about 35</p><p><b>Both groups carry about 35 superhosts, so the confounder is balanced.</b></p></div>
+<div class="card"><h3>Toss the coins (simulation)</h3>
+<p style="margin-top:0">200 hosts, 71 of them superhosts (35.3% of 200, rounded). Each host gets a coin toss.</p>
+<div class="row"><button id="toss" class="solid">Toss for every host</button><span class="legend"><span><i style="background:var(--pink-d);border:1.5px solid var(--pink-d)"></i>superhost</span><span><i style="background:#fff;border:1.5px solid #cbb3be"></i>other host</span></span></div>
+<div class="simgrid"><div><b>Heads: free photo shoot</b><div class="sim" id="hd"></div></div><div><b>Tails: no shoot</b><div class="sim" id="tl"></div></div></div>
+<div class="readout" id="tossOut" aria-live="polite"></div></div>
+<p>That is the idea behind an A/B experiment, which Class 10 builds step by step. For today, the habit is enough: when two columns move together, name a third thing that could drive both.</p>
+<details><summary><span class="tag">Doubt</span>So is correlation useless?</summary><p>No. It is useful for prediction and for choosing what to test. The only mistake is to read it as a cause without more evidence.</p></details>
+<div class="key"><b>When asked “does X cause Y?”,</b> name a possible confounder, say how you would check it, and offer the experiment: randomise who gets X and compare.</div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="simpson">
+<h2><span>When a trend reverses</span>Simpson's paradox</h2>
+<aside class="story"><b class="st">Roomly story · 7 of 7 · The new layout loses… or does it?</b>
+<p><b>Situation:</b> Dev compares the new booking page (layout A) with the old one (layout B). B books more visits overall.</p>
+<p><b>Question:</b> Should Roomly drop layout A?</p>
+<details><summary>The idea at work</summary><p>A trend in the combined data can reverse inside every group. The combined rate is a weighted average, and A and B carry very different weights.</p></details></aside>
+<p><b>Simpson's paradox</b> is a comparison that points one way in the combined data and the opposite way inside every group. Picture two batters. X has the higher overall average, yet Y averages more both at home and away, because X played mostly at home on easy pitches. The overall average hides who played where.</p>
+<h3>Hand example: bookings by layout and city tier</h3>
+<div class="tw"><table class="num"><tr><th></th><th>Layout A</th><th>Layout B</th><th>Better layout</th></tr>
+<tr><th>Tier-1 cities</th><td>36 / 40 = 90%</td><td>170 / 200 = 85%</td><td>A</td></tr>
+<tr><th>Tier-2 cities</th><td>120 / 200 = 60%</td><td>20 / 40 = 50%</td><td>A</td></tr>
+<tr><th>All visits</th><td>156 / 240 = 65.0%</td><td>190 / 240 = 79.2%</td><td>B</td></tr></table></div>
+<div class="card"><div class="row"><button data-sm="0">All visits together</button><button data-sm="1">Split by city tier</button></div>
+<svg id="sm" viewBox="0 0 600 250" role="img" aria-label="Booking rates for layouts A and B, combined and by city tier"></svg>
+<div class="readout" id="smOut" aria-live="polite"></div></div>
+<p>Layout A wins in both tiers and still loses overall. Nothing is miscalculated. The combined rate is a <b>weighted average</b> of the group rates, and the weights differ.</p>
+<div class="work"><h4>Hand example: the weights</h4><p>Layout A: 40 / 240 = 16.7% of its visits in Tier-1 and 200 / 240 = 83.3% in Tier-2</p><p>0.167 × 90 + 0.833 × 60 = 15.0 + 50.0 = 65.0</p><p>Layout B: 200 / 240 = 83.3% of its visits in Tier-1 and 40 / 240 = 16.7% in Tier-2</p><p>0.833 × 85 + 0.167 × 50 = 70.8 + 8.3 = 79.2</p></div>
+<p>A was shown mostly in Tier-2, where fewer visitors book. B was shown mostly in Tier-1.</p>
+<div class="card"><h3>Change who sees layout A</h3>
+<p style="margin-top:0">Keep each tier's booking rates for A (90% and 60%) and layout B's mix (83.3% Tier-1). Move only the share of A's visits that come from Tier-1.</p>
+<div class="row"><label for="w1">Share of A's visits in Tier-1: <b id="w1v"></b></label><input type="range" id="w1" min="0" max="100" step="0.1" value="16.7"></div>
+<div class="stats"><div class="stat"><b id="w1a"></b>A overall</div><div class="stat"><b id="w1b">79.2%</b>B overall</div></div>
+<div class="readout" id="w1Out" aria-live="polite"></div></div>
+<h3>Which reading is right?</h3>
+<p>Ask who got which layout. Here the layouts were not assigned by a coin. A went mostly to Tier-2 visitors, who book less, so the combined numbers compare unlike visitors. The split compares like with like, so the split is the right reading: A is better in both tiers.</p>
+<div class="key"><b>The rule:</b> when the grouping factor influences both who gets the treatment and the outcome, trust the split. Randomising who sees which layout removes the problem at its root.</div>
+<p>To check it in Google Sheets, make a pivot table from <code>roomly_visits.csv</code> with city_tier and layout as rows and the SUM and COUNT of booked as values. It returns the same four rows as the table above.</p>
+<details><summary>Dev's AI summary says “Layout B books 79.2% against 65.0%, so drop layout A.” What do you check before agreeing?</summary><p>Split by city tier and compare the rates inside each tier. The overall figures alone cannot show who saw which layout.</p></details>
+<details><summary><span class="tag">Doubt</span>How can A win in both groups and lose overall? Is the arithmetic wrong?</summary><p>No. The arithmetic is right. The overall rate is an average of the tier rates weighted by visits, and A and B have very different weights.</p></details>
+<div class="key"><b>Whenever a comparison was not randomised,</b> ask which groups could be mixed together. The same data can give opposite answers depending on whether you split it.</div>
+<h3>Back to the three claims</h3>
+<div class="card" id="settle"></div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>Why multiply the deviations?</h3>
+<p>For one row, (xᵢ − x̄)(yᵢ − ȳ) is positive when both values sit above their means or both below, negative when they sit on opposite sides, and zero when either value sits exactly on its mean (listing C in the five-listing table). Averaging these products turns the row-by-row signs into one summary of the tendency. Put y = x and the same formula returns the variance of x, so covariance is the variance idea applied to two columns.</p>
+<h3>r as an average product of z-scores</h3>
+<p>Divide each deviation by its column's standard deviation and each value becomes a z-score, with no units. Covariance of the two z-score columns is r:</p>
+<div class="formula">r = <span class="frac"><span>Σ z<sub>x</sub> · z<sub>y</sub></span><span>n − 1</span></span></div>
+<div class="card"><div class="tw"><table class="num" id="zT"></table></div><p>The five products add to −3.926, and −3.926 / 4 = −0.981, the same r as before. Dividing by the spreads is the same as measuring every deviation in standard deviations.</p></div>
+<h3>Why r cannot leave −1 to 1</h3>
+<p>Let dx and dy be the deviations from the means. For any number t, the sum Σ(dy − t·dx)² cannot be negative, because it is a sum of squares. Expanding it gives:</p>
+<div class="formula">Σdy² − 2t Σdx·dy + t² Σdx² ≥ 0</div>
+<p>This is a quadratic in t that never dips below zero, so its discriminant is at most zero: (2Σdx·dy)² − 4 Σdx² Σdy² ≤ 0. Rearranged, (Σdx·dy)² ≤ Σdx² · Σdy², and dividing both sides by Σdx² Σdy² and taking square roots gives |r| ≤ 1. Equality holds only when dy = t·dx in every row, which is a perfect straight line. This is why an answer such as 1.12 in Check yourself 2 signals an arithmetic slip.</p>
+<h3>Why units cannot change r</h3>
+<p>Rewrite y as a·y + b with a &gt; 0, as when hundreds of rupees become rupees (a = 100). Every deviation in y is multiplied by a, so the covariance is multiplied by a and so is s<sub>y</sub>. The factor a cancels in the ratio. If a is negative, r keeps its size and flips its sign.</p>
+<h3>Could the correlation be a fluke? The significance test</h3>
+<p>A sample correlation is a number computed from a sample. Even if the true link in the wider population were zero, a sample could show a non-zero r by luck. The usual test starts from the assumption that the true correlation is 0 and asks how surprising the observed r would be. It uses:</p>
+<div class="formula">t = <span class="frac"><span>r √(n − 2)</span><span>√(1 − r²)</span></span>  with  n − 2 degrees of freedom</div>
+<p>The <b>p-value</b> is the chance of getting an r at least this far from 0, in either direction, if the true correlation were 0. A small p-value says the link is unlikely to be pure luck. The test assumes the pairs are a random sample and that the link is roughly a straight line. How far a sample number can be trusted is the subject of the next class.</p>
+<div class="card"><h3>Significance calculator</h3>
+<div class="row"><label for="tr">r = <b id="trv"></b></label><input type="range" id="tr" min="-0.99" max="0.99" step="0.01" value="0.55"></div>
+<div class="row"><label for="tn">Number of pairs n = <b id="tnv"></b></label><input type="range" id="tn" min="3" max="1000" step="1" value="1000"></div>
+<div class="stats"><div class="stat"><b id="tT"></b>t</div><div class="stat"><b id="tD"></b>degrees of freedom</div><div class="stat"><b id="tP"></b>p-value</div></div>
+<div class="readout" id="tOut" aria-live="polite"></div></div>
+<div class="tw"><table class="num"><tr><th>Case</th><th>r</th><th>n</th><th>t</th><th>p-value</th></tr>
+<tr><td>Five listings, distance vs price</td><td>−0.981</td><td>5</td><td>−8.76</td><td>0.003</td></tr>
+<tr><td>Five listings, Check yourself 2</td><td>0.75</td><td>5</td><td>1.96</td><td>0.144</td></tr>
+<tr><td>Photos vs bookings</td><td>0.55</td><td>1,000</td><td>20.8</td><td>below 0.0001</td></tr>
+<tr><td>Distance vs bookings</td><td>−0.15</td><td>1,000</td><td>−4.79</td><td>0.000002</td></tr></table></div>
+<p>With only five pairs, even an r of 0.75 can easily be luck (p = 0.144), while with 1,000 pairs a weak r of −0.15 is very unlikely to be zero. The smallest |r| that would pass a 5% test depends heavily on n:</p>
+<div class="tw"><table class="num"><tr><th>n</th><th>5</th><th>8</th><th>10</th><th>30</th><th>100</th><th>1,000</th></tr><tr><th>|r| needed at 5%</th><td>0.878</td><td>0.707</td><td>0.632</td><td>0.361</td><td>0.197</td><td>0.062</td></tr></table></div>
+<div class="key"><b>Three cautions.</b> A small p-value does not mean a strong link: with 1,000 pairs, r = 0.15 passes easily, though r² is only about 2%. It does not mean cause: the photos and bookings link is overwhelmingly significant, yet the superhost split suggests photos are not what drives bookings. And with few pairs, only a very large r stands out from luck.</div>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>Draw first, then measure</h3><p>r measures how closely two columns follow a straight line, from −1 to 1. Spearman does the same on ranks and handles steady curves. Draw the scatterplot first.</p></div>
+<div class="card"><h3>A heatmap is a list of leads</h3><p>A heatmap shows every pair at once. Treat each cell as a lead to investigate, not a finding.</p></div>
+<div class="card"><h3>Linked is not caused</h3><p>A correlation is not a cause: look for a confounder and randomise when it matters. When a comparison flips after splitting into groups, find out who got what before trusting either reading.</p></div>
+<div class="key"><b>Up next, From Sample to Truth.</b> How far can a number computed from a sample be trusted, including a correlation like today's?</div>
+<h3>Practice resources</h3>
+<ul class="res">
+<li><a href="https://guessthecorrelation.com" target="_blank" rel="noopener">Guess the Correlation</a></li>
+<li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey: Two Quantitative Variables</a></li>
+<li><a href="https://seeing-theory.brown.edu" target="_blank" rel="noopener">Seeing Theory</a></li>
+<li><a href="https://tylervigen.com/spurious-correlations" target="_blank" rel="noopener">Spurious Correlations</a></li>
+</ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 5 (Post-Read)</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const m=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',PLL='#fdeaf0',MLL='#eaf7f1',K='#33232d';
+const txt=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const halo='style="paint-order:stroke;stroke:#fff;stroke-width:4px"';
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const sd=a=>{const mu=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-mu)**2,0)/(a.length-1))};
+const pear=(x,y)=>{const mx=mean(x),my=mean(y);let sxy=0,sxx=0,syy=0;x.forEach((v,i)=>{sxy+=(v-mx)*(y[i]-my);sxx+=(v-mx)**2;syy+=(y[i]-my)**2});return sxy/Math.sqrt(sxx*syy)};
+const ranks=a=>{const idx=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rk=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rk;i=j+1}return r};
+const spear=(x,y)=>pear(ranks(x),ranks(y));
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+const LET='ABCDE',X5=[1,2,3,4,5],Y5=[9,8,6,5,2];
+
+// ---- three claims
+const votes={};
+const CLM=['<b>Pooja’s pricing review:</b> listings with more photos get more bookings. Every host should upload 20 photos.','<b>Dev’s growth report:</b> layout B books 79.2% of visits and layout A only 65.0%. Drop layout A.','<b>A chart from the internet:</b> two lines that rise and fall almost together, taken live from <a href="https://tylervigen.com/spurious-correlations" target="_blank" rel="noopener">tylervigen.com</a> (open it and pick any chart).'];
+const VO=['It proves the point','It hints at it','It proves nothing'];
+CLM.forEach((c,i)=>{const d=el('div',null,i?'vote':''),p=el('p');p.innerHTML=`<b>Claim ${i+1}.</b> ${c}`;const r=el('div',null,'row'),o=el('div');o.setAttribute('aria-live','polite');VO.forEach(v=>{const b=el('button',v);b.onclick=()=>{press([...r.children],b);votes[i]=v;o.className='readout';o.textContent=`Vote kept: “${v}”. Hold on to it: all three claims are settled in the Simpson’s paradox section.`;const s=$('#mv'+i);if(s)s.textContent=v};r.append(b)});d.append(p,r,o);$('#cl3').append(d)});
+
+// ---- scatter gallery
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gal(name){const R=rng(7+name.length*13),nm=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R()),cl=v=>Math.min(1,Math.max(0,v));const pts=[];
+for(let i=0;i<40;i++){const x=R();let y;
+if(name==='rise')y=x+0.07*nm();else if(name==='fall')y=1-x+0.4*nm();else if(name==='none')y=R();else if(name==='curve')y=4*(x-.5)**2+0.04*nm();
+else if(name==='clus'){const c=i<20?.25:.75;pts.push([cl(c+.07*nm()),cl(c+.07*nm())]);continue}
+else{y=x+0.07*nm()}
+pts.push([x,cl(y)])}
+if(name==='odd')pts[39]=[.9,.05];return pts}
+const GAL={rise:['Rising, tight','Direction: positive. Strength: strong, since the dots hug the line. Shape: straight. Odd dots: none.'],fall:['Falling, loose','Direction: negative. Strength: weaker, a loose cloud around a falling line. Shape: roughly straight. Odd dots: none.'],none:['No pattern','No direction, no shape: the dots fill the square evenly.'],curve:['A curve','Clear pattern, but not a straight line. Pearson r sees only straight lines, so it stays near 0 even though y follows x closely.'],clus:['Two clusters','Shape: two separate groups. The overall r looks high only because the clusters sit along a line, so look inside each cluster too.'],odd:['One odd dot','Direction: positive. One dot far from the rest is an outlier: look at it before doing anything else.']};
+Object.keys(GAL).forEach(k=>{const b=el('button',GAL[k][0]);b.dataset.g=k;$('#gal').append(b)});
+toggle('#gal button',b=>{const k=b.dataset.g,pts=gal(k),X=v=>50+v*520,Y=v=>230-v*200;let s=ln(50,230,580,230)+ln(50,230,50,20)+txt(315,254,'x')+`<text x="14" y="125" transform="rotate(-90 14 125)" text-anchor="middle">y</text>`;
+pts.forEach(([a,c],i)=>{const o=k==='odd'&&i===39;s+=`<circle cx="${X(a)}" cy="${Y(c)}" r="${o?8:5.5}" fill="${o?M:P}" fill-opacity=".8" stroke="#fff" stroke-width="1.5"/>`});
+if(k==='odd')s+=txt(X(.9)-12,Y(.05)-14,'odd dot','end',halo);
+$('#galSvg').innerHTML=s;let t=GAL[k][1]+`<br>r for these 40 dots = <b>${m(pear(pts.map(p=>p[0]),pts.map(p=>p[1])))}</b>`;
+if(k==='odd'){const q=pts.slice(0,39);t+=` with the odd dot, <b>${m(pear(q.map(p=>p[0]),q.map(p=>p[1])))}</b> without it`}
+$('#galOut').innerHTML=t});
+
+// ---- five-listing plots
+const X5s=v=>50+v*88.33,Y5s=v=>250-v*23;
+function axes5(){let s='';for(let i=0;i<=6;i++)s+=ln(X5s(i),250,X5s(i),255,K,1)+txt(X5s(i),270,i);for(let i=0;i<=10;i+=2)s+=ln(45,Y5s(i),50,Y5s(i),K,1)+txt(40,Y5s(i)+4,i,'end');return ln(50,250,580,250)+ln(50,250,50,20)+s+txt(315,288,'Distance from the centre (km)')+`<text x="12" y="135" transform="rotate(-90 12 135)" text-anchor="middle">Price (₹ hundreds)</text>`}
+function p5(){let s=axes5();X5.forEach((x,i)=>{s+=`<g tabindex="0" role="button" class="pt" data-i="${i}" aria-label="Listing ${LET[i]}: ${x} km, price ${Y5[i]} hundred rupees"><circle cx="${X5s(x)}" cy="${Y5s(Y5[i])}" r="10" fill="${P}" stroke="#fff" stroke-width="2"/><text x="${X5s(x)}" y="${Y5s(Y5[i])-16}" text-anchor="middle">${LET[i]}</text></g>`});$('#p5').innerHTML=s;
+const sel=i=>{$$('#p5 .pt circle').forEach((c,k)=>c.setAttribute('fill',k===i?M:P));$('#p5Out').textContent=`Listing ${LET[i]}: ${X5[i]} km from the centre, ₹${Y5[i]*100} per night, so the dot sits at (${X5[i]}, ${Y5[i]}).`};
+$$('#p5 .pt').forEach(g=>{const i=+g.dataset.i;g.onclick=g.onfocus=g.onmouseenter=()=>sel(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel(i)}}});$('#p5Out').textContent='Select a dot to read it.'}
+p5();
+function pq(on){let s=axes5();if(on){const a=X5s(3),b=Y5s(6);s+=`<rect x="${a}" y="${Y5s(10)}" width="${X5s(6)-a}" height="${b-Y5s(10)}" fill="${PLL}"/><rect x="50" y="${b}" width="${a-50}" height="${250-b}" fill="${PLL}"/><rect x="50" y="${Y5s(10)}" width="${a-50}" height="${b-Y5s(10)}" fill="${MLL}"/><rect x="${a}" y="${b}" width="${X5s(6)-a}" height="${250-b}" fill="${MLL}"/>`+ln(a,20,a,250,K,1.5,'6 4')+ln(50,b,580,b,K,1.5,'6 4')+txt(a+4,32,'x̄ = 3','start')+txt(574,b-5,'ȳ = 6','end')+txt(540,36,'same side: +','end')+txt(540,244,'opposite: −','end')+txt(60,36,'opposite: −','start')+txt(60,244,'same side: +','start')}
+s+=ln(50,250,580,250)+ln(50,20,50,250);X5.forEach((x,i)=>{const pr=(x-3)*(Y5[i]-6);s+=`<circle cx="${X5s(x)}" cy="${Y5s(Y5[i])}" r="8" fill="${P}" stroke="#fff" stroke-width="2"/>`+(on?`<text x="${X5s(x)+12}" y="${Y5s(Y5[i])-8}" text-anchor="start" ${halo}>${LET[i]}: ${m(pr,0)}</text>`:'')});
+$('#pq').innerHTML=s;$('#pqOut').textContent=on?'A, B, D and E sit in “opposite sides” corners, with products −6, −2, −1 and −8. C sits on both mean lines, so its product is 0. No product is positive, so the covariance is negative.':'Turn on the means to split the plot into four corners.'}
+$('#mn').onclick=()=>{const on=$('#mn').getAttribute('aria-pressed')!=='true';$('#mn').setAttribute('aria-pressed',on);$('#mn').textContent=on?'Hide the two means':'Show the two means';pq(on)};pq(false);
+
+// ---- covariance table + stepper
+const mx=mean(X5),my=mean(Y5),DX=X5.map(v=>v-mx),DY=Y5.map(v=>v-my),PR=DX.map((v,i)=>v*DY[i]);
+const H=['Listing','x (km)','y (₹ 100)','x − x̄','y − ȳ','Product','(x − x̄)²','(y − ȳ)²'];
+let ct='<tr>'+H.map((h,i)=>`<th data-c="${i}">${h}</th>`).join('')+'</tr>';
+X5.forEach((x,i)=>{const r=[LET[i],x,Y5[i],DX[i],DY[i],PR[i],DX[i]**2,DY[i]**2];ct+='<tr>'+r.map((v,k)=>`<${k?'td':'th'} data-c="${k}">${k>2&&k<6||k===6||k===7?m(+v,0):v}</${k?'td':'th'}>`).join('')+'</tr>'});
+const sm=a=>a.reduce((s,v)=>s+v,0);ct+='<tr><th data-c="0">Sum</th>'+[sm(X5),sm(Y5),sm(DX),sm(DY),sm(PR),sm(DX.map(v=>v*v)),sm(DY.map(v=>v*v))].map((v,k)=>`<td data-c="${k+1}"><b>${m(v,0)}</b></td>`).join('')+'</tr>';
+$('#covT').innerHTML=ct;
+const ST=[[[1,2],'<b>Step 1: the means.</b> x̄ = 15 / 5 = 3 and ȳ = 30 / 5 = 6. Every listing is compared with these two averages.'],[[3,4],'<b>Step 2: the deviations.</b> Subtract the mean from each value. Listing A is 2 km closer than average and ₹300 dearer than average, so (−2, +3). The deviations in each column add to 0.'],[[5],'<b>Step 3: multiply each pair and add.</b> Sum of products = −6 − 2 + 0 − 1 − 8 = −17. Covariance = −17 / (5 − 1) = <b>−4.25</b>. The sign is negative: price falls as distance rises.'],[[6,7],'<b>Step 4: the spreads.</b> Square the deviations and add: 10 for x and 30 for y. s<sub>x</sub> = √(10 / 4) = √2.5 = 1.581 and s<sub>y</sub> = √(30 / 4) = √7.5 = 2.739.'],[[5,6,7],'<b>Step 5: divide.</b> r = −4.25 / (1.581 × 2.739) = −4.25 / 4.330 = <b>−0.981</b>. The n − 1 cancels too: r = −17 / √(10 × 30) = −17 / 17.32 = −0.981.']];
+ST.forEach((s,i)=>{const b=el('button','Step '+(i+1));b.dataset.s=i;$('#stBtn').append(b)});
+toggle('#stBtn button',b=>{const [cols,t]=ST[+b.dataset.s];$$('#covT [data-c]').forEach(c=>c.classList.toggle('hl',cols.includes(+c.dataset.c)));$('#stOut').innerHTML=t});
+
+// ---- units
+toggle('[data-un]',b=>{const u=+b.dataset.un;$('#uCov').textContent=u?'−425':'−4.25';$('#uSy').textContent=u?'273.9':'2.739';$('#uR').textContent='−0.981';$('#uOut').innerHTML=u?'Prices 900, 800, 600, 500, 200, so the mean is 600. Price deviations: 300, 200, 0, −100, −400. Products with the x deviations: −600, −200, 0, −100, −800, and their sum is −1,700. Covariance = −1,700 / 4 = −425. r = −425 / (1.581 × 273.9) = −425 / 433.0 = <b>−0.981</b>.':'Prices in hundreds of rupees: 9, 8, 6, 5, 2. Covariance = −17 / 4 = −4.25 and r = −4.25 / (1.581 × 2.739) = <b>−0.981</b>.'});
+
+// ---- reading r
+function rs(){const v=+$('#rs').value,a=Math.abs(v);$('#rsv').textContent=m(v);let t;
+if(a<1e-9)t='r = 0: no straight-line link. That is not the same as no link at all.';
+else{const dir=v>0?'positive (rising)':'negative (falling)';let sz=a>=0.9999?'perfect':Math.abs(a-.3)<1e-9?'on the boundary of weak and moderate':Math.abs(a-.7)<1e-9?'on the boundary of moderate and strong':a<.3?'weak':a<.7?'moderate':'strong';t=`${sz[0].toUpperCase()+sz.slice(1)}, ${dir}. r² = ${(v*v).toFixed(2)}, so a straight line on x accounts for about ${Math.round(v*v*100)}% of the variation in y.`}
+$('#rsOut').textContent=t}
+$('#rs').oninput=rs;rs();
+
+// ---- parabola
+(()=>{const X=v=>300+v*110,Y=v=>210-v*45;let d='M';for(let x=-2.05;x<=2.051;x+=.1)d+=`${X(x).toFixed(1)},${Y(x*x).toFixed(1)} `;let s=ln(40,Y(0),560,Y(0))+ln(X(0),20,X(0),220,K,1.5,'6 4')+ln(40,Y(2),560,Y(2),K,1.5,'6 4')+txt(X(0)+4,32,'x̄ = 0','start')+txt(556,Y(2)-5,'ȳ = 2','end')+`<path d="${d}" fill="none" stroke="${PL}" stroke-width="5"/>`;
+[-2,-1,0,1,2].forEach(x=>{const pr=x*(x*x-2);s+=`<circle cx="${X(x)}" cy="${Y(x*x)}" r="7" fill="${P}" stroke="#fff" stroke-width="2"/>`+txt(X(x),Y(x*x)-14,(pr>0?'+':'')+m(pr,0),'middle',halo)+txt(X(x),236,x)});$('#par').innerHTML=s})();
+
+// ---- judges
+(()=>{const J2=[2,1,4,3,6,5],L='ABCDEF',Y=k=>36+(k-1)*46;let s=txt(170,16,'Judge 1 rank')+txt(430,16,'Judge 2 rank');J2.forEach((r,i)=>{s+=ln(170,Y(i+1),430,Y(r),P,2.5)});
+J2.forEach((r,i)=>{s+=`<circle cx="170" cy="${Y(i+1)}" r="9" fill="#fff" stroke="${P}" stroke-width="2.5"/><circle cx="430" cy="${Y(r)}" r="9" fill="#fff" stroke="${M}" stroke-width="2.5"/>`+txt(150,Y(i+1)+4,`${L[i]}  ·  ${i+1}`,'end')+txt(450,Y(r)+4,`${r}  ·  ${L[i]}`,'start')});$('#jd').innerHTML=s;
+let t='<tr><th>Homestay</th>'+[...L].map(l=>`<th>${l}</th>`).join('')+'<th>Sum</th></tr>',d=J2.map((r,i)=>i+1-r);
+t+='<tr><th>Judge 1</th>'+J2.map((r,i)=>`<td>${i+1}</td>`).join('')+'<td></td></tr><tr><th>Judge 2</th>'+J2.map(r=>`<td>${r}</td>`).join('')+'<td></td></tr><tr><th>d</th>'+d.map(v=>`<td>${m(v,0)}</td>`).join('')+'<td></td></tr><tr><th>d²</th>'+d.map(v=>`<td>${v*v}</td>`).join('')+`<td><b>${sm(d.map(v=>v*v))}</b></td></tr>`;$('#jdT').innerHTML=t})();
+
+// ---- ad spend lab
+const SP=[1,2,3,4,5,6,7,8],BK=[3,5,8,12,19,30,50];
+function ad(){const v=+$('#wk').value;$('#wkv').textContent=v;const y=[...BK,v],ymax=Math.max(100,v)*1.08,X=s=>50+s*58.9,Y=b=>240-b/ymax*220;
+const p=pear(SP,y),sp=spear(SP,y),mx=mean(SP),my=mean(y);let sxy=0,sxx=0;SP.forEach((a,i)=>{sxy+=(a-mx)*(y[i]-my);sxx+=(a-mx)**2});const sl=sxy/sxx,ic=my-sl*mx;
+let s=ln(50,240,580,240)+ln(50,240,50,20)+txt(315,276,'Weekly ad spend (₹ thousand)')+`<text x="12" y="130" transform="rotate(-90 12 130)" text-anchor="middle">Bookings</text>`;
+for(let i=1;i<=8;i++)s+=txt(X(i),256,i);
+{let xa=.5,xb=8.5;if(sl>0){xa=Math.max(xa,-ic/sl);xb=Math.min(xb,(ymax-ic)/sl)}s+=ln(X(xa),Y(ic+sl*xa),X(xb),Y(ic+sl*xb),P,2,'7 5')}
+y.forEach((b,i)=>{const last=i===7;s+=`<circle cx="${X(SP[i])}" cy="${Y(b)}" r="${last?9:6}" fill="${last?M:P}" stroke="#fff" stroke-width="2"/>`+(last?txt(X(8)-14,Y(b)+4,'week 8','end',halo):'')});
+$('#ad').innerHTML=s;$('#adP').textContent=p.toFixed(3);$('#adS').textContent=sp.toFixed(3);const rk=ranks(y);
+$('#adOut').textContent=sp>0.99999?`Week 8 has ${v} bookings and is the top rank (8 of 8), so every week ranks the same on both columns and Spearman is exactly 1. Pearson is ${p.toFixed(3)}, because the dots are not on a straight line.`:BK.includes(v)?`Week 8 ties with week ${BK.indexOf(v)+1} at ${v} bookings, so they share a rank. Spearman falls below 1.`:`Week 8 is now ranked ${rk[7]} of 8 on bookings but 8 of 8 on spend, so the ranks disagree and Spearman falls below 1.`}
+$('#wk').oninput=ad;ad();
+
+// ---- heatmap
+const HN=['price_per_night','distance_km','amenities','photos','rating','bookings_per_month'],HS=['price','distance','amenities','photos','rating','bookings'];
+const HM=[[1,-.51,.62,.18,.16,.39],[-.51,1,.02,.02,.02,-.15],[.62,.02,1,.27,.27,.51],[.18,.02,.27,1,.30,.29],[.16,.02,.27,.30,1,.29],[.39,-.15,.51,.55,.29,1]];
+const col=v=>{const a=Math.min(1,Math.abs(v)),t=v>=0?[240,143,176]:[111,201,165],mix=(c)=>Math.round(255-(255-c)*a);return`rgb(${mix(t[0])},${mix(t[1])},${mix(t[2])})`};
+(()=>{const g=$('#hm');g.append(el('div','','h'));const SH=['price','dist.','amen.','photos','rating','book.'];HS.forEach((h,i)=>{const d=el('div',null,'h');d.innerHTML=`<span class="f">${h}</span><span class="s">${SH[i]}</span>`;d.title=HN[i];g.append(d)});
+HM.forEach((r,i)=>{const h=el('div',null,'h');h.innerHTML=`<span class="f">${HS[i]}</span><span class="s">${SH[i]}</span>`;h.title=HN[i];g.append(h);r.forEach((v,j)=>{const b=el('button',m(v),'c');b.style.background=col(v);b.dataset.i=i;b.dataset.j=j;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',`${HN[i]} against ${HN[j]}: r = ${m(v)}`);b.onclick=()=>{$$('#hm .c').forEach(x=>x.setAttribute('aria-pressed',x===b));rd(i,j)};g.append(b)})})})();
+function rd(i,j){const v=HM[i][j];$('#hmOut').innerHTML=i===j?`Row ${HN[i]}, column ${HN[j]}: r = 1. Each column is compared with itself, and a column matches itself perfectly.`:`Row ${HN[i]}, column ${HN[j]}: <b>r = ${m(v)}</b>.<br>The mirror cell (row ${HN[j]}, column ${HN[i]}) is also ${m(v)}.<br>r² = ${Math.abs(v).toFixed(2)} × ${Math.abs(v).toFixed(2)} = ${(v*v).toFixed(2)}, so a straight line on ${HS[j]} accounts for about ${Math.round(v*v*100)}% of the variation in ${HS[i]}. A cell near zero means no <em>straight-line</em> link, not no link at all.`}
+function hmt(){const t=+$('#hmt').value;$('#hmv').textContent=t.toFixed(2);$$('#hm .c').forEach(b=>b.classList.toggle('dim',Math.abs(HM[+b.dataset.i][+b.dataset.j])<t))}
+$('#hmt').oninput=hmt;hmt();$$('#hm .c')[1].click();
+
+// ---- AI claims
+const CL=[['Photos and bookings have r = 0.55, so more photos cause more bookings. Ask every host to upload 20 photos.','Wrong','superhost = 0 gives r = −0.03 and superhost = 1 gives r = −0.05, so inside each group photos and bookings are unrelated. Superhosts average 15.9 photos and 14.3 bookings, the others 7.9 and 8.1.','It turns a correlation into a cause. Superhosts have both more photos and more bookings, and inside each group the link vanishes.'],['That means photos explain 55% of the variation in bookings.','Wrong','r² = 0.55 × 0.55 = 0.3025, about 30%, not 55%.','55% is r. The share explained is r², about 30%.'],['Distance and bookings have r = −0.15, so distance has no relationship with bookings.','Wrong','r² = 0.15 × 0.15 = 0.0225, about 2%. Weak, not zero, and r sees only straight lines.','−0.15 is weak, not zero, and says nothing about curved links.'],['Price and distance have r = −0.51, so listings farther from the centre tend to be cheaper.','Correct','The matrix shows −0.51.','−0.51 is a moderate negative link.'],['Rating is the strongest link to bookings, at r = 0.29.','Wrong','Bookings against photos 0.55, amenities 0.51, price 0.39, rating 0.29, distance −0.15. Rating is fourth.','Photos (0.55) and amenities (0.51) are stronger links to bookings than rating (0.29).']];
+const done={};CL.forEach(([c,v,ch,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) “${c}”`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g===v;o.className='readout';o.innerHTML=`${g===v?'✓':'✗'} <b>Verdict: ${v}.</b> Check: ${ch}<br>${w}`;$('#score5').textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$('#claims5').append(d)});$('#score5').textContent='Pick a verdict for each claim.';
+
+// ---- four reasons
+const WY=[['X causes Y','Changing X changes Y.','Lower price brings more bookings. Plausible, and an experiment can test it.'],['Y causes X','The arrow runs backwards.','Busy listings earn enough to hire a photographer, so bookings bring photos.'],['A confounder','A third factor drives both.','Superhost status leads to more photos and to more bookings.'],['Chance','The match is luck.','Compare many pairs of columns, especially short trends, and some will line up by luck.']];
+WY.forEach((w,i)=>{const b=el('button',w[0]);b.dataset.w=i;$('#why').append(b)});
+toggle('#why button',b=>{const w=WY[+b.dataset.w];$('#whyOut').innerHTML=`<b>${w[0]}:</b> ${w[1]}<br><b>A Roomly example:</b> ${w[2]}`});
+
+// ---- confounder split
+(()=>{const Y=v=>170-v*8.5;let s=ln(40,170,580,170);[[60,'Average photos',7.9,15.9],[330,'Average bookings',8.1,14.3]].forEach(([x0,t,a,b])=>{[[x0,a,M,'Other hosts'],[x0+110,b,P,'Superhosts']].forEach(([x,v,c,l])=>{s+=`<rect x="${x}" y="${Y(v)}" width="70" height="${170-Y(v)}" fill="${c}"/>`+txt(x+35,Y(v)-6,v)+txt(x+35,186,l)});s+=txt(x0+90,208,t)});$('#sph').innerHTML=s})();
+toggle('[data-sp]',b=>{const u=+b.dataset.sp;$('#spStats').innerHTML=u?'<div class="stat"><b>−0.03</b>r, superhost = 0</div><div class="stat"><b>−0.05</b>r, superhost = 1</div>':'<div class="stat"><b>0.55</b>r, photos vs bookings, all 1,000 listings</div>';$('#spOut').textContent=u?'Inside each group the link vanishes. The pooled 0.55 came from superhosts having both more photos and more bookings.':'Pooled together, photos and bookings move together: r = 0.55. Now split the listings by superhost status.'});
+
+// ---- coin toss simulation
+function toss(){const hd=$('#hd'),tl=$('#tl');hd.innerHTML=tl.innerHTML='';const h=[0,0],t=[0,0];for(let i=0;i<200;i++){const s=i<71?1:0,head=Math.random()<.5,d=el('i');if(s)d.className='s';(head?hd:tl).append(d);(head?h:t)[s]++}
+const f=a=>`${a[0]+a[1]} hosts, ${a[1]} superhosts (${(100*a[1]/(a[0]+a[1])).toFixed(0)}%)`;$('#tossOut').textContent=`Heads: ${f(h)}. Tails: ${f(t)}. Overall, 71 of 200 are superhosts (35.5%). The coin ignores superhost status, so on average the mix is the same in both groups, though any one toss varies by chance. Toss again to see it.`}
+$('#toss').onclick=toss;toss();
+
+// ---- Simpson
+toggle('[data-sm]',b=>{const u=+b.dataset.sm,G=u?[['Tier-1 cities',90,85],['Tier-2 cities',60,50]]:[['All visits',65,79.2]],Y=v=>200-v*1.7;let s=ln(40,200,580,200);G.forEach(([n,a,c],i)=>{const x0=u?100+i*250:210;[[x0,a,P,'A'],[x0+90,c,M,'B']].forEach(([x,v,co,l])=>{s+=`<rect x="${x}" y="${Y(v)}" width="70" height="${200-Y(v)}" fill="${co}"/>`+txt(x+35,Y(v)-6,v.toFixed(u?0:1)+'%')+txt(x+35,216,'Layout '+l)});s+=txt(x0+80,236,n)});$('#sm').innerHTML=s;
+$('#smOut').textContent=u?'Inside Tier-1: A 90% against B 85%. Inside Tier-2: A 60% against B 50%. A is better in both tiers.':'All visits together: B 79.2% against A 65.0%. B looks better.'});
+function w1(){const w=+$('#w1').value/100,a=w*90+(1-w)*60,b=190/240*100;$('#w1v').textContent=(w*100).toFixed(1)+'%';$('#w1a').textContent=a.toFixed(1)+'%';$('#w1b').textContent=b.toFixed(1)+'%';
+$('#w1Out').innerHTML=`A overall = ${(w*100).toFixed(1)}% × 90 + ${(100-w*100).toFixed(1)}% × 60 = ${a.toFixed(1)}%. ${a>b+1e-9?'<b>A now leads overall.</b>':'<b>B still leads overall.</b>'} A leads overall only once more than about 63.9% of its visits come from Tier-1. At the real mix (16.7%), A is shown mostly in Tier-2, which pulls its overall rate towards 60%.`}
+$('#w1').oninput=w1;w1();
+// settle
+(()=>{const S=[['Claim 1: more photos, more bookings, so every host should upload 20.','A correlation, not a proof. The overall r = 0.55 comes from superhosts having both more photos and more bookings, and inside each group r is close to 0. Only a randomised test could show whether photos raise bookings.'],['Claim 2: B books 79.2% against 65.0%, so drop layout A.','Simpson’s paradox. A wins in both city tiers and loses overall because it was shown mostly in Tier-2, where fewer visitors book. Trust the split.'],['Claim 3: two lines from the internet that rise and fall together.','Chance is one of the four reasons two columns move together: compare many pairs of columns, especially short trends, and some will line up by luck. A matching pair of lines is a lead to check, not evidence of a link.']];
+S.forEach(([c,v],i)=>{const d=el('details'),s=el('summary',c),p=el('p');p.innerHTML=`<b>Your earlier vote:</b> <span id="mv${i}">${votes[i]||'none recorded'}</span><br>${v}`;d.append(s,p);$('#settle').append(d)})})();
+
+// ---- z-score table
+(()=>{const zx=X5.map(v=>(v-mx)/sd(X5)),zy=Y5.map(v=>(v-my)/sd(Y5)),pz=zx.map((v,i)=>v*zy[i]);let t='<tr><th>Listing</th><th>z<sub>x</sub></th><th>z<sub>y</sub></th><th>z<sub>x</sub> · z<sub>y</sub></th></tr>';X5.forEach((x,i)=>t+=`<tr><th>${LET[i]}</th><td>${m(zx[i],3)}</td><td>${m(zy[i],3)}</td><td>${m(pz[i],3)}</td></tr>`);t+=`<tr><th>Sum</th><td></td><td></td><td><b>${m(sm(pz),3)}</b></td></tr>`;$('#zT').innerHTML=t})();
+
+// ---- significance calculator
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){const F=1e-300,qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<F)d=F;d=1/d;let h=d;for(let k=1;k<=300;k++){const k2=2*k;let aa=k*(b-k)*x/((qam+k2)*(a+k2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;h*=d*c;aa=-(a+k)*(qab+k)*x/((a+k2)*(qap+k2));d=1+aa*d;if(Math.abs(d)<F)d=F;c=1+aa/c;if(Math.abs(c)<F)c=F;d=1/d;const dl=d*c;h*=dl;if(Math.abs(dl-1)<3e-12)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const pval=(r,n)=>{const df=n-2,t2=r*r*df/(1-r*r);return ibeta(df/(df+t2),df/2,.5)};
+window.__pval=pval;
+function crit(n){let lo=0,hi=.999999;for(let i=0;i<60;i++){const mid=(lo+hi)/2;if(pval(mid,n)>.05)lo=mid;else hi=mid}return(lo+hi)/2}
+function tc(){const r=+$('#tr').value,n=+$('#tn').value,df=n-2,t=r*Math.sqrt(df)/Math.sqrt(1-r*r),p=Math.abs(r)<1e-12?1:pval(r,n),rc=crit(n);$('#trv').textContent=m(r);$('#tnv').textContent=n;$('#tT').textContent=m(t);$('#tD').textContent=df;$('#tP').textContent=p<1e-4?'below 0.0001':p.toFixed(p<.01?4:3);
+$('#tOut').textContent=`At the 5% level, with n = ${n} pairs, an |r| of about ${rc.toFixed(3)} is the smallest that stands out from luck. Your |r| of ${Math.abs(r).toFixed(2)} is ${Math.abs(r)>=rc?'above':'below'} it. ${p<.05?'The link is unlikely to be zero':'This could easily be luck'}, but the test does not say the link is strong (r² = ${Math.round(r*r*100)}%) or that one column causes the other.`}
+$('#tr').oninput=$('#tn').oninput=tc;tc();
+// quizzes
+const QZ=[["In a scatterplot of price (y) against distance from the centre (x) for 200 Roomly listings, the dots fall steadily from top-left to bottom-right and cluster loosely around a straight line. One listing sits far above all the others. Which description fits best?", ["Positive, strong, linear, with no unusual points.", "Negative, moderate, roughly linear, with one outlier to check.", "Negative, strong, curved, once the outlier is removed.", "No relationship, because the dots do not all lie on one line."], 1, ["This reads the direction backwards and ignores the odd dot.", "Dots falling from left to right mean a negative link, a loose cluster around a line means moderate strength, and one dot far from the rest is an outlier worth checking.", "Nothing in the picture says “strong” or “curved”, and removing a point before checking it skips the check.", "Dots do not need to lie exactly on a line for a relationship to exist."]], ["For five Roomly listings, the sum of products Σ(x − x̄)(y − ȳ) is 18, the sum of squared x deviations is 16, and the sum of squared y deviations is 36. What is Pearson r?", ["0.50, a moderate positive link", "1.12, a very strong positive link", "0.03, almost no link", "0.75, a strong positive link"], 3, ["This divides by 36 only, which is one of the two spreads.", "This divides by 16 only, and an r above 1 is impossible, which is a sign that something went wrong.", "This forgets the square root and divides by 576.", "r = 18 / √(16 × 36) = 18 / √576 = 18 / 24 = 0.75, a strong positive link."]], ["Roomly wants to link “host response speed” (a rank from 1 for the fastest to 50 for the slowest) with bookings per month. Bookings are skewed, and a few hosts book far more than the rest. Which measure should the analyst use?", ["Spearman, since one column is a rank and extreme hosts count less.", "Pearson, since bookings are numbers and numbers are all Pearson needs.", "Pearson, since a rank can be treated as an ordinary number and extreme hosts then dominate.", "Neither, since correlation needs both columns to be measured in the same units."], 0, ["Ranking blunts extreme values, and one column is already a rank, so Spearman suits the question.", "Pearson accepts numbers, but its value would be pulled around by the few extreme hosts.", "This is the Pearson reading, and it lets the extreme hosts dominate, which is the problem.", "Correlation does not need the same units; r is unit-free by construction."]], ["Roomly finds r = 0.62 between the number of amenities and price per night. A manager says: “Add three amenities to every listing and prices will rise.” What is the best response?", ["Agree, because 0.62 is above the usual cut-off for causation.", "Reject it, because a correlation can never inform a decision.", "Treat it as a lead: hosts who add amenities may also price higher for other reasons, so test the upgrade on randomly chosen listings first.", "Agree, because 1,000 listings is a large enough sample to turn a correlation into a cause."], 2, ["No r value turns a correlation into a cause.", "This over-reacts. A correlation is a good reason to investigate.", "A confounder, such as a premium host who both adds amenities and prices higher, could explain the link, so the upgrade should be tested on listings chosen at random.", "A large sample reduces the chance of a fluke but does not remove confounders."]], ["Two chat-support scripts. Easy tickets: script P resolved 8 of 10, script Q resolved 70 of 90. Hard tickets: script P resolved 30 of 90, script Q resolved 3 of 10. Which statement is correct?", ["Script Q is better, because its overall resolve rate is 73% against 38% for script P, and the overall rate uses every ticket.", "Script P is better, because it wins in both ticket types; Q looks good only because it handled mostly easy tickets.", "The scripts are equal, because P wins on hard tickets and Q wins on easy tickets.", "The scripts cannot be compared, because each handled different numbers of tickets of each type."], 1, ["This reads only the combined rates, which are weighted by the mix of easy and hard tickets.", "P resolves 80% of easy tickets against 77.8% for Q, and 33.3% of hard tickets against 30% for Q, so P wins in both types. Overall, P is 38 of 100 = 38% and Q is 73 of 100 = 73%, a reversal caused by Q getting mostly easy tickets.", "P also wins on easy tickets, 80% to 77.8%.", "Different mixes are exactly why the combined rates mislead, but the comparison inside each type is still fair."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
