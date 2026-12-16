@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Difference Detectors</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+.story{background:#fff0f4;border:1.5px solid #e7a9bd;border-left:6px solid var(--pink-d);border-radius:12px;padding:12px 18px;margin:22px 0}
+.story .st{display:block;font:700 .72rem/1.8 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-d)}
+.story p{margin:.35em 0}
+.story details{border:0;background:none;padding:0;margin:4px 0 0}.story summary{padding:4px 0;color:var(--pink-d)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:600px;margin:12px auto}
+.hm .h{background:var(--pink-l);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.hm .s{display:none}
+.hm button.c{border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:.85rem;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.hm button.c[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 3px var(--both) inset}
+.hm button.c.dim{opacity:.22}
+.sim{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sim i{width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #cbb3be;display:inline-block}
+.sim i.s{background:var(--pink-d);border-color:var(--pink-d)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vote{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){svg text{font-size:15px}.hm .f{display:none}.hm .s{display:inline}.hm .h{font-size:.62rem}.hm button.c{font-size:.74rem;padding:9px 0}.simgrid{grid-template-columns:1fr}.sim i{width:10px;height:10px}}
+.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:420px;margin:12px auto}
+.pg div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.75rem;font-weight:700;border:1.5px solid var(--line)}
+.pg .B{background:var(--pink-l)}.pg .P{background:var(--mint-l)}.pg .M{background:#fff}
+.pg .sel{background:var(--pink-d)!important;color:#fff;border-color:var(--pink-d)}
+.chipx{display:inline-block;background:var(--pink-l);border-radius:8px;padding:2px 8px;margin:2px;font-size:.85rem}
+.sq{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0}.sq i{width:11px;height:11px;border-radius:2px;background:#fff;border:1px solid #cbb3be;display:inline-block}.sq i.g{background:var(--pink-d);border-color:var(--pink-d)}.sq i.d{background:var(--mint-d);border-color:var(--mint-d)}
+.err{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}.err div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.9rem;background:#fff}.err .h{background:var(--pink-l);font-weight:700}.err .ok{background:var(--mint-l)}.err .bad{background:#fff0f4;border-color:#e7a9bd}
+@media(max-width:560px){.err{grid-template-columns:1fr}.sq i{width:8px;height:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 8</div>
+<h1>The Difference Detectors</h1>
+<p>Before any p-value, check the ground rules and pick the test that fits the data: t for means when σ is estimated, two-sample or paired for two groups, z for conversion rates, chi-square for categories. The story follows Masalabox, a cloud-kitchen app.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#cold">Did it change?</a></li><li><a href="#rules">Ground rules</a></li><li><a href="#ztest">z vs t</a></li><li><a href="#two">Two groups</a></li><li><a href="#prop">Proportions</a></li><li><a href="#chi">Chi-square</a></li><li><a href="#ai">AI check</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="cold">
+<h2><span>Opening question</span>Did the new recipe change the ratings?</h2>
+<aside class="story"><b class="st">Masalabox story · 1 of 7 · Guess first, then test</b>
+<p><b>Situation:</b> Kavya, the head chef, has changed the recipe of Masalabox's best seller, paneer butter masala. Zoya, a new analyst, is handed taste scores out of 10 from 8 customers per recipe. Imran, from operations, wants to know whether the new recipe changed the ratings before it goes to all 14 kitchens.</p>
+<p><b>Question:</b> Do these two small groups show a real change, or only the ups and downs of eight people?</p>
+<details><summary>The idea at work</summary><p>Before running any test, check the ground rules and pick the test that fits the data. A confident guess is not a test.</p></details></aside>
+<p>Masalabox is a cloud-kitchen app that sells ready meals from 14 kitchens. <code>masalabox_recipe.csv</code> holds 60 customers who tasted the old recipe and 60 different customers who tasted the new one, with a taste score out of 10 and the minutes they waited. <code>masalabox_paired.csv</code> holds 30 customers who tasted both versions blind. The first 8 customers of each recipe, and the first 9 paired customers, are the small samples used for the hand work.</p>
+<div class="tw"><table class="num"><tr><th>Group</th><th>Taste scores of 8 customers</th><th>Average</th></tr>
+<tr><td>Old recipe</td><td>6.9, 7.0, 7.1, 7.3, 7.3, 7.7, 7.8, 8.1</td><td>7.4</td></tr>
+<tr><td>New recipe</td><td>7.3, 7.4, 7.8, 8.1, 8.2, 8.5, 8.7, 8.8</td><td>8.1</td></tr></table></div>
+<div class="card"><svg id="dotSvg" viewBox="0 0 600 150" role="img" aria-label="Dot plot of the eight old-recipe scores and eight new-recipe scores on a scale from 6.5 to 9"></svg></div>
+<p>Make a guess before reading on, and note how sure you are.</p>
+<div class="card" id="vote8"><div class="row" id="v8"></div>
+<div class="row"><label for="cf8">How sure are you? <b id="cf8v"></b>/100</label><input type="range" id="cf8" min="0" max="100" step="5" value="50"></div>
+<div class="readout" id="v8o" aria-live="polite"></div></div>
+<p>Imran sees an average gap of 0.7 and says it is clear. Kavya points out that eight people per group is small, and that one very fussy customer could move an average. Note that the lowest new score (7.3) is below the highest old score (8.1), so the groups overlap. Zoya's plan is the one from Class 7: state the hypotheses, compute a test statistic, find a p-value. This class adds the choices that come before it. <b>Are the ground rules met? Which test fits this data?</b></p>
+</section>
+
+<section id="rules">
+<h2><span>Before the p-value</span>Check the ground rules</h2>
+<aside class="story"><b class="st">Masalabox story · 2 of 7 · “Just run the t-test”</b>
+<p><b>Situation:</b> Imran tells Zoya to run a t-test on the ratings and on the wait times, since both are numbers.</p>
+<p><b>Question:</b> What must be true about the data before a test's p-value can be trusted?</p>
+<details><summary>The idea at work</summary><p>Every test has ground rules. A p-value from a test whose rules are broken looks the same as a good one, which is why the check comes first.</p></details></aside>
+<p>A test for means makes three assumptions. If they fail, the p-value is no longer what it claims to be.</p>
+<div class="tw"><table><tr><th>Ground rule</th><th>What it means</th><th>How to check it</th></tr>
+<tr><td><b>Independence</b></td><td>Each customer counts once, and one person's score does not depend on another's</td><td>A design question: how were customers chosen, and did anyone rate twice?</td></tr>
+<tr><td><b>Roughly normal, or enough data</b></td><td>The data are bell-shaped, or n is large enough that the CLT makes the average bell-shaped (Class 6)</td><td>QQ plot, Shapiro-Wilk test, and a look at mean against median</td></tr>
+<tr><td><b>The right kind of data</b></td><td>Numbers on a scale, such as a taste score or minutes. Categories need a different test</td><td>Look at the column</td></tr></table></div>
+<p>A <b>QQ plot</b> sorts the data and plots each value against where a perfect bell curve would put it. If the data are bell-shaped, the dots follow a straight line. A bend means skew, and dots flying away at the ends mean outliers.</p>
+<p>The <b>Shapiro-Wilk test</b> puts the same question as a hypothesis test. H₀ is “the data come from a normal distribution”. A small p-value is evidence against normality. A large p-value means no evidence against it, which is not proof of normality.</p>
+<div class="work"><h4>Hand example: a quick skew check on 9 wait times</h4><p>First 9 wait times (minutes) in the new-recipe file, sorted: 12, 14, 16, 18, 20, 25, 26, 32, 34</p><p>Median = middle value = 20</p><p>Mean = (12 + 14 + 16 + 18 + 20 + 25 + 26 + 32 + 34) / 9 = 197 / 9 = 21.9</p><p>Longest wait is 34, which is 14 above the median. Shortest is 12, which is only 8 below it</p><p>The right side stretches further, and the mean sits above the median: a hint of right skew</p></div>
+<div class="card"><svg id="waitSvg" viewBox="0 0 600 130" role="img" aria-label="Strip of nine wait times with the median at 20 and the mean at 21.9 marked"></svg>
+<div class="row"><button id="wMed" aria-pressed="true">Show median</button><button id="wMean" aria-pressed="true">Show mean</button></div></div>
+<p>Wait times are bunched near the quick end with a long tail of slow orders. Taste scores are usually closer to a bell. The mean of 21.9 above is for these 9 orders only. The code prints 22.9 for all 60 orders in the new-recipe file, and it runs the formal check on the full files.</p>
+<p>Dataset: <code>masalabox_recipe.csv</code> in <code>Files_for_Class_8.zip</code>.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+recipes = pd.read_csv("masalabox_recipe.csv")
+new = recipes[recipes["recipe"] == "new"]
+old = recipes[recipes["recipe"] == "old"]
+
+checks = [("Taste score, old recipe", old["taste_score"]),
+          ("Taste score, new recipe", new["taste_score"]),
+          ("Wait minutes, new recipe", new["wait_minutes"])]
+for label, values in checks:
+    w, p = stats.shapiro(values)
+    print(f"{label:&lt;26} W = {w:.3f}   p = {p:.4f}")
+print(f"Wait minutes: mean = {new['wait_minutes'].mean():.1f}, median = {new['wait_minutes'].median():.1f}")
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 4))
+stats.probplot(new["taste_score"], plot=axes[0])
+axes[0].set_title("Taste score (new recipe)")
+stats.probplot(new["wait_minutes"], plot=axes[1])
+axes[1].set_title("Wait minutes (new recipe)")
+plt.tight_layout()
+plt.show()</code></pre>
+<pre class="out"><code>Taste score, old recipe    W = 0.980   p = 0.4455
+Taste score, new recipe    W = 0.973   p = 0.2013
+Wait minutes, new recipe   W = 0.896   p = 0.0001
+Wait minutes: mean = 22.9, median = 20.0</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>Taste scores pass: p = 0.4455 for the old recipe and p = 0.2013 for the new one. Neither shows evidence against normality, and the QQ plot of the new scores hugs the line.</li>
+<li>Wait minutes fail clearly: p = 0.0001. The mean of 22.9 sits above the median of 20.0, which matches the right skew from the hand check, and the QQ plot bends upward at the right end.</li>
+<li>The same customers, the same app, two columns, and different verdicts. Check each column you plan to test.</li>
+</ul>
+<p>A skewed column does not stop the analysis. With 60 customers per group, the CLT gives some protection, so a t-test on wait times is still usable, but the long waits make its p-value approximate and it should be read as a guide, not an exact figure. With a smaller n or a stronger skew, a test that does not need a bell shape is safer, such as Kruskal-Wallis in Class 9. Imran's wait-time question is picked up in the two-group section.</p>
+<details><summary><span class="tag">Doubt</span>Shapiro says p = 0.20, so the scores are normal, right?</summary><p>Not proven. A large p-value means the test found no evidence against normality, and the QQ plot agrees here. With 60 scores that is enough for the t-test. When the data fail, a larger n helps through the CLT, and Class 9 covers Kruskal-Wallis, a test that does not need a bell shape.</p></details>
+<div class="key"><b>Interview question:</b> “How do you check normality?” Give three views: a QQ plot, a Shapiro-Wilk test, and a histogram or mean-versus-median look. Add that with a large n the CLT matters more than the exact shape.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="ztest">
+<h2><span>Means</span>z-test vs t-test</h2>
+<aside class="story"><b class="st">Masalabox story · 3 of 7 · Is 8.0 far from 7.6?</b>
+<p><b>Situation:</b> From thousands of old-recipe ratings, the usual average taste score is 7.6. Zoya tastes the new recipe with 9 customers: average 8.0, sample SD 0.6.</p>
+<p><b>Question:</b> Is 8.0 far enough from 7.6 to call it a change, and which test gives the p-value?</p>
+<details><summary>The idea at work</summary><p>The z-test needs σ to be known. The t-test replaces σ with the sample's own SD s, and pays for that guess with a fatter-tailed curve.</p></details></aside>
+<p>Class 7 used a z-test, and it worked because σ was known from a year of logs. In most real questions σ is not known. The only spread we have is the sample's own SD, s, and a small sample estimates spread poorly. To stay honest about that extra uncertainty, the t-test reads its p-value from the <b>t curve</b>, which looks like the normal curve with fatter tails. The fatness depends on a number called <b>degrees of freedom, df</b>. Here df is just n − 1, a number Sheets or Python asks for. The reason for that count is in the Going deeper section.</p>
+<p>The usual average of 7.6 comes from a longer history of old-recipe ratings. The 60 old-recipe customers in the file are a separate sample, with an average of 7.45, and the two-group tests later compare the two groups in the file with each other, so they do not use the 7.6.</p>
+<div class="tw"><table><tr><th>Situation</th><th>Use</th><th>Why</th></tr>
+<tr><td>σ known from long history or a controlled process</td><td><b>z-test</b></td><td>No guessing of spread, so the normal curve is exact</td></tr>
+<tr><td>σ not known, spread estimated by s from the sample</td><td><b>t-test</b></td><td>Estimating s adds uncertainty, handled by fatter tails</td></tr>
+<tr><td>σ not known and n is large</td><td>t-test (z gives almost the same answer)</td><td>The two curves nearly merge as n grows</td></tr></table></div>
+<div class="formula">t = <span class="frac"><span>x̄ − μ₀</span><span>s / √n</span></span></div>
+<p>Here t is the test statistic, x̄ is the sample average (8.0), μ₀ is the value H₀ claims (7.6), s is the sample SD (0.6), and n is the number of customers (9). The shape is the same as z: a gap divided by its own typical wobble, s/√n. Only the curve used to read the p-value changes.</p>
+<div class="work"><h4>Hand example: 9 customers, new recipe against a usual 7.6</h4><p>Scores: 7.1, 7.4, 7.6, 7.7, 8.1, 8.2, 8.4, 8.5, 9.0</p><p>Mean = 72.0 / 9 = 8.0</p><p>Deviations from 8.0: −0.9, −0.6, −0.4, −0.3, 0.1, 0.2, 0.4, 0.5, 1.0</p><p>Squared: 0.81, 0.36, 0.16, 0.09, 0.01, 0.04, 0.16, 0.25, 1.00. Sum = 2.88</p><p>s² = 2.88 / (9 − 1) = 0.36, so s = 0.6</p><p>SE = 0.6 / √9 = 0.6 / 3 = 0.2</p><p>t = (8.0 − 7.6) / 0.2 = 0.4 / 0.2 = 2.0, with df = 9 − 1 = 8</p></div>
+<p>Now read the p-value both ways, with the same statistic of 2.0.</p>
+<div class="tw"><table class="num"><tr><th>Test</th><th>How the p-value is read</th><th>Two-sided p</th></tr>
+<tr><td>z-test (if σ = 0.6 were known)</td><td>z-table: P(Z ≤ 2.00) = 0.9772, tail 0.0228, doubled</td><td>0.0455</td></tr>
+<tr><td>t-test (0.6 is only this sample's s)</td><td>Sheets: =T.DIST.2T(2, 8)</td><td>0.0805</td></tr></table></div>
+<p>At α = 0.05 the z-test rejects H₀ and the t-test does not. Nothing in the data changed. The t-test is more cautious because it knows σ was a guess from 9 values. The caution fades as n grows. Move the controls to see it.</p>
+<div class="card"><h3>Same statistic, different curves</h3>
+<div class="row"><label for="tt">Test statistic = <b id="ttv"></b></label><input type="range" id="tt" min="0" max="4" step="0.01" value="2"></div>
+<div class="row" id="tdf"></div>
+<svg id="tSvg" viewBox="0 0 600 230" role="img" aria-label="The normal curve and the t curve with the chosen degrees of freedom, with the two tails beyond the test statistic shaded on the t curve"></svg>
+<div class="stats"><div class="stat"><b id="tpT"></b>two-sided p (t curve)</div><div class="stat"><b id="tpZ"></b>two-sided p (z curve)</div></div>
+<div class="readout" id="tOut" aria-live="polite"></div></div>
+<table class="num" aria-label="p-values for the same statistic of 2.0"><tr><th>Same statistic of 2.0</th><th>df = 8</th><th>df = 29</th><th>df = 120</th><th>z (df infinite)</th></tr><tr><td>Two-sided p</td><td>0.0805</td><td>0.0549</td><td>0.0478</td><td>0.0455</td></tr></table>
+<p><b>To check this yourself in Google Sheets:</b> type the 9 scores in one column. <code>=AVERAGE(range)</code> gives 8.0, <code>=STDEV.S(range)</code> gives 0.6, compute t as <code>(mean − 7.6) / (s / SQRT(9))</code> to get 2.0, and <code>=T.DIST.2T(ABS(t), 8)</code> gives the p-value, 0.0805.</p>
+<details><summary><span class="tag">Doubt</span>What is degrees of freedom, and why n − 1?</summary><p>For now, df is a number the tool asks for: here 9 − 1 = 8. It sets how fat the tails of the t curve are, and it grows with n. The reason it is n − 1 is in the Going deeper section. You do not need it to run or read a t-test.</p></details>
+<details><summary><span class="tag">Doubt</span>With only 9 scores, how do I know the t-test is safe?</summary><p>Check the ground rules on those 9 values: no extreme outlier, no strong skew, scores picked independently. In the hand example the highest score, 9.0, is the farthest from the mean, but not by a large margin. With very small n and obvious skew, a test that does not need a bell shape is the safer choice, such as Kruskal-Wallis in Class 9.</p></details>
+<div class="key"><b>Interview question:</b> “z-test or t-test?” One line: “z if the population SD is known, t if it is estimated from the sample. In practice almost always t.”</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="two">
+<h2><span>Comparing groups</span>Two-sample and paired t-tests</h2>
+<aside class="story"><b class="st">Masalabox story · 4 of 7 · Different people, or the same people?</b>
+<p><b>Situation:</b> Zoya now has two designs. In one, 8 customers tasted only the old recipe and 8 different customers tasted only the new one. In the other, 9 customers tasted both versions blind.</p>
+<p><b>Question:</b> Does the test change when the same people appear twice?</p>
+<details><summary>The idea at work</summary><p>If the groups are different people, compare the two averages. If the same people appear twice, test the differences within each person.</p></details></aside>
+<h3>Two independent groups</h3>
+<p>This is the cold-open data. Each average has its own wobble, measured by its own SE. The gap between two averages wobbles by both of them together.</p>
+<div class="formula">t = <span class="frac"><span>x̄₁ − x̄₂</span><span>√( s₁²/n₁ + s₂²/n₂ )</span></span></div>
+<p>Here x̄₁ and x̄₂ are the two group averages, s₁² and s₂² are their sample variances, and n₁ and n₂ are the group sizes. Under the square root, each group's s²/n is its squared SE, and independent wobbles add as squares, so the SE of the gap is √(SE₁² + SE₂²). This is the <b>Welch</b> version of the two-sample t-test. It does not need the two spreads to be equal, so it is the safe default. scipy prints the df as a number, and here it is about 13. Sheets' <code>T.TEST</code> returns only the p-value.</p>
+<div class="work"><h4>Hand example: new recipe against old, 8 customers each</h4><p>New: mean = 64.8 / 8 = 8.1. Deviations: −0.8, −0.7, −0.3, 0.0, 0.1, 0.4, 0.6, 0.7</p><p>Squared: 0.64, 0.49, 0.09, 0.00, 0.01, 0.16, 0.36, 0.49. Sum = 2.24, so s₁² = 2.24 / 7 = 0.32</p><p>Old: mean = 59.2 / 8 = 7.4. Deviations: −0.5, −0.4, −0.3, −0.1, −0.1, 0.3, 0.4, 0.7</p><p>Squared: 0.25, 0.16, 0.09, 0.01, 0.01, 0.09, 0.16, 0.49. Sum = 1.26, so s₂² = 1.26 / 7 = 0.18</p><p>SE of the gap = √(0.32 / 8 + 0.18 / 8) = √(0.04 + 0.0225) = √0.0625 = 0.25</p><p>t = (8.1 − 7.4) / 0.25 = 0.7 / 0.25 = 2.8</p><p>p from Sheets: =T.TEST(new_range, old_range, 2, 3) gives 0.0150. At α = 0.05, reject H₀</p></div>
+<p>Compare this with the guess you made at the start. If you were more sure than the evidence justified, the test is the check.</p>
+<div class="card" id="settle8"></div>
+<h3>Other versions of the two-sample test: pooled t and z</h3>
+<p>Welch is one way to build the SE of the gap. Two other versions turn up in textbooks, in Sheets and in interviews, and each has a condition.</p>
+<div class="tw"><table><tr><th>Version</th><th>Use it when</th><th>SE of the gap and the curve</th></tr>
+<tr><td><b>Welch t</b> (the default)</td><td>σ unknown, and the two spreads may differ</td><td>√(s₁²/n₁ + s₂²/n₂), read on the t curve with the df the tool prints</td></tr>
+<tr><td><b>Pooled t</b></td><td>σ unknown, and the two spreads are about equal</td><td>s(pooled) × √(1/n₁ + 1/n₂), read on the t curve with df = n₁ + n₂ − 2</td></tr>
+<tr><td><b>Two-sample z</b></td><td>σ₁ and σ₂ known from long history</td><td>√(σ₁²/n₁ + σ₂²/n₂), read on the normal curve, with no df</td></tr></table></div>
+<div class="formula">s(pooled)² = <span class="frac"><span>(n₁ − 1)s₁² + (n₂ − 1)s₂²</span><span>n₁ + n₂ − 2</span></span> &nbsp;&nbsp; t = <span class="frac"><span>x̄₁ − x̄₂</span><span>s(pooled) √(1/n₁ + 1/n₂)</span></span></div>
+<p>Here s(pooled)² is the pooled variance: a weighted average of the two sample variances, each weighted by its n − 1. It assumes both groups share one true spread, so a single s(pooled) is used for both, and the df becomes n₁ + n₂ − 2.</p>
+<div class="work"><h4>Hand example: the same 8 against 8, three ways</h4><p>Welch (done above): SE = 0.25, t = 2.80, df = 13.0, p = 0.0150</p><p>Pooled: s(pooled)² = (7 × 0.32 + 7 × 0.18) / 14 = 3.5 / 14 = 0.25, so s(pooled) = 0.5</p><p>SE = 0.5 × √(1/8 + 1/8) = 0.5 × 0.5 = 0.25, t = 0.7 / 0.25 = 2.8, with df = 8 + 8 − 2 = 14</p><p>p from Sheets: =T.TEST(new_range, old_range, 2, 2) gives 0.0142. At α = 0.05, reject H₀, as before</p><p>Two-sample z, if σ = 0.6 were known for both recipes: SE = √(0.6² / 8 + 0.6² / 8) = √(0.045 + 0.045) = √0.09 = 0.3</p><p>z = 0.7 / 0.3 = 2.33. Sheets: =2*(1-NORM.S.DIST(2.333,TRUE)) gives 0.0196</p></div>
+<div class="card"><h3>Three versions, one set of data</h3><div class="row" id="tv"></div><div class="readout" id="tvO" aria-live="polite"></div></div>
+<p>With equal group sizes and similar spreads, the three answers sit close together, as here. They drift apart when the spreads differ and the group sizes differ, because the pooled SE then misjudges the real wobble of the gap. Welch costs almost nothing when the spreads are equal, which is why it is the default. The two-sample z is rare, since two known σ values rarely exist. In scipy, <code>equal_var=True</code> runs the pooled test and <code>equal_var=False</code> runs Welch. In Sheets, the last argument of <code>T.TEST</code> is 2 for pooled and 3 for Welch.</p>
+<div class="key"><b>Interview question:</b> “Pooled or Welch?” Welch by default, because it does not assume equal spreads. The pooled test is fine when the two sample SDs are close, and the two-sample z only when σ is known for both groups.</div>
+<h3>The same customer twice: the paired t-test</h3>
+<p>Customers differ in taste. Some people give everything a 6, others give everything an 8. Comparing two separate averages mixes that customer-to-customer spread into the noise. If the same customer scores both recipes, each customer's difference removes their own baseline. The test then runs on the differences alone, as a one-sample test with H₀: the average difference is 0.</p>
+<div class="formula">t = <span class="frac"><span>d̄</span><span>s(diff) / √n</span></span></div>
+<p>Here d is new score minus old score for one customer, d̄ is the average difference, s(diff) is the SD of the differences, and n is the number of customers.</p>
+<div class="tw"><table class="num"><tr><th>Customer</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+<tr><td>Old</td><td>6.2</td><td>7.8</td><td>5.9</td><td>8.4</td><td>7.1</td><td>6.6</td><td>8.9</td><td>7.3</td><td>6.0</td></tr>
+<tr><td>New</td><td>6.6</td><td>7.7</td><td>6.6</td><td>8.5</td><td>8.3</td><td>8.0</td><td>8.9</td><td>7.6</td><td>7.4</td></tr>
+<tr><td>Difference (new − old)</td><td>0.4</td><td>−0.1</td><td>0.7</td><td>0.1</td><td>1.2</td><td>1.4</td><td>0.0</td><td>0.3</td><td>1.4</td></tr></table></div>
+<div class="work"><h4>Hand example: 9 customers who tasted both</h4><p>Differences: 0.4, −0.1, 0.7, 0.1, 1.2, 1.4, 0.0, 0.3, 1.4. Sum = 5.4, so d̄ = 5.4 / 9 = 0.6</p><p>Deviations from 0.6: −0.2, −0.7, 0.1, −0.5, 0.6, 0.8, −0.6, −0.3, 0.8</p><p>Squared: 0.04, 0.49, 0.01, 0.25, 0.36, 0.64, 0.36, 0.09, 0.64. Sum = 2.88, so s(diff)² = 2.88 / 8 = 0.36 and s(diff) = 0.6</p><p>SE = 0.6 / √9 = 0.6 / 3 = 0.2</p><p>t = 0.6 / 0.2 = 3.0, with df = 8. p from Sheets: =T.DIST.2T(3, 8) = 0.0171</p></div>
+<div class="card"><h3>The same 9 customers, two tests</h3>
+<div class="row" id="pw"></div>
+<svg id="pwSvg" viewBox="0 0 600 250" role="img" aria-label="Each of the nine customers' old and new scores joined by a line, so the pairing is visible"></svg>
+<div class="readout" id="pwO" aria-live="polite"></div></div>
+<div class="tw"><table><tr><th>Same people measured twice?</th><th>Test</th><th>Example</th></tr>
+<tr><td>Yes: before and after, left and right, old and new on one person</td><td><b>Paired t-test</b></td><td>30 customers each taste both recipes</td></tr>
+<tr><td>No: different people in each group</td><td><b>Two-sample (Welch) t-test</b></td><td>60 customers taste only the old, 60 other customers only the new</td></tr></table></div>
+<p>The code reruns both hand examples, then shows what happens if the paired data are fed to the wrong test, then runs the full files and checks the 30 paired differences.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>import pandas as pd
+from scipy import stats
+
+recipes = pd.read_csv("masalabox_recipe.csv")
+pairs = pd.read_csv("masalabox_paired.csv")
+new = recipes[recipes["recipe"] == "new"]["taste_score"]
+old = recipes[recipes["recipe"] == "old"]["taste_score"]
+
+# 1. Two independent groups: the first 8 customers of each recipe (the hand example)
+r = stats.ttest_ind(new.head(8), old.head(8), equal_var=False)
+print(f"Two-sample, 8 vs 8:       t = {r.statistic:.2f}, df = {r.df:.1f}, p = {r.pvalue:.4f}")
+
+# 2. The same 9 customers who tasted both recipes (the hand example)
+first9 = pairs.head(9)
+r = stats.ttest_rel(first9["taste_new"], first9["taste_old"])
+print(f"Paired, 9 customers:      t = {r.statistic:.2f}, df = {r.df}, p = {r.pvalue:.4f}")
+r = stats.ttest_ind(first9["taste_new"], first9["taste_old"], equal_var=False)
+print(f"Wrong test on the pairs:  t = {r.statistic:.2f}, df = {r.df:.1f}, p = {r.pvalue:.4f}")
+
+# 3. The full files
+r = stats.ttest_ind(new, old, equal_var=False)
+print(f"Two-sample, 60 vs 60:     t = {r.statistic:.2f}, df = {r.df:.1f}, p = {r.pvalue:.2g}")
+print(f"Mean taste score: old = {old.mean():.2f}, new = {new.mean():.2f}")
+r = stats.ttest_rel(pairs["taste_new"], pairs["taste_old"])
+print(f"Paired, 30 customers:     t = {r.statistic:.2f}, df = {r.df}, p = {r.pvalue:.2g}")
+print(f"Average gain per customer = {(pairs['taste_new'] - pairs['taste_old']).mean():.2f}")
+
+# 4. Ground rule for the paired test: the 30 differences should be roughly bell-shaped
+w, p = stats.shapiro(pairs["taste_new"] - pairs["taste_old"])
+print(f"Shapiro on the 30 differences: W = {w:.3f}, p = {p:.4f}")</code></pre>
+<pre class="out"><code>Two-sample, 8 vs 8:       t = 2.80, df = 13.0, p = 0.0150
+Paired, 9 customers:      t = 3.00, df = 8, p = 0.0171
+Wrong test on the pairs:  t = 1.35, df = 14.8, p = 0.1970
+Two-sample, 60 vs 60:     t = 5.43, df = 103.1, p = 3.8e-07
+Mean taste score: old = 7.45, new = 7.98
+Paired, 30 customers:     t = 6.94, df = 29, p = 1.3e-07
+Average gain per customer = 0.54
+Shapiro on the 30 differences: W = 0.945, p = 0.1224</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The hand results are reproduced: t = 2.80 with df = 13.0 and p = 0.0150 for 8 against 8, and t = 3.00 with df = 8 and p = 0.0171 for the 9 pairs.</li>
+<li>The same 9 customers run through the two-sample test give t = 1.35 and p = 0.197. Ignoring the pairing keeps the customer-to-customer spread in the noise and hides a real gain.</li>
+<li>On the full files, the new recipe's average is 7.98 against 7.45 (t = 5.43), and the paired gain per customer is 0.54 (t = 6.94). Both are clear at any usual α.</li>
+<li>The ground rules hold for the ratings. The taste scores passed the check, and so do the 30 paired differences (Shapiro p = 0.1224), which is the column the paired test needs. The wait times do not pass, so they are handled separately below.</li>
+</ul>
+<div class="card"><h3>Imran's wait-time question</h3><p style="margin-top:0">Both wait columns fail the Shapiro check (p = 0.0001 for the new recipe and p = 0.0034 for the old), so the result is approximate. In Sheets, <code>=T.TEST(new_wait, old_wait, 2, 3)</code> on the 60 against 60 waits gives <b>p = 0.092</b>. The averages are 22.9 against 19.7 minutes, a gap of about 3.1 minutes (t = 1.70, df about 108). That is not significant at 0.05.</p>
+<p style="margin-bottom:0">So ratings are up by about 0.5 points with strong evidence, and waits may be about 3 minutes longer but the evidence is weak. A larger sample, or a test that does not need a bell shape, is the next step.</p></div>
+<details><summary><span class="tag">Doubt</span>Can I use the two-sample test on paired data to keep things simple?</summary><p>It runs, but it throws away the information that the same person gave both scores. The output above shows the price: p = 0.197 against 0.0171 on the same 9 customers. When the design pairs the data, use the paired test.</p></details>
+<details><summary><span class="tag">Doubt</span>Why did the wrong test give a bigger p-value?</summary><p>The old scores range from 5.9 to 8.9 across customers, which is far wider than the differences within each customer. The two-sample test treats all of that spread as noise. The paired test cancels it, because each customer is compared with themselves.</p></details>
+<div class="key"><b>Interview question:</b> “Same users before and after, or different users in each group?” Same users means paired. Different users in an A/B test means two-sample. Say which one you chose and why.</div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="prop">
+<h2><span>Conversion rates</span>Proportions</h2>
+<aside class="story"><b class="st">Masalabox story · 5 of 7 · Did the new recipe bring customers back?</b>
+<p><b>Situation:</b> Imran tracked reorders within a week. Of 800 customers who got the old recipe, 140 reordered. Of 800 who got the new recipe, 180 reordered.</p>
+<p><b>Question:</b> Is 22.5% against 17.5% a real difference?</p>
+<details><summary>The idea at work</summary><p>A conversion rate is a proportion, and comparing two proportions is a z-test with a pooled rate under H₀.</p></details></aside>
+<p>A conversion rate is the share of customers who did something: reordered, signed up, clicked. Each customer is a 0 or a 1, and the rate p̂ = x / n is the average of those 0s and 1s. For a 0/1 outcome, the spread is fixed by the rate itself, √(p(1 − p)), so σ is not a separate unknown. That is why a proportion uses a z-test and not a t-test.</p>
+<h3>One group against a target: the one-sample z-test</h3>
+<p>Imran promised the board that 20% of customers reorder within a week. A fresh sample of 400 customers on the new recipe shows 98 reorders. Is the true reorder rate still 20%?</p>
+<p>H₀: p = 0.20 and H₁: p ≠ 0.20, where p is the true reorder rate. The sample rate is p̂ = 98 / 400 = 0.245. If H₀ is true, the spread of one customer is fixed by the target, √(0.20 × 0.80), so the SE of a sample rate is built from the claimed rate p₀ and not from p̂.</p>
+<div class="formula">z = <span class="frac"><span>p̂ − p₀</span><span>√( p₀(1 − p₀) / n )</span></span></div>
+<p>Here p̂ is the sample rate, p₀ is the rate H₀ claims, and n is the sample size. The shape is the one from every test so far: a gap divided by its own typical wobble.</p>
+<div class="work"><h4>Hand example: one-sample z for a conversion target</h4><p>H₀: p = 0.20. H₁: p ≠ 0.20. α = 0.05</p><p>p̂ = 98 / 400 = 0.245. Gap = 0.245 − 0.20 = 0.045</p><p>SE = √(0.20 × 0.80 / 400) = √0.0004 = 0.02</p><p>z = 0.045 / 0.02 = 2.25</p><p>z-table: P(Z ≤ 2.25) = 0.9878, tail 0.0122, two tails 0.0244</p><p>Sheets check: =2*(1-NORM.S.DIST(2.25,TRUE)) = 0.0244. At α = 0.05, reject H₀</p><p>Ground-rule check: expected reorders and non-reorders are 400 × 0.20 = 80 and 400 × 0.80 = 320, both above 10</p></div>
+<p>The SE uses p₀ because the test asks how far the sample sits from the target if the target were true, so the wobble is worked out inside that world. Using p̂ would give an SE of 0.0215 and z = 2.09, a slightly different answer. The two-group test below follows the same idea and uses the pooled rate.</p>
+<h3>Two groups: the pooled z-test</h3>
+<p>H₀ says both groups share one true reorder rate. If that is so, the best estimate of the shared rate uses both groups together, which is called the <b>pooled rate</b>.</p>
+<div class="formula">z = <span class="frac"><span>p̂₂ − p̂₁</span><span>√( p̂(1 − p̂)(1/n₁ + 1/n₂) )</span></span></div>
+<p>Here p̂₁ and p̂₂ are the two sample rates (x₁/n₁ and x₂/n₂). In the denominator, p̂ is the pooled rate (x₁ + x₂) / (n₁ + n₂), the same for both groups under H₀. The denominator is the SE of the gap, built from the pooled rate's spread p̂(1 − p̂) and the two group sizes.</p>
+<div class="work"><h4>Hand example: reorders within a week</h4><p>Old: p̂₁ = 140 / 800 = 0.175. New: p̂₂ = 180 / 800 = 0.225. Gap = 0.05</p><p>Pooled: p̂ = (140 + 180) / (800 + 800) = 320 / 1,600 = 0.20</p><p>SE = √(0.20 × 0.80 × (1/800 + 1/800)) = √(0.16 × 0.0025) = √0.0004 = 0.02</p><p>z = 0.05 / 0.02 = 2.5</p><p>z-table: P(Z ≤ 2.50) = 0.9938, tail 0.0062, two tails 0.0124</p><p>Sheets check: =2*(1-NORM.S.DIST(2.5,TRUE)) = 0.0124. At α = 0.05, reject H₀</p><p>Ground-rule check: expected reorders and non-reorders per group are about 160 and 640, far above 10</p></div>
+<div class="card"><h3>Try the pooled z-test</h3>
+<p style="margin-top:0">Pick a case, or keep the rates of 17.5% and 22.5% and change the number of customers per group.</p>
+<div class="row" id="pp"></div>
+<div class="row"><label for="pn8">Customers per group n = <b id="pn8v"></b></label><input type="range" id="pn8" min="100" max="3000" step="50" value="800"></div>
+<svg id="ppSvg" viewBox="0 0 600 120" role="img" aria-label="Two bars showing the old and new conversion rates"></svg>
+<div class="stats"><div class="stat"><b id="ppz"></b>z</div><div class="stat"><b id="ppp"></b>two-sided p</div><div class="stat"><b id="ppg"></b>gap</div></div>
+<div class="readout" id="ppO" aria-live="polite"></div></div>
+<h3>What to notice</h3>
+<ul>
+<li>The gap is 5 percentage points (22.5% − 17.5%), which is a 29% relative increase (0.05 / 0.175 = 0.286). “5%” and “5 percentage points” mean different things, so say which one.</li>
+<li>The conversion test needs enough customers in both outcomes. A common check is at least 10 expected yes and 10 expected no in each group.</li>
+<li>A statsmodels call, <code>proportions_ztest</code>, returns the same size of z (2.5) and the same p of 0.0124 as this hand work. The sign of z depends on the order of the two groups.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Why pool? We already have two separate rates.</summary><p>H₀ says the two groups have the same true rate. Under that assumption, the most reliable estimate of the single shared rate comes from using all 1,600 customers. The test then asks how surprising the observed gap is in that shared world.</p></details>
+<details><summary><span class="tag">Doubt</span>Can I use a chi-square test for a conversion comparison?</summary><p>Yes. A conversion comparison is a 2 × 2 table of reordered or not, by recipe. The chi-square test on that table gives 6.25, which is 2.5 squared, and the same p-value of 0.0124, when it is run without a continuity correction. scipy's <code>chi2_contingency</code> applies the Yates correction to 2 × 2 tables by default, which gives 5.94 and p = 0.0148, so a learner who tries it should set <code>correction=False</code> to match the z-test. The next section shows how the chi-square statistic is built.</p></details>
+<div class="key"><b>Interview question:</b> “Conversion went from 17.5% to 22.5%. Is that significant?” Answer with the sample sizes, the pooled z-test (z = 2.5, p = 0.012 here), and the gap in percentage points. Then ask whether 5 points is worth acting on, as in Class 7.</div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="chi">
+<h2><span>Categories</span>Chi-square: is there a relationship?</h2>
+<aside class="story"><b class="st">Masalabox story · 6 of 7 · Do new customers pick milder spice?</b>
+<p><b>Situation:</b> Kavya has 200 orders of the new recipe, each with a spice level (mild, medium, hot) and a customer type (new or repeat).</p>
+<p><b>Question:</b> Is spice choice related to being a new or a repeat customer?</p>
+<details><summary>The idea at work</summary><p>Chi-square compares the counts we see with the counts we would see if the two columns were unrelated.</p></details></aside>
+<p>When both columns are categories, there is no average to compare, only counts in a table. H₀ says the two columns are unrelated. If they are unrelated, each customer type should split across spice levels in the same proportions as everyone else.</p>
+<div class="formula">χ² = Σ <span class="frac"><span>(O − E)²</span><span>E</span></span> &nbsp;&nbsp; E = <span class="frac"><span>row total × column total</span><span>grand total</span></span></div>
+<p>Here O is the observed count in a cell and E is the expected count if the columns were unrelated. Each cell contributes (O − E)² / E: the squared gap, scaled by how big the expected count is, so a gap of 10 on an expected 30 counts more than a gap of 10 on an expected 300. The sum adds up every cell. Larger totals mean a bigger mismatch.</p>
+<div class="work"><h4>Hand example: spice level by customer type</h4><p>Observed. New: mild 40, medium 35, hot 25 (row total 100). Repeat: mild 20, medium 45, hot 35 (row total 100). Column totals 60, 80, 60. Grand total 200</p><p>Expected for new, mild = 100 × 60 / 200 = 30. New, medium = 100 × 80 / 200 = 40. New, hot = 100 × 60 / 200 = 30. Repeat has the same expected counts: 30, 40, 30</p><p>Contributions, new: (40 − 30)² / 30 = 3.33, (35 − 40)² / 40 = 0.63, (25 − 30)² / 30 = 0.83</p><p>Contributions, repeat: (20 − 30)² / 30 = 3.33, (45 − 40)² / 40 = 0.63, (35 − 30)² / 30 = 0.83</p><p>χ² = 3.33 + 0.63 + 0.83 + 3.33 + 0.63 + 0.83 = 9.58, with df = (2 − 1) × (3 − 1) = 2</p><p>p from Sheets: =CHISQ.DIST.RT(9.5833, 2) = 0.0083. At α = 0.05, reject H₀</p></div>
+<div class="card"><h3>Move the counts</h3>
+<p style="margin-top:0">Shift mild picks between new and repeat customers while the row and column totals stay fixed. At 40 you get the table above. Darker cells contribute more to χ².</p>
+<div class="row"><label for="cha">New customers choosing mild = <b id="chav"></b></label><input type="range" id="cha" min="10" max="55" step="1" value="40"></div>
+<div class="tw"><table class="num" id="chT" aria-label="Observed counts with each cell's contribution to chi-square"></table></div>
+<div class="readout" id="chO" aria-live="polite"></div></div>
+<h3>What to notice</h3>
+<ul>
+<li>The test says the pattern differs from “unrelated”. It does not say how. The cells with the biggest contributions, new customers and repeat customers in the mild column, show where: new customers pick mild more than expected, and repeat customers pick it less.</li>
+<li>The ground rules: independent customers (the 200 orders here come from 200 different customers, and a customer who ordered twice would be counted once), counts not percentages, and an expected count of at least about 5 in every cell. Here the smallest expected count is 30.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>So chi-square proves new customers prefer mild?</summary><p>It shows that spice choice and customer type are not independent in this sample. A preference is one reading of the pattern, and the table shows the direction. As in Class 5, a relationship does not by itself say why.</p></details>
+<h3>One column against a stated split: goodness of fit</h3>
+<p>The same statistic works with a single categorical column. Kavya stocked spice packs for a planned split of 35% mild, 40% medium and 25% hot. Do the same 200 orders fit that plan? H₀ says the orders follow the planned split.</p>
+<p>The expected count for each category is the order total times its planned share. The statistic is the same χ² = Σ (O − E)² / E. The df is the number of categories minus 1: the shares add to 100%, so once two of the counts are known, the third is decided.</p>
+<div class="work"><h4>Hand example: the spice stock plan against the 200 orders</h4><p>Observed: mild 60, medium 80, hot 60. Total 200</p><p>Expected = 200 × share. Mild: 200 × 0.35 = 70. Medium: 200 × 0.40 = 80. Hot: 200 × 0.25 = 50</p><p>Contributions: (60 − 70)² / 70 = 1.43, (80 − 80)² / 80 = 0.00, (60 − 50)² / 50 = 2.00</p><p>χ² = 1.43 + 0.00 + 2.00 = 3.43, with df = 3 − 1 = 2</p><p>p from Sheets: =CHISQ.DIST.RT(3.4286, 2) = 0.1801. At α = 0.05, fail to reject H₀</p><p>Ground-rule check: every expected count is at least 5, and the smallest is 50</p></div>
+<p>Failing to reject does not prove the plan is right. It says 200 orders show no clear mismatch with the 35/40/25 split, and a mild mismatch could still hide in a sample this size. Goodness of fit has one column and a stated split. Independence has two columns and no stated split. The df rule follows the shape: categories − 1 for one column, and (rows − 1) × (columns − 1) for a table.</p>
+<div class="key"><b>Interview question:</b> “Which test for two categorical columns?” Chi-square test of independence. Use counts, check expected counts, and name the cells that drive the result. For one column against a stated split, use the goodness-of-fit version, with df = categories − 1.</div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>Which test? Critique the AI</h2>
+<aside class="story"><b class="st">Masalabox story · 7 of 7 · The AI picks the tests</b>
+<p><b>Situation:</b> Imran asks an AI assistant to name the right test for four Masalabox questions so Zoya can run them in one afternoon.</p>
+<p><b>Question:</b> Which picks should Zoya trust?</p>
+<details><summary>The idea at work</summary><p>AI tools often pick a test by keywords such as “two sets” or “conversion”, not by the shape of the data.</p></details></aside>
+<p><b>Step 1.</b> Paste this into an AI assistant:</p>
+<div class="key">“Name the right statistical test and give one line of reasoning for each. (1) The same 9 customers rated the old recipe and the new recipe. (2) 140 of 800 customers reordered on the old recipe and 180 of 800 on the new one. (3) 9 new-recipe taste scores are compared with a long-run average of 7.6, and the population SD is not known. (4) Customers are counted by spice level (mild, medium, hot) and by type (new, repeat).”</div>
+<div class="card"><h3>The AI replies</h3><p style="margin-top:0"><em>“(1) Independent two-sample t-test, since there are two sets of ratings. (2) Two-proportion z-test, since conversion is a proportion. (3) One-sample z-test, since we compare a mean with a known value. (4) Paired t-test, since each customer has two attributes.”</em></p>
+<p><small>This reply is written to show slips that AI tools commonly make, with one correct pick mixed in. It is not captured from a live model. Run the same prompt on your own AI tool: if its reply differs, the verify step still applies.</small></p></div>
+<p><b>Step 2.</b> Check each pick against four questions: <b>How many groups? Are the same people measured twice? Is the data a mean, a proportion or a category count? Is σ known?</b></p>
+<div class="card"><h3>Grade each pick</h3><div id="picks"></div><div class="readout" id="pickS" aria-live="polite"></div></div>
+<div class="tw"><table><tr><th>Pick</th><th>Verdict</th><th>Right test</th><th>Question that catches it</th></tr>
+<tr><td>1</td><td>Wrong</td><td>Paired t-test</td><td>Are the same people measured twice?</td></tr>
+<tr><td>2</td><td>Correct</td><td>Two-proportion z-test</td><td>Is the data a proportion with large counts?</td></tr>
+<tr><td>3</td><td>Wrong</td><td>One-sample t-test</td><td>Is σ known?</td></tr>
+<tr><td>4</td><td>Wrong</td><td>Chi-square test</td><td>Is the data a mean, a proportion or category counts?</td></tr></table></div>
+<details><summary>Three of the four picks were wrong, and each reasoning line still sounded sensible. Which checking question would have caught each one?</summary><p>Pick 1 falls to “are the same people measured twice?”, pick 3 to “is σ known?”, and pick 4 to “is the data a mean, a proportion or category counts?”. The list of questions is the decision process, and the AI skipped it.</p></details>
+<div class="key"><b>Habit to carry out of this class:</b> when a tool names a test, ask the four questions yourself and then check the ground rules. A confident one-line reason is not a check.</div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>Where each test statistic comes from</h3>
+<p>Every statistic in this class has the same skeleton: <b>(what we saw − what H₀ says) ÷ its typical wobble</b>. The tests differ in how the wobble is estimated, and that decides which curve the p-value is read from.</p>
+<ul>
+<li><b>z for means:</b> the wobble is σ/√n, with σ known, so the statistic follows the standard normal curve exactly (when the data are normal) or closely (large n).</li>
+<li><b>t for means:</b> the wobble is s/√n, and s is itself random. A small sample sometimes underestimates the spread, which makes t too big by luck. The t curve has fatter tails to account for that.</li>
+<li><b>z for proportions:</b> the 0/1 outcome has spread √(p(1 − p)), fixed by the rate, so no separate estimate is needed. The curve is the normal, for counts large enough.</li>
+<li><b>Chi-square:</b> a sum of squared gaps, each scaled by its expected count. Squares are never negative, so the curve lives on the positive side only.</li>
+</ul>
+<h3>Why df = n − 1</h3>
+<p>The sample SD measures deviations from the sample's own average, and deviations from their own average always add to zero. In the 9-score hand example: −0.9 − 0.6 − 0.4 − 0.3 + 0.1 + 0.2 + 0.4 + 0.5 + 1.0 = 0. So once 8 of the 9 deviations are known, the ninth is fixed. Only 8 are free to vary, and s² divides by 8 for the same reason. That count of free pieces is the <b>degrees of freedom</b>. For a chi-square table, once the row and column totals are fixed, only (rows − 1) × (columns − 1) cells can be filled freely. For 2 rows and 3 columns that is 1 × 2 = 2, as in the spice example.</p>
+<h3>Where the t curve comes from</h3>
+<p>Draw many samples of n values from a normal population. For each sample, work out z (using the true σ) and t (using the sample's own s). The z values follow the normal curve. The t values spread out more, and the smaller the n, the fatter the tails.</p>
+<div class="card"><h3>Draw it (simulation)</h3>
+<div class="row" id="dn"></div><div class="row"><button id="dgo" class="solid">Draw 5,000 samples</button></div>
+<svg id="dSvg" viewBox="0 0 600 230" role="img" aria-label="Histogram of t statistics from simulated samples with the standard normal curve and the t curve drawn over it"></svg>
+<div class="readout" id="dO" aria-live="polite"></div></div>
+<p>The practical effect: if you cut t at ±1.96 as though it were z, you reject a true H₀ more than 5% of the time when n is small. Reading t on its own curve restores the 5%. The t curve with df = n − 1 matches the histogram closely, and as n grows it merges with the normal curve.</p>
+<h3>Where the chi-square curve comes from</h3>
+<p>If Z₁, Z₂, … are independent standard normal values, then Z₁² + Z₂² + … + Z_k² follows a chi-square curve with df = k. The statistic Σ (O − E)² / E is a version of this sum, with the number of freely varying pieces as its df.</p>
+<div class="card"><h3>Add squared normals (simulation)</h3>
+<div class="row" id="kn"></div><div class="row"><button id="kgo" class="solid">Draw 5,000 sums</button></div>
+<svg id="kSvg" viewBox="0 0 600 230" role="img" aria-label="Histogram of sums of squared standard normal values with the chi-square curve drawn over it"></svg>
+<div class="readout" id="kO" aria-live="polite"></div></div>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>Check the ground rules first</h3><p>Independent observations, a roughly bell-shaped column or a large n, and the right kind of data. A QQ plot and Shapiro-Wilk help. Taste scores passed and wait times did not.</p></div>
+<div class="card"><h3>z or t, two-sample or paired</h3><p>Use z when σ is known and t when it is estimated, and use two-sample for different people and paired for the same people. On the same 9 customers, the right test gave p = 0.017 and the wrong one gave 0.197. Welch is the default two-sample test, and the pooled version needs equal spreads.</p></div>
+<div class="card"><h3>Rates and categories</h3><p>Test one rate against a target with the one-sample z, compare two conversion rates with a pooled z-test (z = 2.5 for 17.5% against 22.5%), and test categories with chi-square, which compares observed counts with the counts expected if the columns were unrelated, or if a stated split were true for a single column.</p></div>
+<div class="key"><b>Up next, three or more groups:</b> why not run many t-tests, how ANOVA answers it, and Kruskal-Wallis for when the bell shape fails.</div>
+<h3>Practice resources</h3>
+<ul class="res">
+<li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey: tests for means, proportions and chi-square</a></li>
+<li><a href="https://www.evanmiller.org/ab-testing/" target="_blank" rel="noopener">Evan Miller's A/B testing tools</a></li>
+</ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 8 (Post-Read)</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const m=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',PLL='#fdeaf0',MLL='#eaf7f1',K='#33232d',GR='#cdb7c2';
+const txt=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const halo='style="paint-order:stroke;stroke:#fff;stroke-width:4px"';
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const seed=()=>Math.floor(Math.random()*1e9);
+const gauss=R=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+const sf=z=>0.5*erfc(z/Math.SQRT2),p2=z=>erfc(Math.abs(z)/Math.SQRT2),cdf=z=>1-sf(z);
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+function grader(box,scoreId,items){const done={};items.forEach(([c,v,ch,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) “${c}”`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g===v;o.className='readout';o.innerHTML=`${g===v?'✓':'✗'} <b>Verdict: ${v}.</b> ${ch?'Check: '+ch+'<br>':''}${w}`;$(scoreId).textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$(box).append(d)});$(scoreId).textContent='Pick a verdict for each one.'}
+
+// ---- special functions
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(x,a,b){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=300;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(x,a,b)/a:1-bt*betacf(1-x,b,a)/b}
+const tp2=(t,df)=>isFinite(df)?ibeta(df/(df+t*t),df/2,.5):p2(t);
+function gq(a,x){if(x<=0)return 1;if(x<a+1){let s=1/a,t=s,n=a;for(let i=0;i<500;i++){n++;t*=x/n;s+=t;if(Math.abs(t)<Math.abs(s)*1e-15)break}return 1-s*Math.exp(-x+a*Math.log(x)-lgam(a))}
+let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chisf=(x,k)=>gq(k/2,x/2);
+const tpdf=(x,df)=>isFinite(df)?Math.exp(lgam((df+1)/2)-lgam(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+x*x/df,-(df+1)/2):pdf(x);
+const chipdf=(x,k)=>x<=0?0:Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.log(2)-lgam(k/2));
+const fp=p=>p<1e-4?(p<1e-12?'below 0.000001':'below 0.0001'):p.toFixed(4);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const mu=mean(a);return a.reduce((s,v)=>s+(v-mu)**2,0)/(a.length-1)};
+function curves(id,fns,lo,hi,yMax,mark,tails,xs){const W=540,X=v=>30+(v-lo)/(hi-lo)*W,Y=v=>190-v/yMax*165;let s=ln(30,190,570,190);
+if(tails!=null){const a=Math.abs(tails);if(a<hi)[[a,hi],[lo,-a]].forEach(([l,h])=>{let d=`M${X(l)},190 `;for(let t=l;t<=h+1e-9;t+=(hi-lo)/270)d+=`L${X(t).toFixed(1)},${Y(fns[0][0](t)).toFixed(1)} `;d+=`L${X(h)},190Z`;s+=`<path d="${d}" fill="${P}" fill-opacity=".5"/>`})}
+fns.forEach(([f,c,dash,w])=>{let d='M';for(let t=lo;t<=hi+1e-9;t+=(hi-lo)/270)d+=`${X(t).toFixed(1)},${Y(f(t)).toFixed(1)} `;s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w||2.5}" ${dash?`stroke-dasharray="${dash}"`:''}/>`});
+(mark||[]).forEach(([v,t])=>{s+=ln(X(v),30,X(v),190,K,1.5,'5 4')+txt(X(v),24,t,'middle',halo)});
+for(let t=Math.ceil(lo);t<=hi;t+=xs||1)s+=ln(X(t),190,X(t),195,K,1)+txt(X(t),210,t);$(id).innerHTML=s}
+function hist2(id,vals,total,lo,hi,B,col,ovs,lines,xl){const cnt=Array(B).fill(0),bw=(hi-lo)/B;vals.forEach(v=>{if(v>=lo&&v<hi)cnt[Math.floor((v-lo)/bw)]++});
+const H=Math.max(...cnt,...ovs.map(o=>Math.max(...cnt.map((_,i)=>o[0](lo+(i+.5)*bw)*total*bw)))),X=v=>30+(v-lo)/(hi-lo)*540,Y=c=>190-Math.min(c,H)/H*165;let s=ln(30,190,570,190);
+cnt.forEach((c,i)=>{s+=`<rect x="${30+i*540/B}" y="${Y(c)}" width="${Math.max(540/B-1,1)}" height="${190-Y(c)}" fill="${col(lo+(i+.5)*bw)}"/>`});
+ovs.forEach(([f,c,dash])=>{let d='M';for(let k=0;k<=B*4;k++){const v=lo+k*bw/4;d+=`${X(v).toFixed(1)},${Y(f(v)*total*bw).toFixed(1)} `}s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:''}/>`});
+(lines||[]).forEach(([v,t])=>{s+=ln(X(v),30,X(v),190,K,1.5,'5 4')+txt(X(v),24,t,'middle',halo)});
+s+=txt(30,208,lo,'start')+txt(570,208,hi,'end')+txt(300,224,xl);$(id).innerHTML=s}
+
+// ---- cold open
+const OLD=[6.9,7.0,7.1,7.3,7.3,7.7,7.8,8.1],NEW=[7.3,7.4,7.8,8.1,8.2,8.5,8.7,8.8];
+(()=>{const X=v=>40+(v-6.5)/2.5*520;let s=ln(40,110,560,110);for(let t=6.5;t<=9;t+=.5)s+=ln(X(t),110,X(t),115)+txt(X(t),130,t.toFixed(1));
+[[OLD,40,PL,P,'Old'],[NEW,75,ML,M,'New']].forEach(([a,y,f,c,l])=>{const seen={};a.forEach(v=>{const k=seen[v]=(seen[v]||0)+1;s+=`<circle cx="${X(v)}" cy="${y-(k-1)*14}" r="6" fill="${f}" stroke="${c}" stroke-width="2"/>`});s+=ln(X(mean(a)),y-24,X(mean(a)),y+14,c,3)+txt(X(mean(a)),y-28,l+' avg '+mean(a).toFixed(1),'middle',halo)});$('#dotSvg').innerHTML=s})();
+let vote8=null;const V8=['Clearly yes','Maybe','No'];
+V8.forEach(v=>{const b=el('button',v);b.onclick=()=>{press([...$('#v8').children],b);vote8=v;upd8()};$('#v8').append(b)});
+function upd8(){const c=+$('#cf8').value;$('#cf8v').textContent=c;$('#v8o').textContent=vote8?`Noted: “${vote8}”, ${c}/100 sure. The test comes in the two-group section.`:'Pick a guess, then set how sure you are.';const s=$('#s8');if(s)s.innerHTML=`<b>Your guess at the start:</b> ${vote8?`“${vote8}”, ${c}/100 sure`:'none recorded'}.`}
+$('#cf8').oninput=upd8;
+// ---- wait strip
+(()=>{const W=[12,14,16,18,20,25,26,32,34],X=v=>30+(v-8)/(38-8)*540;let on={med:true,mean:true};
+function draw(){let s=ln(30,80,570,80)+[10,15,20,25,30,35].map(t=>ln(X(t),80,X(t),85)+txt(X(t),102,t)).join('')+txt(300,122,'wait time (minutes)');W.forEach(v=>s+=`<circle cx="${X(v)}" cy="62" r="7" fill="${PL}" stroke="${P}" stroke-width="2"/>`);
+if(on.med)s+=ln(X(20),28,X(20),80,M,3)+txt(X(20)-6,22,'median 20','end',halo);if(on.mean)s+=ln(X(197/9),38,X(197/9),80,P,3,'6 4')+txt(X(197/9)+6,32,'mean 21.9','start',halo);$('#waitSvg').innerHTML=s}
+[['#wMed','med'],['#wMean','mean']].forEach(([id,k])=>$(id).onclick=()=>{on[k]=!on[k];$(id).setAttribute('aria-pressed',on[k]);draw()});draw()})();
+
+// ---- t vs z
+const DFS=[[8,'df = 8'],[29,'df = 29'],[120,'df = 120'],[Infinity,'z (df infinite)']];
+DFS.forEach(([d,t])=>{const b=el('button',t);b.dataset.d=d;$('#tdf').append(b)});
+function tvz(){const t=+$('#tt').value,df=+$('#tdf [aria-pressed=true]').dataset.d;$('#ttv').textContent=t.toFixed(2);const pT=tp2(t,df),pZ=p2(t);$('#tpT').textContent=pT.toFixed(4);$('#tpZ').textContent=pZ.toFixed(4);
+curves('#tSvg',[[x=>tpdf(x,df),P],[pdf,M,'6 4',2]],-4.5,4.5,.42,[[t,'t = '+t.toFixed(2)],[-t,'']],t,1);
+$('#tOut').innerHTML=`With a statistic of ${t.toFixed(2)}: the ${isFinite(df)?'t curve with df = '+df:'t curve (df infinite, the same as z)'} gives two-sided p = ${pT.toFixed(4)}, and the z curve gives ${pZ.toFixed(4)}. ${isFinite(df)&&Math.abs(pT-pZ)>.0005?`The t curve has fatter tails, so its p-value is ${pT>pZ?'larger':'smaller'}.`:'The two curves give the same answer here.'} Solid line: t curve. Dashed line: normal curve. Shaded: the p-value on the t curve.`}
+toggle('#tdf button',tvz,0);$('#tt').oninput=tvz;
+// ---- three versions
+const TV=['Welch t','Pooled t','Two-sample z (σ = 0.6)'];TV.forEach((t,i)=>{const b=el('button',t);b.dataset.i=i;$('#tv').append(b)});
+toggle('#tv button',b=>{const i=+b.dataset.i,m1=mean(NEW),m2=mean(OLD),v1=vr(NEW),v2=vr(OLD),n=8,g=m1-m2;let se,st,df,p,h;
+if(i===0){se=Math.sqrt(v1/n+v2/n);st=g/se;df=(v1/n+v2/n)**2/(((v1/n)**2+(v2/n)**2)/(n-1));p=tp2(st,df);h=`SE = √(${v1.toFixed(2)}/8 + ${v2.toFixed(2)}/8) = ${se.toFixed(2)}. t = ${g.toFixed(1)} / ${se.toFixed(2)} = ${st.toFixed(2)}, df = ${df.toFixed(1)}.`}
+else if(i===1){const sp2=((n-1)*v1+(n-1)*v2)/(2*n-2);se=Math.sqrt(sp2)*Math.sqrt(2/n);st=g/se;df=14;p=tp2(st,df);h=`s(pooled)² = ${sp2.toFixed(2)}, so s(pooled) = ${Math.sqrt(sp2).toFixed(2)}. SE = ${se.toFixed(2)}. t = ${st.toFixed(2)}, df = 14.`}
+else{se=Math.sqrt(2*.36/n);st=g/se;p=p2(st);h=`SE = √(0.6²/8 + 0.6²/8) = ${se.toFixed(2)}. z = ${g.toFixed(1)} / ${se.toFixed(2)} = ${st.toFixed(2)}, read on the normal curve with no df.`}
+$('#tvO').innerHTML=`${h} Two-sided p = <b>${p.toFixed(4)}</b>. ${p<.05?'Reject H₀ at α = 0.05.':'Fail to reject H₀ at α = 0.05.'}`});
+// ---- paired vs two-sample
+const OLD9=[6.2,7.8,5.9,8.4,7.1,6.6,8.9,7.3,6.0],NEW9=[6.6,7.7,6.6,8.5,8.3,8.0,8.9,7.6,7.4];
+['Paired t-test','Two-sample (Welch) t-test: wrong here'].forEach((t,i)=>{const b=el('button',t);b.dataset.i=i;$('#pw').append(b)});
+toggle('#pw button',b=>{const i=+b.dataset.i,Y=v=>230-(v-5.5)/(9.5-5.5)*200;let s='';for(let t=6;t<=9;t++)s+=ln(40,Y(t),560,Y(t),'#f0d5de',1)+txt(34,Y(t)+4,t,'end');
+const x1=200,x2=420;s+=txt(x1,246,'old')+txt(x2,246,'new');
+if(i===0)NEW9.forEach((v,k)=>{const d=v-OLD9[k];s+=ln(x1,Y(OLD9[k]),x2,Y(v),d>0?P:d<0?M:GR,2.5)});
+OLD9.forEach(v=>s+=`<circle cx="${x1}" cy="${Y(v)}" r="5" fill="${PL}" stroke="${P}" stroke-width="2"/>`);NEW9.forEach(v=>s+=`<circle cx="${x2}" cy="${Y(v)}" r="5" fill="${ML}" stroke="${M}" stroke-width="2"/>`);
+if(i===1){s+=ln(x1-50,Y(mean(OLD9)),x1+50,Y(mean(OLD9)),P,3)+ln(x2-50,Y(mean(NEW9)),x2+50,Y(mean(NEW9)),M,3)}
+$('#pwSvg').innerHTML=s;let st,df,p,h;
+if(i===0){const d=NEW9.map((v,k)=>v-OLD9[k]),sd=Math.sqrt(vr(d));st=mean(d)/(sd/3);df=8;p=tp2(st,df);h=`Each customer is compared with themselves. Average difference = ${mean(d).toFixed(1)}, s(diff) = ${sd.toFixed(1)}, SE = ${(sd/3).toFixed(1)}. t = ${st.toFixed(2)}, df = ${df}.`}
+else{const v1=vr(NEW9),v2=vr(OLD9),se=Math.sqrt(v1/9+v2/9);st=(mean(NEW9)-mean(OLD9))/se;df=(v1/9+v2/9)**2/(((v1/9)**2+(v2/9)**2)/8);p=tp2(st,df);h=`The pairing is ignored, so the spread between customers (old scores run from 5.9 to 8.9) stays in the noise. SE = ${se.toFixed(2)}. t = ${st.toFixed(2)}, df = ${df.toFixed(1)}.`}
+$('#pwO').innerHTML=`${h} Two-sided p = <b>${p.toFixed(4)}</b>. ${p<.05?'Reject H₀ at α = 0.05.':'Fail to reject H₀ at α = 0.05.'}`});
+// settle card
+$('#settle8').innerHTML='<p id="s8" style="margin-top:0"></p><p style="margin-bottom:0"><b>The test:</b> t = 2.80, p = 0.0150, so the groups differ at α = 0.05, even with the overlap in the scores. Whatever you guessed, the evidence from the test is what to act on, and the confidence number is worth comparing with it.</p>';upd8();
+
+// ---- proportions
+const PP=[['Old 140/800 vs new 180/800',.175,.225,800],['Page A 34/200 vs page B 46/200',.17,.23,200]];let ppi=0;
+PP.forEach((p,i)=>{const b=el('button',p[0]);b.dataset.i=i;$('#pp').append(b)});
+function ppu(){const [,r1,r2]=PP[ppi],n=+$('#pn8').value,x1=Math.round(r1*n),x2=Math.round(r2*n);$('#pn8v').textContent=n;const q1=x1/n,q2=x2/n,pl=(x1+x2)/(2*n),se=Math.sqrt(pl*(1-pl)*2/n),z=(q2-q1)/se,p=p2(z);
+$('#ppz').textContent=z.toFixed(2);$('#ppp').textContent=fp(p);$('#ppg').textContent=((q2-q1)*100).toFixed(1)+' pts';
+const w=v=>v*480/.3;$('#ppSvg').innerHTML=`<rect x="90" y="14" width="${w(q1)}" height="32" fill="${PL}" stroke="${P}" stroke-width="2"/>`+txt(84,35,'old / A','end')+txt(96+w(q1),35,(q1*100).toFixed(1)+'%','start')+`<rect x="90" y="62" width="${w(q2)}" height="32" fill="${ML}" stroke="${M}" stroke-width="2"/>`+txt(84,83,'new / B','end')+txt(96+w(q2),83,(q2*100).toFixed(1)+'%','start');
+$('#ppO').innerHTML=`${x1} of ${n} against ${x2} of ${n}. Pooled rate = ${(x1+x2)} / ${2*n} = ${pl.toFixed(3)}. SE = √(${pl.toFixed(3)} × ${(1-pl).toFixed(3)} × (1/${n} + 1/${n})) = ${se.toFixed(4)}. z = ${(q2-q1).toFixed(3)} / ${se.toFixed(4)} = ${z.toFixed(2)}, two-sided p = ${fp(p)}. <b>${p<.05?'Significant at 5%.':'Not significant at 5%.'}</b> The gap stays the same size, and only n changes the verdict.`}
+$$('#pp button').forEach(b=>b.onclick=()=>{press($$('#pp button'),b);ppi=+b.dataset.i;$('#pn8').value=PP[ppi][3];ppu()});$('#pn8').oninput=ppu;$$('#pp button')[0].click();
+
+// ---- chi-square heat table
+function chi(){const a=+$('#cha').value;$('#chav').textContent=a;const O=[[a,35,65-a],[60-a,45,a-5]],R=[100,100],Cc=[60,80,60];let chi=0,cells=[[],[]];
+for(let r=0;r<2;r++)for(let c=0;c<3;c++){const E=R[r]*Cc[c]/200,k=(O[r][c]-E)**2/E;chi+=k;cells[r][c]=[O[r][c],E,k]}
+const col=k=>`rgba(157,47,90,${Math.min(.55,k/12)})`;let h='<tr><th></th><th>Mild</th><th>Medium</th><th>Hot</th></tr>';
+['New','Repeat'].forEach((n,r)=>{h+=`<tr><td><b>${n}</b></td>`+cells[r].map(([o,E,k])=>`<td style="background:${col(k)}">${o}<br><small>E ${E.toFixed(0)} · ${k.toFixed(2)}</small></td>`).join('')+'</tr>'});
+$('#chT').innerHTML=h;const p=chisf(chi,2);$('#chO').innerHTML=`χ² = ${chi.toFixed(2)}, df = 2, p = ${fp(p)}. ${p<.05?'<b>Reject H₀</b>: spice choice and customer type look related.':'<b>Fail to reject H₀</b>: no clear relationship.'} Each cell shows the observed count, then the expected count (E) and its contribution to χ².`}
+$('#cha').oninput=chi;chi();
+
+// ---- AI picks
+grader('#picks','#pickS',[['(1) Independent two-sample t-test, since there are two sets of ratings.','Wrong','are the same people measured twice? The same 9 customers rated both recipes, so the data are paired. The two-sample test would give p = 0.197 in place of 0.0171.','The right test is the paired t-test.'],['(2) Two-proportion z-test, since conversion is a proportion.','Correct','','Two groups, a yes-or-no outcome and large counts: the two-proportion z-test fits.'],['(3) One-sample z-test, since we compare a mean with a known value.','Wrong','is σ known? The population SD is not known, so the spread is estimated from the sample.','The right test is the one-sample t-test, not z.'],['(4) Paired t-test, since each customer has two attributes.','Wrong','is the data a mean, a proportion or category counts? Spice level and customer type are categories, so there is nothing to subtract.','The right test is chi-square, on a table of counts.']]);
+
+// ---- deep: t simulation
+[3,9,30].forEach(n=>{const b=el('button','n = '+n);b.dataset.n=n;$('#dn').append(b)});
+function dsim(){const n=+$('#dn [aria-pressed=true]').dataset.n,R=rng(seed()),T=[];let out=0;for(let i=0;i<5000;i++){const a=Array.from({length:n},()=>gauss(R)),t=mean(a)/Math.sqrt(vr(a)/n);T.push(t);if(Math.abs(t)>=1.96)out++}
+hist2('#dSvg',T,5000,-6,6,48,c=>Math.abs(c)>=1.96?P:GR,[[x=>tpdf(x,n-1),P,''],[pdf,M,'6 4']],[[-1.96,'−1.96'],[1.96,'1.96']],'t statistic (solid curve: t with df = '+(n-1)+', dashed: normal)');
+$('#dO').textContent=`n = ${n}: ${(out/50).toFixed(1)}% of 5,000 samples have |t| of 1.96 or more (shaded), where the normal curve predicts 5.0%. The t curve with df = ${n-1} predicts ${(tp2(1.96,n-1)*100).toFixed(1)}%.`}
+toggle('#dn button',()=>{},1);$('#dgo').onclick=dsim;dsim();
+// chi simulation
+[2,3,5].forEach(k=>{const b=el('button','k = '+k+' squared normals');b.dataset.k=k;$('#kn').append(b)});
+function ksim(){const k=+$('#kn [aria-pressed=true]').dataset.k,hi={2:12,3:14,5:20}[k],R=rng(seed()),S=[];for(let i=0;i<5000;i++){let s=0;for(let j=0;j<k;j++){const z=gauss(R);s+=z*z}S.push(s)}
+hist2('#kSvg',S,5000,0,hi,40,()=>GR,[[x=>chipdf(x,k),P,'']],[[k,'k = '+k]],'sum of squared standard normal values (curve: chi-square with df = '+k+')');
+const m=mean(S);$('#kO').textContent=`k = ${k}: the average of 5,000 sums is ${m.toFixed(2)}, close to the chi-square mean, which equals its df (${k}). ${(S.filter(v=>v>=chisinv(k)).length/50).toFixed(1)}% of the sums pass ${chisinv(k).toFixed(2)}, the value where the chi-square curve leaves 5% in its right tail.`}
+function chisinv(k){let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;chisf(m,k)>.05?lo=m:hi=m}return lo}
+toggle('#kn button',()=>{},0);$('#kgo').onclick=ksim;ksim();
+// quizzes
+const QZ=[["Masalabox asks 25 customers to rate both the old and the new recipe, then runs a two-sample t-test as if the 50 ratings came from 50 different customers. Which ground rule is broken?", ["Normality: taste scores must follow an exact bell curve before any t-test can run, and this one was not checked", "Independence: ratings from the same customer are related, so they are not 50 separate observations", "Equal variance: the old and the new recipe must have exactly the same spread, or the two-sample t-test is invalid", "Data type: ratings are categories, so a test for means cannot be used at all"], 1, ["Normality is a separate rule and would be checked on the scores. It is not what the repeated ratings break.", "Each customer appears twice, so the 50 ratings are not independent. The p-value from the two-sample test cannot be trusted, and the right analysis is the paired test.", "The Welch version of the two-sample t-test does not need equal spreads, and spread is not the problem here.", "A rating out of 10 is a numeric scale, so a test for means is allowed."]], ["A sample of 16 orders has an average prep time of 25.0 minutes and a sample SD of 6 minutes. The kitchen's claimed average is 22 minutes, and the population SD is not known. Which test and statistic are correct?", ["z-test, z = 2.0, since a sample of 16 orders is large enough to treat the spread as known", "z-test, z = (25 − 22) / 6 = 0.5, because the claimed average of 22 is a fixed value", "t-test, t = (25 − 22) / 6 = 0.5, with df = 15, since the spread is estimated from the sample", "t-test, t = (25 − 22) / (6 / 4) = 2.0, with df = 15"], 3, ["The number is right but the test is wrong. σ is unknown, and a sample of 16 is small, so the z curve would understate the uncertainty.", "Wrong test, and it divides by s without √n, which ignores the sample size.", "This is the right test with the SE wrong. Dividing by s = 6 instead of s/√n = 1.5 gives 0.5.", "The population SD is unknown, so the t-test applies. SE = 6 / √16 = 1.5 and t = 3 / 1.5 = 2.0, with df = 16 − 1 = 15."]], ["Which design needs a paired t-test?", ["The same 30 customers each taste the old recipe and the new recipe in a blind tasting, and each gives two scores.", "60 customers taste only the old recipe and 60 different customers taste only the new recipe.", "Average wait times of orders in Pune kitchens are compared with those in Mysuru kitchens.", "Customers who ordered in November are compared with different customers who ordered in December."], 0, ["Each customer provides a matched old and new score, so the test runs on the 30 differences.", "The groups are different people, so a two-sample test fits.", "The two cities hold different orders, so there is no matching between a Pune value and a Mysuru value.", "These are different customers in each month, so the groups are independent and a two-sample test fits."]], ["Page A converts 34 of 200 visitors and page B converts 46 of 200. The pooled rate is 0.20. Which result and reading are correct for a two-sided test?", ["z = 1.5, p ≈ 0.134: there is a 13.4% chance that page B is no better than page A, so B is probably better.", "z = 2.12, p ≈ 0.034: significant at 5%, from SE = √(0.2 × 0.8 / 200), so page B should replace page A.", "z = 1.5, p ≈ 0.134: not enough evidence at 5%; a gap this size is common by chance.", "z = 1.5, p ≈ 0.067: not significant at 5%, and this p-value counts only one tail of the curve."], 2, ["These are the right numbers with the wrong reading. A p-value is not the probability that page B is no better.", "This uses 1/200 instead of 1/200 + 1/200, which makes the SE too small, the z too big, and the verdict wrong.", "SE = √(0.2 × 0.8 × (1/200 + 1/200)) = √(0.16 × 0.01) = 0.04, so z = 0.06 / 0.04 = 1.5. Both tails give 2 × 0.0668 = 0.134.", "This reads one tail (0.0668) for a two-sided test. Both tails count, so p is 0.134."]], ["Masalabox counts 200 orders in a 2 × 2 table of city (Bengaluru or Pune) by payment (UPI or card). The Bengaluru row total is 120 and the card column total is 50. What is the expected count for Bengaluru and card, and what does chi-square compare?", ["30. Chi-square compares the average order value in the two cities with each other.", "30. Chi-square compares each observed count with the count expected if city and payment were unrelated.", "60. Chi-square compares each observed count with the count expected if city and payment were unrelated, found from half the row total.", "25. Chi-square compares each observed count with the count expected if city and payment were unrelated, found from half the column total."], 1, ["The number is right but chi-square compares counts, not averages.", "Expected = row total × column total / grand total = 120 × 50 / 200 = 30. Observed counts are compared with these expected counts.", "This takes half of the Bengaluru row total, which ignores the card share of 50 out of 200.", "This takes half of the card column total, which ignores the Bengaluru share of 120 out of 200."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
