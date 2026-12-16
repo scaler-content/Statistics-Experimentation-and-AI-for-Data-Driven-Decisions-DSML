@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prove It With Data</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+.story{background:#fff0f4;border:1.5px solid #e7a9bd;border-left:6px solid var(--pink-d);border-radius:12px;padding:12px 18px;margin:22px 0}
+.story .st{display:block;font:700 .72rem/1.8 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-d)}
+.story p{margin:.35em 0}
+.story details{border:0;background:none;padding:0;margin:4px 0 0}.story summary{padding:4px 0;color:var(--pink-d)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:600px;margin:12px auto}
+.hm .h{background:var(--pink-l);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.hm .s{display:none}
+.hm button.c{border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:.85rem;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.hm button.c[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 3px var(--both) inset}
+.hm button.c.dim{opacity:.22}
+.sim{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sim i{width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #cbb3be;display:inline-block}
+.sim i.s{background:var(--pink-d);border-color:var(--pink-d)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vote{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){svg text{font-size:15px}.hm .f{display:none}.hm .s{display:inline}.hm .h{font-size:.62rem}.hm button.c{font-size:.74rem;padding:9px 0}.simgrid{grid-template-columns:1fr}.sim i{width:10px;height:10px}}
+.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:420px;margin:12px auto}
+.pg div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.75rem;font-weight:700;border:1.5px solid var(--line)}
+.pg .B{background:var(--pink-l)}.pg .P{background:var(--mint-l)}.pg .M{background:#fff}
+.pg .sel{background:var(--pink-d)!important;color:#fff;border-color:var(--pink-d)}
+.chipx{display:inline-block;background:var(--pink-l);border-radius:8px;padding:2px 8px;margin:2px;font-size:.85rem}
+.sq{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0}.sq i{width:11px;height:11px;border-radius:2px;background:#fff;border:1px solid #cbb3be;display:inline-block}.sq i.g{background:var(--pink-d);border-color:var(--pink-d)}.sq i.d{background:var(--mint-d);border-color:var(--mint-d)}
+.err{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}.err div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.9rem;background:#fff}.err .h{background:var(--pink-l);font-weight:700}.err .ok{background:var(--mint-l)}.err .bad{background:#fff0f4;border-color:#e7a9bd}
+@media(max-width:560px){.err{grid-template-columns:1fr}.sq i{width:8px;height:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 7</div>
+<h1>Prove It With Data</h1>
+<p>How far from the usual must a sample land before luck stops being a believable explanation, and is the gap then big enough to matter? Hypothesis testing, the p-value and practical significance, using a language-learning app called Lumo.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#claims">Did it work?</a></li><li><a href="#court">Courtroom</a></li><li><a href="#hyp">Hypotheses</a></li><li><a href="#recipe">5-step recipe</a></li><li><a href="#pval">p-value</a></li><li><a href="#practical">Practical significance</a></li><li><a href="#explain">Explaining it</a></li><li><a href="#ai">AI check</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="claims">
+<h2><span>Opening question</span>Did the reminder work?</h2>
+<aside class="story"><b class="st">Lumo story · 1 of 8 · Is 21.6 luck?</b>
+<p><b>Situation:</b> Meera joins Lumo as an analyst. Rohan has piloted a new streak reminder for one week on 36 randomly picked users. The usual user practises 18 minutes a day. The pilot users averaged 21.6.</p>
+<p><b>Question:</b> Is the 3.6-minute gap a real change, or the kind of gap a random group of 36 users shows by luck?</p>
+<details><summary>The idea at work</summary><p>A gap in a sample can be a real change or sampling wobble. A hypothesis test is a rule for deciding between the two.</p></details></aside>
+<p>A story runs through this post-read in eight rose-coloured boxes. <b>Lumo</b> is a language-learning app. The story follows <b>Meera</b>, a new analyst, and her colleagues <b>Rohan</b> (product) and <b>Farah</b> (growth). <code>lumo_pilot_36.csv</code> holds the minutes practised per day by the 36 randomly picked users over the one-week pilot. From a year of logs, Lumo's usual user practises <b>18 minutes a day with an SD of 9 minutes</b>, and both numbers are treated as known in this class.</p>
+<p>Three claims reach Meera's desk before lunch. Decide how far to trust each one, and keep your votes in mind: they are settled later.</p>
+<div class="card" id="cl3"></div>
+<p>Rohan's number is real: 21.6 is above 18. Farah's worry is also real: a group of 36 never lands exactly on the usual average. Both are partly right. Today's question has two parts: <b>how far from 18 must a pilot land before luck stops being a believable explanation, and is the gap then big enough to matter?</b></p>
+</section>
+
+<section id="court">
+<h2><span>The logic of a test</span>The courtroom idea</h2>
+<aside class="story"><b class="st">Lumo story · 2 of 8 · The reminder goes on trial</b>
+<p><b>Situation:</b> Farah and Rohan disagree, and Meera is asked to settle it fairly.</p>
+<p><b>Question:</b> What would a fair process look like if the reminder were a defendant?</p>
+<details><summary>The idea at work</summary><p>A test starts by assuming nothing changed, then asks whether the evidence is strong enough to drop that assumption.</p></details></aside>
+<p>In a trial, the defendant is presumed innocent. The prosecutor must bring evidence strong enough that innocence becomes hard to believe. If the evidence falls short, the verdict is “not guilty”, which is not the same as “proven innocent”. A hypothesis test works the same way, and each part of the trial has a partner in the test.</p>
+<div class="tw"><table><tr><th>Courtroom</th><th>Hypothesis test (Lumo)</th></tr>
+<tr><td>Defendant is presumed innocent</td><td><b>Null hypothesis, H₀:</b> the reminder changes nothing, so the average stays 18 minutes</td></tr>
+<tr><td>Prosecutor's claim</td><td><b>Alternate hypothesis, H₁:</b> the average is not 18 minutes</td></tr>
+<tr><td>Evidence</td><td>The pilot data: 36 users, average 21.6 minutes</td></tr>
+<tr><td>Weight of the evidence</td><td><b>p-value:</b> how surprising this evidence would be if H₀ were true</td></tr>
+<tr><td>“Beyond reasonable doubt”</td><td><b>Significance level, α:</b> the cut-off for “too surprising”, usually 0.05</td></tr>
+<tr><td>Verdict: guilty</td><td><b>Reject H₀:</b> the data are too surprising for “no change”</td></tr>
+<tr><td>Verdict: not guilty</td><td><b>Fail to reject H₀:</b> not enough evidence, which does not prove “no change”</td></tr></table></div>
+<div class="card"><h3>Pass a verdict</h3>
+<p style="margin-top:0">Move the p-value and pick the cut-off α. The rule is the same every time: p below α means reject.</p>
+<div class="row"><label for="vp">p-value = <b id="vpv"></b></label><input type="range" id="vp" min="0" max="0.2" step="0.001" value="0.016"></div>
+<div class="row" id="va"></div>
+<div class="readout" id="vOut" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Why do we say “fail to reject H₀” and not “accept H₀”?</summary><p>A court that finds “not guilty” has not shown the defendant innocent. It has only found the evidence too thin. In the same way, a pilot of 36 users that shows no gap might simply be too small to see one. Failing to reject H₀ means “no strong evidence of a change yet”.</p></details>
+<div class="key"><b>Interview habit:</b> state H₀ as “no change” or “no difference” with an equals sign, and H₁ as the claim you are trying to find evidence for. The null is the default the data must beat.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="hyp">
+<h2><span>Before any test can run</span>From business question to hypothesis</h2>
+<aside class="story"><b class="st">Lumo story · 3 of 8 · “Did the reminder help?”</b>
+<p><b>Situation:</b> Rohan's message to Meera reads: “Did the reminder help?” Nothing in it says what to measure, what to compare against, or what counts as help.</p>
+<p><b>Question:</b> What must Meera pin down before any test can run?</p>
+<details><summary>The idea at work</summary><p>A testable hypothesis names one metric, one baseline, one comparison and the smallest change that matters.</p></details></aside>
+<p>A business question is a feeling about the world. A <b>hypothesis</b> is a statement a number can contradict. Turning one into the other takes a handful of decisions, and the worksheet below holds them. Select a line to see the Lumo answer.</p>
+<div class="card"><div class="row" id="ws"></div><div class="readout" id="wsOut" aria-live="polite"></div></div>
+<p>Vague questions become testable ones by naming the metric and the baseline.</p>
+<div class="tw"><table><tr><th>Vague question</th><th>Testable hypothesis</th></tr>
+<tr><td>Is the new reminder good?</td><td>H₀: average daily practice is 18 minutes. H₁: it is not 18 minutes.</td></tr>
+<tr><td>Are learners happier now?</td><td>H₀: average lesson rating is 4.2. H₁: it is not 4.2.</td></tr>
+<tr><td>Does the new lesson order help beginners?</td><td>H₀: the share of beginners finishing Lesson 5 in a week is 40%. H₁: it is not 40%.</td></tr></table></div>
+<details><summary>Try it: fill the worksheet for “Does the new onboarding quiz reduce week-1 drop-off?”</summary><p>Choose a metric, a baseline, H₀ and H₁, one or two sides, and a smallest change that matters, then compare with this sketch.</p><p>A good answer names a single metric, such as the share of new users with no session in days 8 to 14, and a baseline from past cohorts. H₀ is “the share equals the baseline”, and H₁ is two-sided unless a rise would also change the decision. The smallest change that matters differs from team to team, which is the point: the business, not the data, sets that number.</p></details>
+<details><summary><span class="tag">Doubt</span>Can I put what I want to prove in the null, like “the reminder helps”?</summary><p>No. The null must be one exact value, such as μ = 18, because that is what lets us work out how the data would behave if it were true. “The reminder helps” covers a whole range of values and cannot be computed. The claim goes in the alternate, and the evidence has to beat the default.</p></details>
+<div class="key"><b>Interview question:</b> “How would you test whether feature X worked?” A complete answer names the metric, the baseline, H₀ and H₁, the significance level, and the smallest change that would change the decision. Fixing the one-or-two-sided choice before seeing data protects against picking the side that happens to win.</div>
+</section>
+
+<section id="recipe">
+<h2><span>Two ways to be wrong</span>The 5-step recipe</h2>
+<aside class="story"><b class="st">Lumo story · 4 of 8 · Meera runs the five steps</b>
+<p><b>Situation:</b> Meera has the hypotheses and the pilot: 36 users, average 21.6 minutes. The usual average is 18 minutes with an SD of 9.</p>
+<p><b>Question:</b> How does she go from these numbers to a decision, step by step?</p>
+<details><summary>The idea at work</summary><p>Every test in this module follows the same five steps. Only the test statistic changes from test to test.</p></details></aside>
+<ol>
+<li><b>State H₀ and H₁</b> before looking at the data.</li>
+<li><b>Choose the significance level α</b>, the cut-off for “too surprising”. Usually 0.05.</li>
+<li><b>Compute the test statistic:</b> how many standard errors the sample average sits from the H₀ value.</li>
+<li><b>Find the p-value:</b> the tail area beyond the test statistic.</li>
+<li><b>Decide:</b> reject H₀ if p is below α, otherwise fail to reject. Then say it in words.</li>
+</ol>
+<p>Step 3 uses the SE from Class 6. The test statistic is a gap measured in units of its own typical wobble. A gap of 3.6 minutes means little if averages of 36 users routinely swing by 5 minutes, and a lot if they swing by 0.5.</p>
+<div class="formula">z = <span class="frac"><span>x̄ − μ₀</span><span>σ / √n</span></span></div>
+<p>Here z is the test statistic, x̄ is the sample average, μ₀ is the average H₀ claims (18), σ is the known SD of one user's minutes (9), and n is the number of users (36). The bottom, σ/√n, is the SE. The z-test applies when σ is known and the data are roughly normal or n is large; Class 8 covers what to do when σ is not known.</p>
+<div class="work"><h4>Hand example: the five steps on the Lumo pilot</h4><p>Step 1: H₀: μ = 18 and H₁: μ ≠ 18</p><p>Step 2: α = 0.05</p><p>Step 3: SE = 9 / √36 = 9 / 6 = 1.5</p><p>z = (21.6 − 18) / 1.5 = 3.6 / 1.5 = 2.4</p><p>Step 4: from a z-table, P(Z ≤ 2.40) = 0.9918</p><p>One tail = 1 − 0.9918 = 0.0082, and a two-sided test counts both tails: 2 × 0.0082 = 0.0164</p><p>Step 5: 0.0164 &lt; 0.05, so <b>reject H₀</b></p><p>In words: a 3.6-minute gap is unlikely to be luck alone</p></div>
+<div class="card"><h3>Run the test yourself</h3>
+<p style="margin-top:0">σ = 9 and μ₀ = 18 are fixed. Change the pilot's average and size, and the cut-off α.</p>
+<div class="row"><label for="zx">Pilot average x̄ = <b id="zxv"></b></label><input type="range" id="zx" min="14" max="26" step="0.1" value="21.6"></div>
+<div class="row"><label for="zn">Number of users n = <b id="znv"></b></label><input type="range" id="zn" min="4" max="400" step="1" value="36"></div>
+<div class="row" id="za"></div>
+<svg id="zSvg" viewBox="0 0 600 230" role="img" aria-label="Normal curve with the two tails beyond the test statistic shaded"></svg>
+<div class="stats"><div class="stat"><b id="zSE"></b>SE</div><div class="stat"><b id="zZ"></b>z</div><div class="stat"><b id="zP"></b>two-sided p</div></div>
+<div class="readout" id="zOut" aria-live="polite"></div></div>
+<h3>Two ways to be wrong</h3>
+<p>Every test ends in one of two decisions, and either can be wrong. The error table is the courtroom again.</p>
+<div class="err" role="table" aria-label="Error table"><div class="h"></div><div class="h">H₀ is true (reminder does nothing)</div><div class="h">H₀ is false (reminder works)</div>
+<div class="h">Reject H₀ (ship it)</div><div class="bad"><b>False positive, Type I error:</b> a false alarm, like convicting an innocent defendant. Chance <b>α</b></div><div class="ok"><b>True positive:</b> a real effect found. Chance <b>1 − β</b>, the power</div>
+<div class="h">Fail to reject H₀ (do not ship)</div><div class="ok"><b>True negative:</b> no change, none claimed. Chance <b>1 − α</b></div><div class="bad"><b>False negative, Type II error:</b> a miss, like freeing a guilty defendant. Chance <b>β</b></div></div>
+<p>The chance of a Type I error is the significance level α, which Meera chose in Step 2. At α = 0.05, a feature that truly does nothing still gets flagged as a real change about 5 times in 100 tests, split between apparent gains and apparent drops. The chance of a Type II error is written β. It falls when the pilot is larger or the true effect is bigger, and Class 10 shows how to plan for it. Which error costs more depends on the business. Shipping a useless reminder annoys users. Missing a good one leaves practice time on the table.</p>
+<div class="card"><h3>Test a feature that does nothing, 1,000 times (simulation)</h3>
+<p style="margin-top:0">In a world where H₀ is true, each test's average lands around 18 with an SE of 1.5. Each square is one test at α = 0.05; filled squares are false alarms.</p>
+<div class="row"><button id="t1" class="solid">Run 1,000 tests</button><span class="legend"><span><i style="background:var(--pink-d)"></i>apparent gain</span><span><i style="background:var(--mint-d)"></i>apparent drop</span><span><i style="background:#fff;border:1px solid #cbb3be"></i>no alarm</span></span></div>
+<div class="sq" id="t1g" aria-hidden="true"></div><div class="readout" id="t1o" aria-live="polite"></div></div>
+<p>The same table reads in the language of classifiers. A <b>positive</b> is a test that rejects H₀: it raises the alarm that something changed. “True” or “false” says whether that call was right. A true positive is a real effect the test catches, with chance 1 − β, called the <b>power</b> of the test. A false positive is a Type I error, with chance α. A true negative is a do-nothing feature left alone, with chance 1 − α. A false negative is a Type II error, with chance β.</p>
+<details><summary><span class="tag">Doubt</span>Why 0.05? Who decided that?</summary><p>It is a convention that stuck, not a law of nature. The right α depends on the cost of a false alarm. A tiny UI tweak can use 0.05. A change that is hard to undo, or risky for users, deserves a stricter cut-off such as 0.01. What matters is choosing α before looking at the data.</p></details>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="pval">
+<h2><span>A tail area</span>The p-value in plain English</h2>
+<aside class="story"><b class="st">Lumo story · 5 of 8 · What does 1.6% mean?</b>
+<p><b>Situation:</b> Meera reports p = 0.0164. Rohan reads it back: “So there is a 98.4% chance the reminder works.”</p>
+<p><b>Question:</b> Is that what 0.0164 says?</p>
+<details><summary>The idea at work</summary><p>A p-value is a tail area: how often chance alone would produce a result this extreme, if H₀ were true.</p></details></aside>
+<p>The p-value answers one question: <b>if H₀ were true, how often would a sample land at least as far from H₀ as ours did?</b> A small p-value means the evidence would be rare in a world where nothing changed, which is the weight of evidence against H₀.</p>
+<h3>Counting a tail: the coin that predicts</h3>
+<p>A friend claims he can predict coin flips and gets 9 out of 10 right. If he were only guessing, each flip is a fair coin. The p-value is the chance of doing at least this well by guessing.</p>
+<div class="card"><div class="row"><label for="ck">Right guesses out of 10: <b id="ckv"></b></label><input type="range" id="ck" min="0" max="10" step="1" value="9"></div>
+<svg id="cSvg" viewBox="0 0 600 220" role="img" aria-label="Bar chart of the number of ways to get each count of right guesses out of 10 by pure guessing"></svg>
+<div class="readout" id="cOut" aria-live="polite"></div></div>
+<div class="work"><h4>Hand example: 9 right out of 10 by pure guessing</h4><p>All outcomes: 2¹⁰ = 1,024, each equally likely</p><p>Exactly 9 right: 10C9 = 10 ways</p><p>All 10 right: 10C10 = 1 way</p><p>At least 9 right: 10 + 1 = 11 ways</p><p><b>p = 11 / 1,024 = 0.0107, about 1 in 93</b></p><p>This count is one-sided, since the friend claims to do better than guessing. A two-sided count would also include 9 or 10 wrong, which doubles it: 22 / 1,024 = 0.0215</p></div>
+<p>Under guessing, results this good are rare, so the claim of skill gets some support. The p-value is the share of the “nothing is going on” world that looks at least as impressive as the evidence. For averages the same idea applies, and the tail is read from the normal curve.</p>
+<div class="formula">p = 2 × P(Z ≥ |z|)</div>
+<p>Here Z is a standard normal value, z is the test statistic from Step 3, and the factor 2 counts both tails because H₁ says “not 18”, which a gap in either direction supports. A one-sided test counts only the tail in the direction of H₁.</p>
+<div class="tw"><table class="num"><tr><th>z</th><th>Area in one tail</th><th>Two-sided p-value</th></tr>
+<tr><td>1.00</td><td>0.1587</td><td>0.3173</td></tr><tr><td>1.50</td><td>0.0668</td><td>0.1336</td></tr><tr><td>1.96</td><td>0.0250</td><td>0.0500</td></tr><tr><td>2.40</td><td>0.0082</td><td>0.0164</td></tr><tr><td>3.00</td><td>0.0013</td><td>0.0027</td></tr></table></div>
+<p>In Google Sheets, <code>=1-NORM.S.DIST(2.4,TRUE)</code> gives 0.0082 and <code>=2*(1-NORM.S.DIST(2.4,TRUE))</code> gives 0.0164. The z = 1.96 row is why 0.05 and 1.96 appear together so often. No need to memorise it.</p>
+<h3>Going backwards: from an area to a z</h3>
+<p>The z-table answers one question: given z, what is the tail area? The reverse question comes up just as often: given a tail area, what is z? That is the inverse lookup. In Sheets it is <code>NORM.S.INV</code>, and in Python it is <code>stats.norm.ppf</code>.</p>
+<div class="card"><div class="row"><label for="tz">z = <b id="tzv"></b></label><input type="range" id="tz" min="0" max="4" step="0.01" value="2.4"></div>
+<div class="row" id="tzb"></div><svg id="tzSvg" viewBox="0 0 600 200" role="img" aria-label="Normal curve with both tails beyond the chosen z shaded"></svg><div class="readout" id="tzOut" aria-live="polite"></div></div>
+<div class="work"><h4>Hand example: the cut-off z for α = 0.05</h4><p>Two-sided α = 0.05 leaves 0.025 in each tail, so 0.975 of the area lies below the upper cut-off</p><p>=NORM.S.INV(0.975) = 1.96, so the cut-offs are −1.96 and +1.96</p><p>α = 0.10: =NORM.S.INV(0.95) = 1.645. α = 0.01: =NORM.S.INV(0.995) = 2.576</p><p>Check against the table above: z = 1.96 has a two-sided p-value of 0.0500</p></div>
+<p>These cut-offs are called <b>critical values</b>: the z at which the p-value equals α exactly. A test statistic beyond the critical value has p below α, so comparing z with 1.96 and comparing p with 0.05 always give the same decision. For the Lumo pilot, z = 2.40 is beyond 1.96, so H₀ is rejected, which agrees with p = 0.0164. The 1.96 is the same number that built the 95% interval in Class 6. This module reads the p-value, since it shows how strong the evidence is, and treats the critical value as a quick cross-check.</p>
+<h3>Checking the tail without a table: a null-world simulation</h3>
+<p>A simulation checks the tail area without any table. Build a world where H₀ is true (users really average 18 minutes), draw many pilots of 36 users, and count how many land at least 3.6 minutes from 18.</p>
+<div class="card"><div class="row"><button id="nw" class="solid">Draw 20,000 null-world pilots</button></div>
+<svg id="nwSvg" viewBox="0 0 600 240" role="img" aria-label="Histogram of pilot averages in a world where the reminder does nothing, with the tails beyond 14.4 and 21.6 shaded"></svg>
+<div class="readout" id="nwOut" aria-live="polite"></div></div>
+<p><small>This runs in your browser with 20,000 pilots so it stays quick. The notebook version below uses 100,000.</small></p>
+<details><summary>See the Python code and output</summary>
+<p>This needs pandas, numpy, scipy and matplotlib (<code>pip install pandas numpy scipy matplotlib</code>). Keep <code>lumo_pilot_36.csv</code> in the same folder as the notebook or script, since the code reads it from the current folder.</p>
+<pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+pilot = pd.read_csv("lumo_pilot_36.csv")
+mu0, sigma = 18, 9                      # usual average and SD, taken from a year of Lumo logs
+n = len(pilot)
+xbar = pilot["minutes_per_day"].mean()
+se = sigma / np.sqrt(n)
+z = (xbar - mu0) / se
+p_value = 2 * stats.norm.sf(abs(z))     # area in both tails beyond |z|
+print(f"n = {n}, pilot mean = {xbar:.1f} min, pilot SD = {pilot['minutes_per_day'].std():.1f} min (logs say {sigma})")
+print(f"SE = {se:.2f}, z = {z:.2f}, two-sided p-value = {p_value:.4f}")
+
+# A world where the null is true: users really average 18 minutes
+rng = np.random.default_rng(42)
+null_means = rng.normal(mu0, sigma, size=(100_000, n)).mean(axis=1)
+gap = abs(xbar - mu0)
+share = (np.abs(null_means - mu0) &gt;= gap).mean()
+print(f"Of 100,000 null-world pilots, {share:.2%} land at least {gap:.1f} min from 18")
+
+# The null world as a picture: bars beyond 14.4 and 21.6 are the tails
+counts, edges, bars = plt.hist(null_means, bins=80, color="#9DB4D8")
+for left, bar in zip(edges[:-1], bars):
+    if left + (edges[1] - edges[0]) / 2 &lt;= mu0 - gap or left + (edges[1] - edges[0]) / 2 &gt;= mu0 + gap:
+        bar.set_facecolor("#E8833A")
+plt.axvline(mu0 - gap, color="k", ls="--"); plt.axvline(mu0 + gap, color="k", ls="--")
+plt.xlabel("pilot average (min)"); plt.ylabel("number of null-world pilots")
+plt.title("100,000 pilots of 36 users if the reminder did nothing")
+plt.show()</code></pre>
+<pre class="out"><code>n = 36, pilot mean = 21.6 min, pilot SD = 7.7 min (logs say 9)
+SE = 1.50, z = 2.40, two-sided p-value = 0.0164
+Of 100,000 null-world pilots, 1.63% land at least 3.6 min from 18</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The hand work gave z = 2.40 and p = 0.0164, and scipy prints the same two numbers.</li>
+<li>The histogram is the null world: pilots of 36 users where the reminder does nothing. The shaded bars beyond 14.4 and 21.6 are the pilots at least as far from 18 as ours, and their share is the p-value.</li>
+<li>The pilot's own SD prints as 7.7, not 9. In this class σ = 9 is taken from a year of Lumo logs, as the usual SD of one user. Class 8 shows what changes when only the sample's own SD is available.</li>
+<li>In the simulated null world, about 1.6% of pilots land 3.6 minutes or more from 18. The simulation is a second route to the same tail area, and it is a fraction of simulated pilots, not a statement about the reminder.</li>
+<li>If you made a gut call on 21.6 against 18 at the start, compare it with the number now: the test rejects H₀, and p = 0.0164 backs a call that luck alone is an unlikely explanation.</li>
+</ul>
+<h3>The number-one misunderstanding</h3>
+<p>Rohan's reading, “98.4% chance the reminder works”, turns the question around. The p-value starts from “if H₀ is true” and asks how likely the data are. Rohan wants to start from the data and ask how likely H₀ is. Those are different questions, and the flip is the same one from the medical-test story in Class 1: P(positive | disease) is not P(disease | positive). Roads are wet if it rained, but wet roads alone do not mean it rained, since a water tanker could have passed.</p>
+<div class="card"><h3>Grade each reading of p = 0.0164</h3><div id="rd"></div><div class="readout" id="rdS" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>If p = 0.06, is there no effect?</summary><p>No. The line at 0.05 is a convention. A p of 0.04 and a p of 0.06 carry almost the same evidence, and the decision flips only because a cut-off was set in advance. Report the p-value and the size of the gap, and let the reader see how close it was.</p></details>
+<div class="key"><b>Interview question:</b> “Explain a p-value to a non-technical person.” A safe line: “If nothing had changed, how often would we see a result at least this strong just by chance?” Avoid “the probability the null is true”.</div>
+<h3>The same verdict from a confidence interval</h3>
+<p>Class 6 built the 95% interval as x̄ ± 1.96 × SE. The test uses the same SE and the same 1.96, so the interval and the test have to agree.</p>
+<div class="work"><h4>Hand example: the 95% interval for the Lumo pilot</h4><p>SE = 9 / √36 = 9 / 6 = 1.5</p><p>Margin = 1.96 × 1.5 = 2.94</p><p>Interval = 21.6 ± 2.94, which is 18.66 to 24.54</p><p>H₀: μ = 18 lies outside the interval, and the test gave p = 0.0164. Both say reject H₀</p><p>H₀: μ = 20 lies inside the interval. The test: z = (21.6 − 20) / 1.5 = 1.07 and p = 0.2861. Both say fail to reject</p></div>
+<div class="card"><div class="row"><label for="cm">Value claimed by H₀, μ₀ = <b id="cmv"></b></label><input type="range" id="cm" min="14" max="26" step="0.1" value="18"></div>
+<svg id="cSvg2" viewBox="0 0 600 110" role="img" aria-label="Number line with the 95 percent interval from 18.66 to 24.54 around 21.6 and the chosen H0 value marked"></svg><div class="readout" id="cmOut" aria-live="polite"></div></div>
+<p><b>The rule:</b> a 95% interval leaves out an H₀ value exactly when the two-sided test at α = 0.05 rejects it. The interval is the set of H₀ values that this pilot cannot reject. It also shows what the p-value hides, the size. Measured from 18, the interval runs from 0.66 to 6.54 minutes, so the data do not rule out a true gain below Rohan's 1-minute bar. That is a fair caveat for the stakeholder paragraph.</p>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="practical">
+<h2><span>Believable is not the same as big</span>Practical vs statistical significance</h2>
+<aside class="story"><b class="st">Lumo story · 6 of 8 · The vendor's breakthrough</b>
+<p><b>Situation:</b> A vendor says its smart-nudge feature raised practice time by 0.2 minutes a day across 250,000 users, with p below 0.0001. Rohan's rule is that a change under 1 minute is not worth a new notification.</p>
+<p><b>Question:</b> Does a tiny p-value mean the feature is worth shipping?</p>
+<details><summary>The idea at work</summary><p>The p-value says whether a gap is believable. It does not say whether the gap matters. With enough users, almost any gap becomes significant.</p></details></aside>
+<p><b>Statistical significance</b> means “unlikely to be luck”. <b>Practical significance</b> means “big enough to change a decision”. They are separate questions, and the first one depends on how much data we have.</p>
+<p>A jeweller's scale can prove that two chapatis differ by 0.01 gram. The difference is real, and nobody will ever care. A precise instrument finds tiny differences easily, and a large sample is a precise instrument. The reason is in the SE. For the same gap, a larger n shrinks the SE, which makes z larger and p smaller.</p>
+<div class="formula">z = <span class="frac"><span>gap</span><span>σ / √n</span></span> = <span class="frac"><span>gap</span><span>σ</span></span> × √n</div>
+<p>Here gap is x̄ − μ₀ and σ = 9. The fraction gap/σ is the gap measured in SDs of one user, called the <b>effect size</b>, or <b>Cohen's d</b>. It does not change with n. The √n part does, so z grows with n even when the effect size stays put. Cohen's rule of thumb calls d = 0.2 small, 0.5 medium and 0.8 large.</p>
+<div class="work"><h4>Hand example: three cases, σ = 9</h4><p>Small pilot: n = 9, gap 3.0 min. SE = 9 / 3 = 3. z = 3.0 / 3 = 1.0. p = 0.3173. Not significant</p><p>Our pilot: n = 36, gap 3.6 min. SE = 9 / 6 = 1.5. z = 3.6 / 1.5 = 2.4. p = 0.0164. Significant</p><p>Vendor study: n = 250,000, gap 0.2 min. SE = 9 / 500 = 0.018. z = 0.2 / 0.018 = 11.1. p is almost 0. Significant</p><p>Effect sizes (gap / 9): 0.33, 0.40 and 0.022</p></div>
+<div class="card"><h3>Significance, size and power together</h3>
+<p style="margin-top:0">Pick a case, or set your own n and gap. σ = 9, α = 0.05 (two-sided) and Rohan's bar is 1 minute.</p>
+<div class="row" id="pc"></div>
+<div class="row"><label for="pn">Number of users n = <b id="pnv"></b></label><input type="range" id="pn" min="0.6" max="5.5" step="0.01" value="1.556"></div>
+<div class="row"><label for="pg">Gap from 18 = <b id="pgv"></b> min</label><input type="range" id="pg" min="0.1" max="6" step="0.05" value="3.6"></div>
+<div class="stats"><div class="stat"><b id="pz"></b>z</div><div class="stat"><b id="pp"></b>two-sided p</div><div class="stat"><b id="pd"></b>effect size d</div><div class="stat"><b id="ppw"></b>power if the gap is real</div></div>
+<div class="readout" id="pOut" aria-live="polite"></div></div>
+<details><summary>See the Python code and output</summary>
+<pre><code>import numpy as np
+import pandas as pd
+from scipy import stats
+
+sigma, mu0 = 9, 18
+cases = {"Small pilot": (9, 3.0), "Our pilot": (36, 3.6), "Vendor study": (250_000, 0.2)}
+rows = []
+for name, (n, gap) in cases.items():
+    se = sigma / np.sqrt(n)
+    z = gap / se
+    rows.append([name, n, gap, round(se, 3), round(z, 2), ("&lt;0.0001" if 2 * stats.norm.sf(z) &lt; 1e-4 else f"{2 * stats.norm.sf(z):.4f}"), round(gap / sigma, 3)])
+print(pd.DataFrame(rows, columns=["case", "n", "gap_min", "SE", "z", "p_value", "gap_in_SDs"]).to_string(index=False))
+
+# The vendor as simulated data: 250,000 users, true average 18.2
+rng = np.random.default_rng(7)
+vendor = rng.normal(18.2, sigma, 250_000)
+vendor = vendor - vendor.mean() + 18.2   # pin the average at 18.2 for the demo
+z = (vendor.mean() - mu0) / (sigma / np.sqrt(len(vendor)))
+print(f"Vendor study: mean = {vendor.mean():.2f} min, z = {z:.1f}, p = {2 * stats.norm.sf(z):.1e}")
+print(f"Extra practice per user per day = {(vendor.mean() - mu0) * 60:.0f} seconds")</code></pre>
+<pre class="out"><code>        case      n  gap_min    SE     z p_value  gap_in_SDs
+ Small pilot      9      3.0 3.000  1.00  0.3173       0.333
+   Our pilot     36      3.6 1.500  2.40  0.0164       0.400
+Vendor study 250000      0.2 0.018 11.11 &lt;0.0001       0.022
+Vendor study: mean = 18.20 min, z = 11.1, p = 1.1e-28
+Extra practice per user per day = 12 seconds</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The small pilot has a 3-minute gap, nearly as large as ours, and is not significant. With 9 users the SE is 3, so the gap is within ordinary wobble. A non-significant result can mean “too little data”, not “no effect”.</li>
+<li>The vendor study has z = 11.1 and a p-value near 10⁻²⁸, yet the gap is 0.2 minutes, about 12 seconds a day. It is far below Rohan's 1-minute bar.</li>
+<li>Our pilot passes both tests: p = 0.0164 and a 3.6-minute gap, well above the 1-minute bar.</li>
+</ul>
+<p>On Cohen's scale, the pilot's d = 0.40 sits between small and medium, and the vendor's d = 0.022 is about a tenth of small. Rohan's 1-minute bar is d = 1 / 9 = 0.11, lower than Cohen's small. The labels are conventions. The bar comes from what the change is worth to Lumo.</p>
+<h3>Power: will the test catch a real effect?</h3>
+<p>Effect size also sets <b>power</b>: the chance that a test catches a real effect. Power is 1 − β, where β is the Type II error chance from the recipe section. It rises with n and with the effect size. The 9-user row shows how weak a small pilot can be.</p>
+<div class="work"><h4>Hand example: power of the 9-user pilot if the true gap is 3.0 minutes</h4><p>SE = 9 / 3 = 3, so a true gap of 3 gives an expected z of 3 / 3 = 1.0</p><p>The test rejects when z passes 1.96, which is 1.96 − 1.0 = 0.96 above that expected z</p><p>P(Z ≥ 0.96) = 1 − 0.8315 = 0.1685. The other tail, below −1.96, adds only about 0.0015</p><p><b>Power ≈ 0.17:</b> a real 3-minute gain would show up as significant in only about 17 of 100 such pilots</p><p>For comparison, n = 36 and a true gap of 3.6 give an expected z of 2.4. Then P(Z ≥ 1.96 − 2.4) = P(Z ≥ −0.44) = 0.67</p></div>
+<p>Rearranging the same formula answers “how many users would it take?”. Setting z to 1.96, the z where the two-sided p-value is 0.05, and solving z = (gap / σ) × √n for n gives <b>n = (1.96 × σ / gap)²</b>.</p>
+<div class="work"><h4>Hand example: users needed for p to reach 0.05, σ = 9</h4><p>1.96 × 9 = 17.64</p><p>Gap 3.6 min: n = (17.64 / 3.6)² = 4.9² = 24.0, so about 25 users. The 36-user pilot was already enough</p><p>Gap 1.0 min (Rohan's bar): n = 17.64² = 311.2, so about 312 users</p><p>Gap 0.2 min (vendor study): n = (17.64 / 0.2)² = 88.2² = 7,779, so about 7,780 users. The vendor used 250,000, about 32 times more than needed</p><p>Smallest gap a 36-user pilot can flag: 17.64 / √36 = 17.64 / 6 = 2.94 min</p></div>
+<p><small>This is only the point where p reaches 0.05. At that n the power is only 50%, so a real gap of that size would be missed half the time. Sizing a test so that it catches a real effect reliably, usually at 80% power, is the subject of Class 10.</small></p>
+<p>To recompute the three rows in Google Sheets, use <code>=2*(1-NORM.S.DIST(z,TRUE))</code> and then change n to watch p move while the gap stays fixed.</p>
+<details><summary><span class="tag">Doubt</span>If a result is not significant, can I say the reminder has no effect?</summary><p>No. The 9-user row shows a 3-minute gap that is not significant. The test could not tell luck from a real change with so little data: for a real 3-minute gain, the power was only about 17%. The honest line is “no clear evidence yet”, and a larger pilot is the next step.</p></details>
+<div class="key"><b>Interview question:</b> “An A/B test shows p &lt; 0.001 with a 0.1% lift. Do you ship?” Check the effect against the smallest change that matters and against the cost of shipping. A tiny lift on millions of users can still pay off, and a tiny lift on a costly change may not. State the number you compared against.</div>
+<h3>Back to the three claims</h3>
+<div class="card" id="settle"></div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="explain">
+<h2><span>Say it so a decision-maker can use it</span>Explaining the result to a stakeholder</h2>
+<aside class="story"><b class="st">Lumo story · 7 of 8 · The one-paragraph answer</b>
+<p><b>Situation:</b> Rohan has to tell the leadership team what the pilot showed, and he has one paragraph.</p>
+<p><b>Question:</b> How can Meera turn z = 2.4 and p = 0.0164 into words that a decision-maker can use?</p>
+<details><summary>The idea at work</summary><p>A good summary has four sentences: the result, its size, the decision, and the caveat.</p></details></aside>
+<p>Leadership does not need the test statistic. They need to know what happened, whether it matters, what to do, and what could still go wrong. Four sentences cover that. Select each to read it as written for the Lumo pilot.</p>
+<div class="card"><div class="row" id="fs"></div><div class="readout" id="fsOut" aria-live="polite"></div></div>
+<p>Every number in the paragraph comes from work already done: z = 2.40 and p = 0.0164 from the first code block, and the 3.6-minute gap measured against the 1-minute bar.</p>
+<div class="work"><h4>Hand example: building the numbers behind the paragraph</h4><p>Gap = 21.6 − 18 = 3.6 minutes</p><p>Relative gap = 3.6 / 18 = 0.20, so 20% above usual</p><p>p = 0.0164, which is about 1.6 in 100, so fewer than 2 in 100</p><p>Bar check: 3.6 minutes is above the 1-minute bar set in advance</p></div>
+<h3>Instead of this, say this</h3>
+<div class="card"><div class="row" id="jg"></div><div class="readout" id="jgOut" aria-live="polite"></div></div>
+<div class="key"><b>The pilot was compared with past logs, not with a control group.</b> Season, new lesson content or a launch in the same week would move the average with or without the reminder, the same trap as correlation versus causation in Class 5. A control group answers it, and Class 8 starts with the two-group tests that compare one.</div>
+<details><summary><span class="tag">Doubt</span>Should I mention the p-value to leadership at all?</summary><p>Yes, but in a plain sentence, with the number in a footnote for anyone who wants it. The size of the gap and the caveat carry the decision. The p-value only tells them how far to trust the size.</p></details>
+<div class="key"><b>Interview question:</b> “How would you explain this result to a PM?” Give the four sentences in order: result, size, decision, caveat. State the gap in the business unit and compare it with a bar agreed in advance.</div>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>Critique the AI's draft</h2>
+<aside class="story"><b class="st">Lumo story · 8 of 8 · The AI's draft</b>
+<p><b>Situation:</b> Rohan asks an AI assistant to write the hypotheses and a plain explanation of the p-value for the leadership deck.</p>
+<p><b>Question:</b> What should Meera check before the draft goes out?</p>
+<details><summary>The idea at work</summary><p>AI tools compute p-values correctly and then explain them wrongly, in ways that sound reasonable.</p></details></aside>
+<p><b>Step 1.</b> Paste this into an AI assistant:</p>
+<div class="key">“A new Lumo streak reminder was piloted on 36 random users. They averaged 21.6 minutes a day against the usual 18 (SD 9). The z-statistic is 2.4 and the two-sided p-value is 0.0164. Write the null and alternate hypotheses and explain the p-value to a product manager in a few sentences.”</div>
+<div class="card"><h3>The AI replies</h3><p style="margin-top:0"><em>“(1) H₀: the pilot mean is 18 minutes. H₁: the pilot mean is 21.6 minutes. (2) The p-value of 0.0164 means there is only a 1.64% chance that the reminder does nothing, so we can be 98.4% sure it works. (3) Because p is far below 0.05, the result is highly significant and the reminder is a major success that should ship to every user. (4) At the 5% level we reject the null hypothesis, since 0.0164 is below 0.05.”</em></p>
+<p><small>This reply is written to show slips that AI tools commonly make, with one correct claim mixed in. It is not captured from a live model. Run the same prompt on your own AI tool: if its reply differs, the verify step still applies.</small></p></div>
+<p><b>Step 2.</b> Check each claim against the hand work, one at a time, before accepting it.</p>
+<div class="card"><h3>Grade each claim</h3><div id="claims5"></div><div class="readout" id="score5" aria-live="polite"></div></div>
+<details><summary>Claim 4 is the only correct one, and it was the dullest. Which of the other three would do the most damage if it reached leadership?</summary><p>Claim 2 is the most dangerous. “98.4% sure” sounds like a guarantee, and leadership would plan on a certainty that the data cannot give.</p></details>
+<div class="key"><b>Habit to carry out of this class:</b> when a tool writes hypotheses or explains a p-value, check that the hypotheses are about the population, that the p-value is described as a statement about data under H₀, and that size is judged separately.</div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>How the p-value is computed under the null</h3>
+<p>Everything starts from one assumption: H₀ is true, so each user's minutes have mean μ₀ = 18 and SD σ = 9. The p-value then asks about the average of n users in that world.</p>
+<ol>
+<li>From Class 6, an average of n draws has mean μ₀ and SD σ / √n. If the minutes are normal, the average is exactly normal. Otherwise the Central Limit Theorem makes it close to normal for a large enough n.</li>
+<li>Subtract the mean and divide by the SD, and the result is a <b>standard normal</b> value. That is the test statistic: z = (x̄ − μ₀) / (σ / √n).</li>
+<li>The p-value is the chance, in that null world, of a z at least as far from 0 as the one observed: p = P(|Z| ≥ |z|) = 2 × (1 − Φ(|z|)), where Φ is the standard normal curve's cumulative area.</li>
+</ol>
+<p>Φ is an area under the bell curve, Φ(z) = ∫ from −∞ to z of (1 / √(2π)) e<sup>−t²/2</sup> dt. This integral has no closed form, which is why z-tables, <code>NORM.S.DIST</code> and <code>stats.norm.sf</code> exist: they hold or compute the area. The coin example is the same recipe with a discrete null world, where the tail is a sum of exact probabilities (10 + 1 out of 1,024) instead of an area.</p>
+<p>The recipe also explains the Type I error rate. In the null world, P(|Z| ≥ 1.96) = 0.05 by construction, so a test that rejects when |z| ≥ 1.96 raises a false alarm 5% of the time, whatever the data are about. For the same reason, if H₀ is true the p-value itself is equally likely to land anywhere between 0 and 1, which is what makes “p below 0.05” happen in 5% of null-world tests.</p>
+<h3>The sampling distribution of the test statistic</h3>
+<p>The <b>sampling distribution</b> of z is the pattern z follows across many pilots when H₀ is true. Draw it and check how close it is to the standard normal curve.</p>
+<div class="card"><h3>Draw it (simulation)</h3>
+<div class="row" id="sdn"></div><div class="row" id="sdp"></div><div class="row"><button id="sdgo" class="solid">Draw 5,000 pilots</button></div>
+<svg id="sdSvg" viewBox="0 0 600 230" role="img" aria-label="Histogram of test statistics from simulated pilots with the standard normal curve drawn over it"></svg>
+<div class="readout" id="sdOut" aria-live="polite"></div></div>
+<p>The “skewed users” option draws minutes from a right-skewed curve with the same mean of 18 (its SD is then 18, which the z formula uses). With a large n the test statistic still follows the bell curve and the false-alarm rate stays near 5%. With a small n and skewed data the match is rougher, which is why the z-test is stated for roughly normal data or a large n.</p>
+<h3>Where the power formula comes from</h3>
+<p>If the true average is μ₀ + gap, the test statistic is no longer centred at 0. It is centred at δ = gap / (σ / √n) = (gap / σ) × √n, and is still a standard normal curve around that centre. The test rejects when z passes 1.96 or falls below −1.96, so:</p>
+<div class="formula">power = P(Z ≥ 1.96 − δ) + P(Z ≤ −1.96 − δ)</div>
+<p>For n = 9 and a true gap of 3, δ = 1, which gives 0.1685 + 0.0015 = 0.17. Setting δ = 1.96 gives the n of the sample-size formula, n = (1.96 σ / gap)², because the centre of the curve then sits exactly on the cut-off and the power is 50%.</p>
+</section>
+
+<section id="wrap">
+<h2><span>Summary</span>Key takeaways</h2>
+<div class="card"><h3>A test is a trial</h3><p>H₀ is the presumption of “no change”, the data are the evidence, and the five steps are the same every time: hypotheses, α, test statistic, p-value, decision. Type I is a false alarm, with chance α. Type II is a miss.</p></div>
+<div class="card"><h3>The p-value is a tail area</h3><p>It says how often chance alone gives a result this extreme if H₀ is true. It is not the probability that H₀ is true. With z = 2.4, p = 0.0164.</p></div>
+<div class="card"><h3>Significant is not the same as big</h3><p>With 250,000 users, a 12-second gain is significant. Compare the gap with a bar set in advance, and tell leadership the result, the size, the decision and the caveat.</p></div>
+<div class="card"><h3>Intervals, tests and power</h3><p>A confidence interval and a test agree: a 95% interval leaves out the H₀ value exactly when the two-sided p is below 0.05. Power, 1 − β, is the chance of catching a real effect, and Class 10 plans for it.</p></div>
+<div class="key"><b>Up next: the tests that do the work.</b> z or t, two groups or paired, proportions and categories. Two-group tests are the answer to a pilot with no control group. Which test fits which data?</div>
+<h3>Practice resources</h3>
+<ul class="res">
+<li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey: hypothesis-test tools</a></li>
+<li><a href="https://scaler-content.github.io/stats-playground/" target="_blank" rel="noopener">Interactive demo</a></li>
+</ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 7 (Post-Read)</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const m=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',PLL='#fdeaf0',MLL='#eaf7f1',K='#33232d',GR='#cdb7c2';
+const txt=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const halo='style="paint-order:stroke;stroke:#fff;stroke-width:4px"';
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const seed=()=>Math.floor(Math.random()*1e9);
+const gauss=R=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+const sf=z=>0.5*erfc(z/Math.SQRT2),p2=z=>erfc(Math.abs(z)/Math.SQRT2),cdf=z=>1-sf(z);
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+const fp=p=>p<1e-4?'below 0.0001':p.toFixed(4);
+function grader(box,scoreId,items){const done={};items.forEach(([c,v,ch,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) “${c}”`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g===v;o.className='readout';o.innerHTML=`${g===v?'✓':'✗'} <b>Verdict: ${v}.</b> ${ch?'Check: '+ch+'<br>':''}${w}`;$(scoreId).textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$(box).append(d)});$(scoreId).textContent='Pick a verdict for each one.'}
+function hist(id,vals,lo,hi,B,col,ov,lines,xl){const cnt=Array(B).fill(0),bw=(hi-lo)/B;vals.forEach(v=>{let k=Math.floor((v-lo)/bw);k=Math.min(B-1,Math.max(0,k));cnt[k]++});
+const exp=ov?cnt.map((_,i)=>ov(lo+(i+.5)*bw)*bw):[],H=Math.max(...cnt,...exp),X=v=>40+(v-lo)/(hi-lo)*540,Y=c=>190-c/H*165;let s=ln(40,190,580,190);
+cnt.forEach((c,i)=>{s+=`<rect x="${40+i*540/B}" y="${Y(c)}" width="${Math.max(540/B-1,1)}" height="${190-Y(c)}" fill="${col(lo+(i+.5)*bw)}"/>`});
+if(ov){let d='M';for(let k=0;k<=B*4;k++){const v=lo+k*bw/4;d+=`${X(v).toFixed(1)},${Y(ov(v)*bw).toFixed(1)} `}s+=`<path d="${d}" fill="none" stroke="${M}" stroke-width="2.5" stroke-dasharray="6 4"/>`}
+(lines||[]).forEach(([v,t])=>{s+=ln(X(v),22,X(v),190,K,1.5,'5 4')+txt(X(v),16,t,'middle')});
+s+=txt(40,208,lo.toFixed(1),'start')+txt(580,208,hi.toFixed(1),'end')+txt(310,224,xl);$(id).innerHTML=s}
+
+// ---- three claims
+const votes={};
+const CLM=['<b>Rohan:</b> “The usual user practises 18 minutes a day. My 36 pilot users average 21.6. The reminder works. Ship it to everyone.”','<b>Farah:</b> “36 users is nothing. Pick any 36 users and their average will not be exactly 18. This is luck.”','<b>A vendor deck:</b> “Our smart-nudge feature lifted practice time by 0.2 minutes a day across 250,000 users. Statistically significant, p &lt; 0.0001. A breakthrough.”'];
+const VO=['Convincing','Not yet convincing','Misleading'];
+CLM.forEach((c,i)=>{const d=el('div',null,i?'vote':''),p=el('p');p.innerHTML=`<b>Claim ${i+1}.</b> ${c}`;const r=el('div',null,'row'),o=el('div');o.setAttribute('aria-live','polite');VO.forEach(v=>{const b=el('button',v);b.onclick=()=>{press([...r.children],b);votes[i]=v;o.className='readout';o.textContent=`Vote kept: “${v}”. Hold on to it: claims 1 and 2 get tested in the recipe and p-value sections, and all three are settled in the practical significance section.`;const s=$('#mv'+i);if(s)s.textContent=v};r.append(b)});d.append(p,r,o);$('#cl3').append(d)});
+
+// ---- verdict
+[.10,.05,.01].forEach(a=>{const b=el('button','α = '+a);b.dataset.a=a;$('#va').append(b)});
+function verdict(){const p=+$('#vp').value,a=+$('#va [aria-pressed=true]').dataset.a;$('#vpv').textContent=p.toFixed(3);const rej=p<a;
+$('#vOut').innerHTML=`p = ${p.toFixed(3)} is ${rej?'below':'not below'} α = ${a}, so: <b>${rej?'Reject H₀.':'Fail to reject H₀.'}</b> ${rej?'The data are too surprising for “no change”.':'Not enough evidence, which does not prove “no change”.'}`}
+toggle('#va button',verdict,1);$('#vp').oninput=verdict;
+
+// ---- worksheet
+const WS=[['Business question','What is the team asking?','Did the streak reminder help?'],['Decision it feeds','What changes if the answer is yes?','Ship the reminder to all users or keep it as is.'],['Metric','One number that captures “help”.','Average minutes practised per user per day.'],['Baseline','The usual value, and where it comes from.','18 minutes, SD 9, from a year of logs.'],['H₀ and H₁','Default and claim, in terms of the population average μ.','H₀: μ = 18; H₁: μ ≠ 18.'],['One or two sides','Would a drop also change the decision?','Two-sided: a reminder that annoys users and cuts practice is also a finding.'],['Smallest change that matters','How big must the gap be to act?','1 minute a day, agreed with Rohan before looking at data.']];
+WS.forEach((w,i)=>{const b=el('button',w[0]);b.dataset.i=i;$('#ws').append(b)});
+toggle('#ws button',b=>{const w=WS[+b.dataset.i];$('#wsOut').innerHTML=`<b>${w[0]}</b><br>Question to answer: ${w[1]}<br><b>Lumo reminder example:</b> ${w[2]}`});
+
+// ---- z-test calculator
+[.10,.05,.01].forEach(a=>{const b=el('button','α = '+a);b.dataset.a=a;$('#za').append(b)});
+const ZC={.10:1.6449,.05:1.96,.01:2.5758};
+function curve(id,z,zc,showCrit){const X=v=>310+v*67.5,Y=v=>180-pdf(v)*400;let s=ln(40,180,580,180);const a=Math.min(Math.abs(z),4);
+if(a<4){[[a,4],[-4,-a]].forEach(([l,h])=>{let d=`M${X(l)},180 `;for(let t=l;t<=h+1e-9;t+=.05)d+=`L${X(t).toFixed(1)},${Y(t).toFixed(1)} `;d+=`L${X(h)},180Z`;s+=`<path d="${d}" fill="${P}" fill-opacity=".55"/>`})}
+let d='M';for(let t=-4;t<=4.001;t+=.05)d+=`${X(t).toFixed(1)},${Y(t).toFixed(1)} `;s+=`<path d="${d}" fill="none" stroke="${K}" stroke-width="2"/>`;
+if(showCrit)[-zc,zc].forEach(c=>{s+=ln(X(c),30,X(c),180,M,2,'6 4')});
+[-a,a].forEach(c=>{s+=ln(X(c),40,X(c),180,P,2.5)});s+=txt(X(a)+(a>3?-6:6),52,'z = '+(Math.abs(z)>4?'off the scale':m(Math.abs(z),2)),a>3?'end':'start',halo);
+for(let t=-4;t<=4;t+=1)s+=ln(X(t),180,X(t),185,K,1)+txt(X(t),200,t);$(id).innerHTML=s}
+function zt(){const x=+$('#zx').value,n=+$('#zn').value,a=+$('#za [aria-pressed=true]').dataset.a;$('#zxv').textContent=x.toFixed(1);$('#znv').textContent=n;const se=9/Math.sqrt(n),z=(x-18)/se,p=p2(z);
+$('#zSE').textContent=se.toFixed(2);$('#zZ').textContent=m(z,2);$('#zP').textContent=fp(p);curve('#zSvg',z,ZC[a],true);
+$('#zOut').innerHTML=`SE = 9 / √${n} = ${se.toFixed(2)}. z = (${x.toFixed(1)} − 18) / ${se.toFixed(2)} = ${m(z,2)}. Two-sided p = ${fp(p)}. ${p<a?`p is below α = ${a}, so <b>reject H₀</b>.`:`p is not below α = ${a}, so <b>fail to reject H₀</b>.`} The dashed lines are the cut-offs ±${ZC[a].toFixed(2)} for α = ${a}; the shaded tails are the p-value.`}
+toggle('#za button',zt,1);$('#zx').oninput=$('#zn').oninput=zt;
+
+// ---- type I simulation
+$('#t1').onclick=()=>{const R=rng(seed()),g=$('#t1g');g.innerHTML='';let gain=0,drop=0;for(let k=0;k<1000;k++){const z=gauss(R),i=el('i');if(Math.abs(z)>=1.96){if(z>0){gain++;i.className='g'}else{drop++;i.className='d'}}g.append(i)}
+$('#t1o').textContent=`${gain+drop} of 1,000 do-nothing tests raised an alarm (${((gain+drop)/10).toFixed(1)}%): ${gain} apparent gains and ${drop} apparent drops. At α = 0.05 about 50 are expected, even though the feature does nothing.`};$('#t1').click();
+
+// ---- coin tail
+const C10=[1,10,45,120,210,252,210,120,45,10,1];
+function coin(){const k=+$('#ck').value;$('#ckv').textContent=k;let s=ln(40,170,580,170);C10.forEach((c,i)=>{const x=50+i*48,h=c/252*130;s+=`<rect x="${x}" y="${170-h}" width="40" height="${h}" fill="${i>=k?P:GR}"/>`+txt(x+20,164-h,c)+txt(x+20,190,i)});s+=txt(310,212,'number of right guesses (bar height = ways out of 1,024; shaded = at least as good)');$('#cSvg').innerHTML=s;
+const one=C10.slice(k),w1=one.reduce((a,b)=>a+b,0),w2=C10.reduce((a,c,i)=>a+(Math.abs(i-5)>=Math.abs(k-5)?c:0),0);
+$('#cOut').innerHTML=`At least ${k} right: ${one.join(' + ')} = <b>${w1}</b> ways out of 1,024, so one-sided p = ${(w1/1024).toFixed(4)}${w1<1024?` (about 1 in ${Math.round(1024/w1)})`:''}. Two-sided count (${k} or more right, or ${10-k} or fewer right): ${w2} / 1,024 = ${(w2/1024).toFixed(4)}.${k<=5?' Guessing alone gives results like this all the time, so there is no sign of skill.':''}`}
+$('#ck').oninput=coin;coin();
+
+// ---- tail finder
+[.10,.05,.01].forEach(a=>{const b=el('button',`α = ${a}: find the cut-off z`);b.dataset.a=a;b.setAttribute('aria-pressed','false');$('#tzb').append(b)});
+let crit=null;function tz(){const z=+$('#tz').value;$('#tzv').textContent=z.toFixed(3);curve('#tzSvg',z,0,false);$('#tzOut').innerHTML=`z = ${z.toFixed(3)}: area in one tail = ${sf(z).toFixed(4)}, two-sided p = ${p2(z).toFixed(4)}.${crit?` This is the critical value for α = ${crit}: its two-sided p equals α, so any |z| beyond it rejects H₀.`:''}`}
+$$('#tzb button').forEach(b=>b.onclick=()=>{press($$('#tzb button'),b);crit=b.dataset.a;$('#tz').value=ZC[crit];tz()});$('#tz').oninput=()=>{crit=null;press($$('#tzb button'),null);tz()};
+$('#tz').step=.0001;$('#tz').value=2.4;tz();
+
+// ---- null-world simulation
+$('#nw').onclick=()=>{const R=rng(seed()),v=[];let hit=0;for(let k=0;k<20000;k++){let s=0;for(let i=0;i<36;i++)s+=18+9*gauss(R);const mm=s/36;v.push(mm);if(Math.abs(mm-18)>=3.6)hit++}
+hist('#nwSvg',v,11.25,24.75,60,c=>(c<=14.4||c>=21.6)?P:GR,x=>20000*pdf((x-18)/1.5)/1.5,[[14.4,'14.4'],[21.6,'21.6']],'pilot average (min)');
+$('#nwOut').textContent=`Of 20,000 null-world pilots, ${(hit/200).toFixed(2)}% land at least 3.6 min from 18 (the shaded bars). The table says 1.64%, and the notebook run of 100,000 pilots gave 1.63%. The dashed curve is the normal curve with mean 18 and SE 1.5.`};$('#nw').click();
+
+// ---- readings of p
+grader('#rd','#rdS',[['If the reminder did nothing, about 1.6% of pilots would land this far from 18 or further.','Correct','','It conditions on H₀ and describes the data.'],['There is a 1.6% chance that H₀ is true.','Wrong','','H₀ is either true or not. The p-value does not give its probability.'],['There is a 98.4% chance the reminder works.','Wrong','','Same flip, and it ignores how small the pilot is.'],['The reminder adds 1.6% to practice time.','Wrong','','The p-value says nothing about the size of the effect.']]);
+
+// ---- CI duality
+function cm(){const mu=+$('#cm').value,z=(21.6-mu)/1.5,p=p2(z),az=Math.abs(z),X=v=>30+(v-14)/(28-14)*540;$('#cmv').textContent=mu.toFixed(1);
+const edge=Math.abs(az-1.96)<1e-6,rej=az>1.96+1e-6,inside=!rej;let s=ln(30,80,570,80,K,1)+[14,16,18,20,22,24,26,28].map(t=>ln(X(t),80,X(t),85,K,1)+txt(X(t),100,t)).join('')+ln(X(18.66),50,X(24.54),50,P,6)+ln(X(18.66),40,X(18.66),60,P,3)+ln(X(24.54),40,X(24.54),60,P,3)+`<circle cx="${X(21.6)}" cy="50" r="6" fill="${P}"/>`+txt(X(21.6),34,'21.6','middle',halo)+`<path d="M${X(mu)},68 l-7,-14 h14 z" fill="${rej?P:M}"/>`+txt(X(mu),20,'μ₀ = '+mu.toFixed(1),'middle',halo);$('#cSvg2').innerHTML=s;
+$('#cmOut').innerHTML=`μ₀ = ${mu.toFixed(1)}: z = (21.6 − ${mu.toFixed(1)}) / 1.5 = ${m(z,2)}, two-sided p = ${p.toFixed(4)}. ${edge?'Right on the boundary: p = 0.05.':rej?'p is below 0.05, so the test <b>rejects</b> this value.':'p is not below 0.05, so the test <b>fails to reject</b> this value.'} It lies ${edge?'on the edge of':inside?'inside':'outside'} the 95% interval (18.66, 24.54). The two always agree.`}
+$('#cm').oninput=cm;cm();
+
+// ---- practical significance
+let curN=36;const gapEl=$('#pg'),nEl=$('#pn');
+const PRE=[['Small pilot',9,3.0],['Our pilot',36,3.6],['Vendor study',250000,0.2]];
+PRE.forEach((p,i)=>{const b=el('button',p[0]);b.dataset.i=i;$('#pc').append(b)});
+function pc(){const n=curN,g=+gapEl.value;$('#pnv').textContent=n.toLocaleString('en-US');$('#pgv').textContent=g.toFixed(2);const se=9/Math.sqrt(n),z=g/se,p=p2(z),d=g/9,dl=z,pw=sf(1.96-dl)+cdf(-1.96-dl),need=Math.ceil((1.96*9/g)**2);
+$('#pz').textContent=z.toFixed(2);$('#pp').textContent=fp(p);$('#pd').textContent=d.toFixed(d<.1?3:2);$('#ppw').textContent=(pw*100).toFixed(pw<.995?0:1)+'%';
+const sig=p<.05,big=g>=1;$('#pOut').innerHTML=`SE = 9 / √${n.toLocaleString('en-US')} = ${se.toFixed(3)}, so z = ${g.toFixed(2)} / ${se.toFixed(3)} = ${z.toFixed(2)} and p ${p<1e-4?'= '+p.toExponential(1)+' (below 0.0001)':'= '+p.toFixed(4)}. Effect size d = ${g.toFixed(2)} / 9 = ${d.toFixed(d<.1?3:2)}. The gap is ${big?'at or above':'below'} Rohan’s 1-minute bar. <b>${sig&&big?'Significant and big enough to matter.':sig?'Significant, but not practical: believable and too small to act on.':big?'Not significant, though the gap clears the bar: likely too little data.':'Neither significant nor big.'}</b> If this gap were real, a test this size would catch it about ${(pw*100).toFixed(pw<.995?0:1)}% of the time. Users needed for p to reach 0.05 at this gap: about ${need.toLocaleString('en-US')}.`}
+nEl.oninput=()=>{curN=Math.max(4,Math.round(10**+nEl.value));press($$('#pc button'),null);pc()};gapEl.oninput=()=>{press($$('#pc button'),null);pc()};
+$$('#pc button').forEach(b=>b.onclick=()=>{const [,n,g]=PRE[+b.dataset.i];press($$('#pc button'),b);curN=n;nEl.value=Math.log10(n);gapEl.value=g;pc()});$$('#pc button')[1].click();
+
+// ---- settle
+(()=>{const S=[['Claim 1 (Rohan): 21.6 against 18, so ship it to everyone.','Convincing evidence of a real gap, but not yet a rollout case. z = 2.4 and p = 0.0164 make luck an unlikely explanation, and 3.6 minutes is well above the 1-minute bar. The pilot had only 36 users and no control group, so a larger test comes first.'],['Claim 2 (Farah): 36 users is nothing, so this is luck.','Half right. A group of 36 never lands exactly on 18, but the question is how far it lands. If the reminder did nothing, only about 1.6% of pilots would land 3.6 minutes or more from 18, so luck is not a comfortable explanation.'],['Claim 3 (vendor): +0.2 minutes, p < 0.0001, a breakthrough.','Misleading as a headline. The p-value is tiny because 250,000 users make the SE very small (z = 11.1, p about 10⁻²⁸), but the gain is 0.2 minutes, about 12 seconds a day, far under the 1-minute bar.']];
+S.forEach(([c,v],i)=>{const d=el('details'),s=el('summary',c),p=el('p');p.innerHTML=`<b>Your earlier vote:</b> <span id="mv${i}">${votes[i]||'none recorded'}</span><br>${v}`;d.append(s,p);$('#settle').append(d)})})();
+
+// ---- four sentences & jargon
+const FS=[['1. Result','What was seen, in plain units','In a pilot of 36 randomly chosen users, daily practice rose from the usual 18 minutes to 21.6.'],['2. Size','How big, how surprising, against the bar','If the reminder did nothing, a gap this large would appear in fewer than 2 of 100 pilots. The 3.6 minutes is 20% above usual and well past Product’s 1-minute bar.'],['3. Decision','What to do next','We recommend a larger test with a control group, a few hundred users in each group, before a full rollout.'],['4. Caveat','What could still be wrong','The pilot ran one week with 36 users and was compared with past logs, not a control group, so season, new content or novelty could explain part of the gain.']];
+FS.forEach((f,i)=>{const b=el('button',f[0]);b.dataset.i=i;$('#fs').append(b)});
+toggle('#fs button',b=>{const f=FS[+b.dataset.i];$('#fsOut').innerHTML=`<b>${f[1]}.</b><br>“${f[2]}”`});
+const JG=[['“We rejected the null at α = 0.05.”','“The gap is unlikely to be luck alone.”'],['“There is a 98.4% chance the reminder works.”','“A gap this large would appear in fewer than 2 of 100 pilots if the reminder did nothing.”'],['“The result is highly significant.”','“The gain is 3.6 minutes, 20% above usual, and well past our 1-minute bar.”'],['“This proves the reminder works.”','“This is good evidence, and we suggest a larger test to confirm.”']];
+JG.forEach((f,i)=>{const b=el('button',f[0]);b.dataset.i=i;$('#jg').append(b)});
+toggle('#jg button',b=>{const f=JG[+b.dataset.i];$('#jgOut').innerHTML=`<b>Instead of this:</b> ${f[0]}<br><b>Say this:</b> ${f[1]}`});
+
+// ---- AI claims
+grader('#claims5','#score5',[['H₀: the pilot mean is 18 minutes. H₁: the pilot mean is 21.6 minutes.','Wrong','hypotheses are about the population average μ, not the pilot’s average. The null is μ = 18 and the alternate is μ ≠ 18. The pilot’s 21.6 is the evidence.','Hypotheses describe the population average. The pilot’s average is the evidence.'],['The p-value of 0.0164 means there is only a 1.64% chance that the reminder does nothing, so we can be 98.4% sure it works.','Wrong','p = 0.0164 is P(data this extreme | H₀). It is not P(H₀ | data), so “1.64% chance the reminder does nothing” and “98.4% sure” are both wrong.','The p-value is not the probability that H₀ is true or that the reminder works.'],['Because p is far below 0.05, the result is highly significant and the reminder is a major success that should ship to every user.','Wrong','0.0164 is below 0.05, but “highly significant” overstates it, and p says nothing about size. The case for shipping rests on 3.6 minutes against the 1-minute bar, and on a pilot of only 36 users.','Significance is not size. “Ship to everyone” needs the size check and a larger test.'],['At the 5% level we reject the null hypothesis, since 0.0164 is below 0.05.','Correct','0.0164 &lt; 0.05, so rejecting H₀ at the 5% level is correct.','p is below α, so H₀ is rejected.']]);
+
+// ---- sampling distribution of z
+[4,36,100].forEach(n=>{const b=el('button','n = '+n);b.dataset.n=n;$('#sdn').append(b)});
+[['norm','Normal users'],['skew','Skewed users']].forEach(([k,t])=>{const b=el('button',t);b.dataset.k=k;$('#sdp').append(b)});
+function sd(){const n=+$('#sdn [aria-pressed=true]').dataset.n,k=$('#sdp [aria-pressed=true]').dataset.k,R=rng(seed()),sg=k==='norm'?9:18,z=[];let hit=0;
+for(let i=0;i<5000;i++){let s=0;for(let j=0;j<n;j++)s+=k==='norm'?18+9*gauss(R):-18*Math.log(1-R());const v=(s/n-18)/(sg/Math.sqrt(n));z.push(v);if(Math.abs(v)>=1.96)hit++}
+hist('#sdSvg',z,-4,4,40,c=>Math.abs(c)>=1.96?P:GR,x=>5000*pdf(x),[[-1.96,'−1.96'],[1.96,'1.96']],'test statistic z');
+$('#sdOut').textContent=`n = ${n}, ${k==='norm'?'normal':'skewed'} users: ${(hit/50).toFixed(1)}% of 5,000 pilots have |z| of 1.96 or more (shaded). The standard normal curve predicts 5.0%.${k==='skew'&&n===4?' With only 4 skewed users the match is rough.':''}`}
+toggle('#sdn button',()=>{},1);toggle('#sdp button',()=>{},0);$('#sdgo').onclick=sd;sd();
+// quizzes
+const QZ=[["Rohan claims the new reminder changes the average daily practice time of Lumo users, which has been 18 minutes. Which pair of hypotheses is set up correctly for testing his claim?", ["H₀: μ ≠ 18 and H₁: μ = 18, so that the claim sits in the null", "H₀: x̄ = 18 and H₁: x̄ = 21.6, using the pilot's own average", "H₀: μ = 18 and H₁: μ ≠ 18, with the claim in the alternate", "H₀: μ = 21.6 and H₁: μ = 18, since 21.6 is what the pilot showed"], 2, ["This puts the claim in the null and the default in the alternate, which reverses the roles of defendant and prosecutor.", "This writes hypotheses about the sample average x̄, but a test is about the population average μ. The pilot's 21.6 is the evidence, not part of the hypotheses.", "The null is the no-change default for the population average μ, written with an equals sign, and the alternate carries the claim.", "This sets the null to the pilot's result, so the data could never contradict it."]], ["Lumo tests a new lesson-order feature at α = 0.05. The feature actually changes nothing, but by bad luck the pilot gives p = 0.03 and Lumo ships it. Which statement is correct?", ["This is a Type I error: H₀ was true and was rejected. Over many tests of do-nothing features, about 5% would be flagged as a real change this way.", "This is a Type II error: Lumo failed to detect a real effect, so the decision to ship the feature was a miss rather than a false alarm, and the feature is probably useful.", "There is no error here, because p = 0.03 is below 0.05, the rules of the test were followed, and the pilot led to a clear decision, so nothing went wrong.", "This is a Type I error, and the probability of making it was 0.03, the p-value, because that is how often such a pilot would mislead Lumo about a feature that does nothing."], 0, ["The feature does nothing, so H₀ is true. Rejecting a true H₀ is a Type I error, and the method allows it α = 5% of the time.", "A Type II error means failing to reject a false H₀, the opposite situation.", "Following the rules does not guarantee a correct conclusion. The rules accept a 5% false-alarm rate.", "The probability of a Type I error is α, fixed at 0.05 in advance. The p-value of 0.03 is computed from this one pilot."]], ["Lumo's usual lesson takes 40 minutes with an SD of 12. A pilot of 36 random users averages 44.4 minutes. Testing H₀: μ = 40 against H₁: μ ≠ 40, which result and reading are both correct?", ["z = 0.37, p ≈ 0.71: the gap is small compared with the SD of 12, so there is no evidence of a change.", "z = 2.2, p ≈ 0.0278: there is a 2.8% chance that the true average is still 40 minutes.", "z = 2.2, p ≈ 0.0139: if the true average were still 40, about 1.4% of pilots would land this far from 40.", "z = 2.2, p ≈ 0.0278: if the true average were still 40, about 2.8% of pilots would land this far from 40 or further."], 3, ["This divides by σ = 12 instead of the SE = 2, which ignores the sample size.", "These are the right numbers with the wrong reading. A p-value is not the probability that H₀ is true.", "This counts one tail only, but H₁ is two-sided, so both tails count.", "SE = 12 / √36 = 2, so z = (44.4 − 40) / 2 = 2.2. P(Z ≤ 2.20) = 0.9861, one tail = 0.0139, and two tails = 0.0278."]], ["Lumo's usual average is 18 minutes with an SD of 9. A follow-up study of 40,000 users averages 18.3 minutes. Rohan will act only on a gap of 1 minute or more. Which conclusion is correct?", ["z ≈ 0.03, so the result is not significant and the data show that the reminder has no effect on how long Lumo users practise.", "z ≈ 6.7 and p is tiny, but the 0.3-minute gap is under the 1-minute bar: significant, not practical.", "z ≈ 6.7, so p is far below 0.05, which makes the reminder a big win that Lumo should ship to every user straight away.", "z ≈ 6.7, so the reminder raises each user's practice time by about 6.7 minutes a day, a very large change for a language app."], 1, ["This divides the gap by σ without √n, which gives 0.3 / 9 = 0.03, the effect size. It is not a z-score.", "SE = 9 / √40,000 = 9 / 200 = 0.045, and z = 0.3 / 0.045 = 6.67. The p-value is tiny, but the gap is 0.3 minutes.", "This treats a small p-value as proof of a large effect. The p-value says the gap is believable, not that it matters.", "This mistakes z for minutes. z is a gap in SEs, and the gap itself is 0.3 minutes."]], ["A pilot of 400 random Lumo users tests a streak-freeze feature. Average practice rose from the usual 18 to 18.9 minutes a day (SD 9), giving z = 2.0 and p ≈ 0.046. Product's bar is 1 minute, and the pilot had no control group. Which sentence is the best summary for leadership?", ["“We rejected the null hypothesis at α = 0.05 (p = 0.046), so streak-freeze is statistically significant, and we recommend moving ahead on that basis alone.”", "“There is a 95.4% chance that streak-freeze works, so we recommend shipping it to everyone, because a gain of 0.9 minutes is clearly worth having.”", "“Practice rose from 18 to 18.9 minutes in a 400-user pilot, under our 1-minute bar. Chance alone would give this in about 5 of 100 pilots, so it is borderline, and with no control group we suggest a stronger version and a proper test before shipping.”", "“Streak-freeze raised practice by 0.9 minutes, which proves it works for all Lumo users, so there is no need for any further testing of it.”"], 2, ["This uses test jargon and gives no size, no bar, no caveat and no useful decision.", "This reads the p-value as the probability that the feature works, and recommends shipping against the 1-minute bar.", "The best summary gives the result in plain units, the size against the agreed bar, a decision, and a caveat (a borderline p-value and no control group).", "This says “proves” and generalises to all users from one pilot, and it ignores the bar and the missing control group."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
