@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Test, When?</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+.story{background:#fff0f4;border:1.5px solid #e7a9bd;border-left:6px solid var(--pink-d);border-radius:12px;padding:12px 18px;margin:22px 0}
+.story .st{display:block;font:700 .72rem/1.8 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-d)}
+.story p{margin:.35em 0}
+.story details{border:0;background:none;padding:0;margin:4px 0 0}.story summary{padding:4px 0;color:var(--pink-d)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:600px;margin:12px auto}
+.hm .h{background:var(--pink-l);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.hm .s{display:none}
+.hm button.c{border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:.85rem;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.hm button.c[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 3px var(--both) inset}
+.hm button.c.dim{opacity:.22}
+.sim{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sim i{width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #cbb3be;display:inline-block}
+.sim i.s{background:var(--pink-d);border-color:var(--pink-d)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vote{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){svg text{font-size:15px}.hm .f{display:none}.hm .s{display:inline}.hm .h{font-size:.62rem}.hm button.c{font-size:.74rem;padding:9px 0}.simgrid{grid-template-columns:1fr}.sim i{width:10px;height:10px}}
+.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:420px;margin:12px auto}
+.pg div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.75rem;font-weight:700;border:1.5px solid var(--line)}
+.pg .B{background:var(--pink-l)}.pg .P{background:var(--mint-l)}.pg .M{background:#fff}
+.pg .sel{background:var(--pink-d)!important;color:#fff;border-color:var(--pink-d)}
+.chipx{display:inline-block;background:var(--pink-l);border-radius:8px;padding:2px 8px;margin:2px;font-size:.85rem}
+.sq{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0}.sq i{width:11px;height:11px;border-radius:2px;background:#fff;border:1px solid #cbb3be;display:inline-block}.sq i.g{background:var(--pink-d);border-color:var(--pink-d)}.sq i.d{background:var(--mint-d);border-color:var(--mint-d)}
+.err{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}.err div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.9rem;background:#fff}.err .h{background:var(--pink-l);font-weight:700}.err .ok{background:var(--mint-l)}.err .bad{background:#fff0f4;border-color:#e7a9bd}
+@media(max-width:560px){.err{grid-template-columns:1fr}.sq i{width:8px;height:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 9</div>
+<h1>Which Test, When?</h1>
+<p>Three or more groups, a test that does not need a bell shape, and one flow of questions that picks the right test every time. The story follows Pinpost, a hyperlocal courier startup in Pune.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#cold">Speed-dating</a></li><li><a href="#anova">ANOVA</a></li><li><a href="#kw">Kruskal-Wallis</a></li><li><a href="#para">Parametric or not</a></li><li><a href="#flow">Decision flow</a></li><li><a href="#practice">Ten scenarios</a></li><li><a href="#ai">AI check</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="cold">
+<h2><span>Opening question</span>Test speed-dating</h2>
+<aside class="story"><b class="st">Pinpost story · 1 of 8 · Which test? Sixty seconds, go</b>
+<p><b>Situation:</b> Pinpost's head of operations, Aarav, hands Divya, an analyst, three questions on one sheet and wants the right statistical test named for each before lunch. Divya has met a handful of tests in the last two classes and they are starting to look alike.</p>
+<p><b>Question:</b> Can you name the right test for each card in 60 seconds, without running anything?</p>
+<details><summary>The idea at work</summary><p>Picking the test comes before running it. A p-value from the wrong test looks exactly like one from the right test.</p></details></aside>
+<p>Pinpost is a hyperlocal courier startup in Pune with three hubs: Kothrud, Hinjewadi and Viman Nagar. The story follows <b>Divya</b>, an analyst, and her colleagues <b>Aarav</b> (head of operations) and <b>Sameer</b> (the Hinjewadi hub manager). <code>pinpost_deliveries.csv</code> holds 180 orders, 60 per hub, with the delivery time in whole minutes.</p>
+<p>Pick one test for each card, with no peeking ahead. The same three cards return in the summary.</p>
+<div class="card" id="cards"></div>
+<p>Aarav needs one answer per question, and Divya's first plan is to run a t-test on everything. The tests in Class 8 each fit one data situation. This class adds the case of three or more groups, a test that does not need a bell shape, and a flow of questions that picks the right test every time.</p>
+</section>
+
+<section id="anova">
+<h2><span>Three or more groups</span>One-way ANOVA: three hubs, one test</h2>
+<aside class="story"><b class="st">Pinpost story · 2 of 8 · One hub feels slow</b>
+<p><b>Situation:</b> Sameer says his riders get blamed for slow deliveries. Aarav wants to know whether the average delivery time really differs across the three hubs.</p>
+<p><b>Question:</b> With three hubs, which test gives one p-value for the whole question?</p>
+<details><summary>The idea at work</summary><p>Comparing three groups with many t-tests inflates the chance of a false alarm. One-way ANOVA asks the question once.</p></details></aside>
+<h3>Why not run t-tests on every pair?</h3>
+<p>The first idea is to run a t-test for Kothrud against Hinjewadi, Kothrud against Viman Nagar, and Hinjewadi against Viman Nagar. Each test is run at α = 0.05, which means that if the hubs are truly the same, each test raises a false alarm 5 times in 100. Three tests give three chances. The chance of at least one false alarm is 1 minus the chance of none.</p>
+<div class="formula">P(at least one false alarm) = 1 − 0.95<sup>m</sup>, &nbsp; m = k(k − 1) / 2</div>
+<p>Here k is the number of groups, m is the number of pairwise tests, and 0.95 is the chance that one test, run on truly equal groups, stays quiet. The formula treats the tests as independent, so it overestimates. The pairs share groups, so the real figure is lower, and the gap grows as the number of groups grows, as the simulation below shows.</p>
+<div class="work"><h4>Hand example: how the false-alarm chance grows</h4><p>2 groups: m = 1 pair. 1 − 0.95 = 0.05, so 5.0%</p><p>3 groups: m = 3 × 2 / 2 = 3 pairs. 0.95 × 0.95 = 0.9025, then × 0.95 = 0.8574. 1 − 0.8574 = 0.1426, so 14.3%</p><p>4 groups: m = 4 × 3 / 2 = 6 pairs. 0.95⁴ = 0.8145, 0.95⁵ = 0.7738, 0.95⁶ = 0.7351. 1 − 0.7351 = 0.2649, so 26.5%</p><p>5 groups: m = 5 × 4 / 2 = 10 pairs. 0.95¹⁰ = 0.5987. 1 − 0.5987 = 0.4013, so 40.1%</p></div>
+<div class="card"><h3>More groups, more chances</h3>
+<div class="row"><label for="fk">Number of groups k = <b id="fkv"></b></label><input type="range" id="fk" min="2" max="8" step="1" value="3"></div>
+<svg id="fkSvg" viewBox="0 0 600 220" role="img" aria-label="Bar chart of the chance of at least one false alarm for 2 to 8 groups when every pair is tested at 5 percent"></svg>
+<div class="readout" id="fkO" aria-live="polite"></div></div>
+<p>The simulation below makes the same point with fake studies in which every group has exactly the same true mean, so any “significant” result is a false alarm.</p>
+<div class="card"><h3>Fake studies where nothing differs (simulation)</h3>
+<p style="margin-top:0">20 orders per group, true mean 30, SD 8. Every pairwise t-test is at α = 0.05, against one ANOVA at 0.05.</p>
+<div class="row"><button id="fs3" class="solid">Run 4,000 studies, 3 groups</button><button id="fs5" class="solid">Run 4,000 studies, 5 groups</button></div>
+<div class="readout" id="fsO" aria-live="polite"></div></div>
+<details><summary>See the Python code and output</summary>
+<pre><code>import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(42)
+sims, n = 20000, 20          # 20,000 fake studies, 20 orders per group
+
+print("All groups have the SAME true mean, so every 'significant' result is a false alarm.")
+print(f"{'groups':&gt;6} {'pairs':&gt;5} {'many t-tests':&gt;13} {'one ANOVA':&gt;10}")
+for k in (3, 5):
+    data = rng.normal(30, 8, size=(sims, k, n))
+    any_t = np.zeros(sims, dtype=bool)
+    for i in range(k):
+        for j in range(i + 1, k):
+            p = stats.ttest_ind(data[:, i], data[:, j], axis=1).pvalue
+            any_t |= p &lt; 0.05
+    p_anova = stats.f_oneway(*[data[:, i] for i in range(k)], axis=1).pvalue
+    pairs = k * (k - 1) // 2
+    print(f"{k:&gt;6} {pairs:&gt;5} {any_t.mean():&gt;12.1%} {(p_anova &lt; 0.05).mean():&gt;10.1%}")</code></pre>
+<pre class="out"><code>All groups have the SAME true mean, so every 'significant' result is a false alarm.
+groups pairs  many t-tests  one ANOVA
+     3     3        12.1%       4.8%
+     5    10        28.2%       4.9%</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>With 3 groups, many t-tests raise a false alarm in 12.1% of studies, and with 5 groups in 28.2%. The hand formula gave 14.3% and 40.1%. It overestimates, and the gap widens with more groups (about 2 points for 3 groups, about 12 points for 5), because the tests share groups and are not independent.</li>
+<li>One ANOVA keeps the false-alarm rate at 4.8% and 4.9%, close to the 5% that α promises. That is the reason ANOVA exists.</li>
+</ul>
+<h3>The idea: between spread against within spread</h3>
+<p>ANOVA stands for <b>analysis of variance</b>. It compares two kinds of spread. The first is the spread <b>between</b> the hub averages: how far apart the three hubs sit. The second is the spread <b>within</b> each hub: how much orders at the same hub differ from one another. If the hubs are truly the same, the hub averages still wobble a little from sample to sample, by about the same amount as ordinary order-to-order variation allows. If one hub is really slower, the averages sit further apart than that wobble.</p>
+<p>Think of three classrooms taking the same test. If the three class averages are 61, 62 and 63 but every student's score swings from 30 to 95, the averages look the same. If the class averages are 40, 60 and 80 and every class is tightly bunched, the classes clearly differ. The gap between the classes only matters when it is large compared with the spread inside the classes.</p>
+<div class="formula">F = <span class="frac"><span>MS<sub>between</sub></span><span>MS<sub>within</sub></span></span>, &nbsp; MS<sub>between</sub> = <span class="frac"><span>SS<sub>between</sub></span><span>k − 1</span></span>, &nbsp; MS<sub>within</sub> = <span class="frac"><span>SS<sub>within</sub></span><span>N − k</span></span></div>
+<p>SS stands for a sum of squares. SS between = Σ nⱼ(x̄ⱼ − x̄)², where nⱼ is the size of group j, x̄ⱼ is its average and x̄ is the grand average of all orders: each hub's squared distance from the grand average, counted once per order. SS within = Σ(x − x̄ⱼ)², the squared distance of each order from its own hub's average, added over all orders. MS is a sum of squares divided by a count of free pieces: k − 1 for between (k is the number of hubs) and N − k for within (N is the total number of orders). A sum of squares grows with the number of values, so dividing makes the two spreads comparable, like an average. F is the ratio. If the hubs are the same, both MS values estimate the same ordinary noise, and F lands near 1. A big F means the hubs sit further apart than ordinary noise explains.</p>
+<p>The dividers k − 1 and N − k are just numbers that Sheets asks for. Where they come from is in the Going deeper section.</p>
+<div class="work"><h4>Hand example: 5 sampled orders from each hub (delivery minutes)</h4><p>Kothrud: 24, 26, 28, 28, 29. Sum = 135, average = 27</p><p>Viman Nagar: 27, 29, 31, 31, 32. Sum = 150, average = 30</p><p>Hinjewadi: 28, 32, 34, 35, 36. Sum = 165, average = 33</p><p>Grand average = (135 + 150 + 165) / 15 = 450 / 15 = 30</p><p>SS between = 5 × (27 − 30)² + 5 × (30 − 30)² + 5 × (33 − 30)² = 5 × 9 + 0 + 5 × 9 = 90</p><p>SS within, Kothrud: (−3)² + (−1)² + 1² + 1² + 2² = 9 + 1 + 1 + 1 + 4 = 16</p><p>SS within, Viman Nagar: (−3)² + (−1)² + 1² + 1² + 2² = 9 + 1 + 1 + 1 + 4 = 16</p><p>SS within, Hinjewadi: (−5)² + (−1)² + 1² + 2² + 3² = 25 + 1 + 1 + 4 + 9 = 40</p><p>SS within = 16 + 16 + 40 = 72</p><p>k = 3 hubs and N = 15 orders, so MS between = 90 / (3 − 1) = 45 and MS within = 72 / (15 − 3) = 72 / 12 = 6</p><p>F = 45 / 6 = 7.5</p><p>p from Sheets: =F.DIST.RT(7.5, 2, 12) = 0.0077, which is fewer than 1 in 100. At α = 0.05, reject H₀</p></div>
+<p><small>These 15 orders are a small made-up sample for hand work. They are not rows of <code>pinpost_deliveries.csv</code>. The code later in the class runs the same test on the full file of 180 orders.</small></p>
+<div class="card"><h3>Slide Hinjewadi and watch F</h3>
+<p style="margin-top:0">Shift all five Hinjewadi orders up or down together. At 0 you get the hand example.</p>
+<div class="row"><label for="as">Hinjewadi shift = <b id="asv"></b> min</label><input type="range" id="as" min="-6" max="6" step="0.5" value="0"></div>
+<svg id="aSvg" viewBox="0 0 600 210" role="img" aria-label="Dot plot of the five sampled delivery times for each of the three hubs with each hub average and the grand average marked"></svg>
+<div class="stats"><div class="stat"><b id="aB"></b>SS between</div><div class="stat"><b id="aW"></b>SS within</div><div class="stat"><b id="aF"></b>F</div><div class="stat"><b id="aP"></b>p-value</div></div>
+<div class="readout" id="aO" aria-live="polite"></div></div>
+<h3>What to notice</h3>
+<ul>
+<li>H₀ says all three hub averages are equal. H₁ says at least one hub differs. ANOVA does not say which one.</li>
+<li>The averages are 27, 30 and 33, so the gap between hubs is large against a typical within-hub swing of about 2.4 minutes (the square root of MS within = 6).</li>
+<li>Reading the result: if the three hubs truly had the same average, a spread of averages this large would show up in fewer than 1 in 100 samples. This is not the probability that H₀ is true.</li>
+<li>The ground rules for ANOVA are the ones from Class 8: independent orders, roughly bell-shaped times in each hub (or enough orders), and roughly equal spread across hubs.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>ANOVA gave a tiny p-value. Does that tell us Hinjewadi is the slow one?</summary><p>No. It tells us the three averages are not all equal. Which hub differs needs a follow-up look at the group averages, and a fair follow-up that corrects for the many-pairs problem, which is shown right after the Kruskal-Wallis test on the file. Here the hand example shows Hinjewadi highest at 33, but ANOVA alone does not name it.</p></details>
+<div class="key"><b>Interview question:</b> “Why not run many t-tests instead of ANOVA?” Each test carries its own 5% false-alarm chance, and the chances add up: 3 groups give about 12% in simulation (14% by the independent-tests formula), and 5 groups about 28% (40% by the formula). ANOVA asks one question with one p-value. Class 10 returns to this trap when an A/B test checks many metrics.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="kw">
+<h2><span>When the ground rules fail</span>Kruskal-Wallis</h2>
+<aside class="story"><b class="st">Pinpost story · 3 of 8 · The 90-minute order</b>
+<p><b>Situation:</b> Divya pulls 60 orders per hub and sees that most deliveries take 20 to 35 minutes, but a few run very long. Viman Nagar has one order that took 90 minutes because of a flat tyre.</p>
+<p><b>Question:</b> Can the ANOVA p-value be trusted when delivery times are skewed with outliers?</p>
+<details><summary>The idea at work</summary><p>A rank-based test needs no bell shape. It replaces each time with its position in the sorted list, so a 90-minute order counts only as the slowest.</p></details></aside>
+<p>ANOVA assumes the times within each hub are roughly bell-shaped. Delivery times rarely are: most are quick, and a few are very slow. The <b>Kruskal-Wallis</b> test keeps the same question as ANOVA (do the hubs differ?) but works on ranks, not raw minutes. H₀: the hubs' delivery times come from the same distribution. H₁: at least one hub tends to give larger or smaller times than the others.</p>
+<p>The steps are to pool all the orders, sort from fastest to slowest, and give each order a rank (1 for the fastest, N for the slowest). Tied values share the average of their ranks. Then add up the ranks within each hub. If the hubs were the same, every hub's rank sum would land near its fair share.</p>
+<div class="formula">H = <span class="frac"><span>12</span><span>N(N + 1)</span></span> Σ <span class="frac"><span>R<sub>j</sub>²</span><span>n<sub>j</sub></span></span> − 3(N + 1)</div>
+<p>Here N is the total number of orders, nⱼ is the size of hub j, and Rⱼ is the sum of the ranks in hub j. A hub's fair share of rank is nⱼ(N + 1)/2, because the average rank of N orders is (N + 1)/2. Squaring Rⱼ and dividing by nⱼ rewards hubs whose rank sum sits far from that fair share, and the leading 12/(N(N + 1)) and the −3(N + 1) scale H so that it behaves like a chi-square number with k − 1 degrees of freedom when the hubs are the same. A large H means the rank sums are far from fair.</p>
+<div class="work"><h4>Hand example: 3 orders from each hub (delivery minutes)</h4><p>Kothrud: 24, 27, 31. Viman Nagar: 22, 29, 90. Hinjewadi: 33, 36, 41</p><p>Sorted with ranks: 22 (1, Viman Nagar), 24 (2, Kothrud), 27 (3, Kothrud), 29 (4, Viman Nagar), 31 (5, Kothrud), 33 (6, Hinjewadi), 36 (7, Hinjewadi), 41 (8, Hinjewadi), 90 (9, Viman Nagar)</p><p>Rank sums: Kothrud 2 + 3 + 5 = 10. Viman Nagar 1 + 4 + 9 = 14. Hinjewadi 6 + 7 + 8 = 21. Check: 10 + 14 + 21 = 45 = 9 × 10 / 2</p><p>Fair share of each hub = 3 × (9 + 1) / 2 = 15</p><p>Σ Rⱼ² / nⱼ = (10² + 14² + 21²) / 3 = (100 + 196 + 441) / 3 = 737 / 3 = 245.67</p><p>12 / (N(N + 1)) = 12 / (9 × 10) = 0.1333</p><p>H = 0.1333 × 245.67 − 3 × (9 + 1) = 32.76 − 30 = 2.76</p><p>p from Sheets: =CHISQ.DIST.RT(2.76, 2) = 0.252. Not significant, which is no surprise with only 3 orders per hub</p><p>The 90-minute order took rank 9, and a 60-minute order would also take rank 9. H would stay 2.76 either way, while the Viman Nagar average would move from 47.0 to 37.0</p></div>
+<p><small>With 3 orders per hub the chi-square p-value is only a rough approximation. It becomes reliable with a larger sample, such as the 60 orders per hub in the file.</small></p>
+<div class="card"><h3>Stretch the slow order</h3>
+<p style="margin-top:0">Change the Viman Nagar order that took 90 minutes. Watch the average move and the ranks stay put.</p>
+<div class="row"><label for="ko">Viman Nagar's slowest order = <b id="kov"></b> min</label><input type="range" id="ko" min="30" max="300" step="1" value="90"></div>
+<div class="tw"><table class="num" id="kT"></table></div>
+<div class="readout" id="kO" aria-live="polite"></div></div>
+<p>Now the same test on the full file: 60 orders per hub. Dataset: <code>pinpost_deliveries.csv</code> in <code>Files_for_Class_9.zip</code>.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>import pandas as pd
+from scipy import stats
+
+d = pd.read_csv("pinpost_deliveries.csv")
+print(d.groupby("hub")["delivery_minutes"].agg(["count", "mean", "median", "std"]).round(1))
+
+groups = [g["delivery_minutes"] for _, g in d.groupby("hub")]
+
+print("\nGround-rule checks")
+for hub, g in d.groupby("hub"):
+    print(f"  Shapiro-Wilk, {hub:&lt;12} p = {stats.shapiro(g['delivery_minutes']).pvalue:.4f}")
+print(f"  Levene (equal spread)       p = {stats.levene(*groups).pvalue:.4f}")
+
+f = stats.f_oneway(*groups)
+h = stats.kruskal(*groups)
+print("\nOne-way ANOVA:    F =", round(f.statistic, 2), "  p =", round(f.pvalue, 4))
+print("Kruskal-Wallis:   H =", round(h.statistic, 2), "  p =", round(h.pvalue, 4))
+
+from itertools import combinations
+print("\nFollow-up: pairwise Mann-Whitney U, each p multiplied by the 3 pairs (capped at 1)")
+by_hub = {hub: g["delivery_minutes"] for hub, g in d.groupby("hub")}
+for a, b in combinations(by_hub, 2):
+    p = stats.mannwhitneyu(by_hub[a], by_hub[b]).pvalue
+    print(f"  {a} vs {b}: adjusted p = {min(1, 3 * p):.4f}")</code></pre>
+<pre class="out"><code>             count  mean  median   std
+hub
+Hinjewadi       60  34.0    32.0  10.3
+Kothrud         60  28.0    27.0   8.9
+Viman Nagar     60  30.0    26.5  14.2
+
+Ground-rule checks
+  Shapiro-Wilk, Hinjewadi    p = 0.0410
+  Shapiro-Wilk, Kothrud      p = 0.0157
+  Shapiro-Wilk, Viman Nagar  p = 0.0000
+  Levene (equal spread)       p = 0.1545
+
+One-way ANOVA:    F = 4.44   p = 0.0132
+Kruskal-Wallis:   H = 12.58   p = 0.0019
+
+Follow-up: pairwise Mann-Whitney U, each p multiplied by the 3 pairs (capped at 1)
+  Hinjewadi vs Kothrud: adjusted p = 0.0028
+  Hinjewadi vs Viman Nagar: adjusted p = 0.0148
+  Kothrud vs Viman Nagar: adjusted p = 1.0000</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>Delivery times fail the bell-shape check in all three hubs: Shapiro-Wilk gives p = 0.0410, 0.0157 and below 0.0001. The Viman Nagar mean of 30.0 sits above its median of 26.5, pulled up by the 90-minute order.</li>
+<li>Levene's test is the spread check for ANOVA. Its H₀ is that all hubs have the same spread, and a small p-value would be evidence against that. Here p = 0.1545, so there is no evidence the hub spreads differ. Absence of evidence is not proof, but this ground rule is not the problem.</li>
+<li>ANOVA gives F = 4.44 and p = 0.0132, fewer than 2 in 100. Kruskal-Wallis gives H = 12.58 and p = 0.0019, fewer than 1 in 100. Both reject H₀, so the decision is the same.</li>
+<li>The Kruskal-Wallis p-value is the one to report, because it does not lean on a bell shape that the data lack. The test was chosen from the ground-rule check, before looking at either p-value.</li>
+<li>Which hub is slow? Three pairwise Mann-Whitney U tests answer it, with each p-value multiplied by the 3 pairs (the many-pairs idea from the start of the class, the same as judging each pair against 0.05 / 3 = 0.0167). Hinjewadi against Kothrud gives 0.0028 and Hinjewadi against Viman Nagar gives 0.0148, both below 0.05. Kothrud against Viman Nagar gives 1.0, which means they cannot be told apart. Hinjewadi is slower than both other hubs.</li>
+</ul>
+<details><summary>The Viman Nagar mean (30.0) is above its median (26.5). What pulled the mean up, and why do the ranks not notice it?</summary><p>The 90-minute order. A mean uses the minutes themselves, so one extreme order drags it up. A rank test counts that order only as the slowest, which is why Viman Nagar and Kothrud look alike on ranks while the Viman Nagar mean looks higher.</p></details>
+<details><summary><span class="tag">Doubt</span>There are 60 orders per hub, so the central limit theorem should rescue ANOVA. Why switch?</summary><p>It partly does, and ANOVA is not useless here, as its p-value shows. The rank test is the safer first choice because it makes no bell-shape claim at all, and the outliers cannot drag the averages around. When both agree, report the one whose ground rules hold and mention the other. When they disagree, trust the one whose ground rules are met.</p></details>
+<div class="key"><b>Interview question:</b> “When would you use Kruskal-Wallis?” Three or more independent groups, a numeric or ordered outcome, and data that are skewed, have outliers, or are ratings on a scale. It compares rank sums and does not need a bell shape.</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="para">
+<h2><span>Values or ranks</span>Parametric vs non-parametric</h2>
+<aside class="story"><b class="st">Pinpost story · 4 of 8 · A typo in the sheet</b>
+<p><b>Situation:</b> Divya notices that one Hinjewadi order was typed as 410 minutes instead of 41. Sameer asks whether that single typo can change her conclusion.</p>
+<p><b>Question:</b> Which kind of test shrugs off a mistake like this, and what does it cost?</p>
+<details><summary>The idea at work</summary><p>Parametric tests use the actual values, so they gain precision and also inherit every extreme value. Rank tests use only the order, so they are steadier and give up a little precision.</p></details></aside>
+<p>A <b>parametric</b> test, such as the t-test or ANOVA, assumes a shape for the data (usually bell-shaped) and works with the actual values through averages and standard deviations. A <b>non-parametric</b> test makes no shape claim and usually works with ranks. Every test for a numeric outcome has a rank-based partner. The proportion tests and chi-square work on counts of categories, so they have no rank partner.</p>
+<div class="tw"><table><tr><th>Question</th><th>Parametric (t-test, ANOVA)</th><th>Non-parametric (rank-based)</th></tr>
+<tr><td>What does it use?</td><td>Actual values: averages and standard deviations</td><td>Ranks: only the order of the values</td></tr>
+<tr><td>What does it assume?</td><td>Roughly bell-shaped data, or a large n, and no wild outliers</td><td>No bell shape. Needs independent observations</td></tr>
+<tr><td>One extreme value</td><td>Can drag the average and inflate the spread</td><td>Counts only as the highest rank</td></tr>
+<tr><td>Bell-shaped data, small n</td><td>A little more powerful</td><td>A little less powerful, since distances are discarded</td></tr>
+<tr><td>Ratings on a 1 to 5 scale</td><td>Treats the gaps between ratings as equal, which is a stretch</td><td>A natural fit, since only the order matters</td></tr></table></div>
+<div class="tw"><table><tr><th>Situation</th><th>Parametric test</th><th>Rank-based partner</th></tr>
+<tr><td>Two independent groups</td><td>Two-sample t-test</td><td>Mann-Whitney U test</td></tr>
+<tr><td>Same people measured twice</td><td>Paired t-test</td><td>Wilcoxon signed-rank test</td></tr>
+<tr><td>Three or more independent groups</td><td>One-way ANOVA</td><td>Kruskal-Wallis test</td></tr>
+<tr><td>Two numeric columns, relationship</td><td>Pearson correlation</td><td>Spearman correlation (Class 5)</td></tr></table></div>
+<p>The Mann-Whitney and Wilcoxon tests follow the same ranking idea as Kruskal-Wallis, one step at a time, so they do not need their own derivations here. Choose the partner that matches the situation.</p>
+<div class="work"><h4>Hand example: the typo that changes the average but not a single rank</h4><p>Group P (Kothrud): 24, 27, 31. Group Q (Hinjewadi): 33, 36, 41</p><p>Average of Q = (33 + 36 + 41) / 3 = 110 / 3 = 36.7</p><p>Ranks of all six: 24 (1), 27 (2), 31 (3), 33 (4), 36 (5), 41 (6). Group Q's rank sum = 4 + 5 + 6 = 15</p><p>Now the typo: 41 becomes 410. Average of Q = (33 + 36 + 410) / 3 = 479 / 3 = 159.7</p><p>Ranks of all six: 24 (1), 27 (2), 31 (3), 33 (4), 36 (5), 410 (6). Group Q's rank sum = 4 + 5 + 6 = 15</p><p>The average jumped from 36.7 to 159.7 and the rank sum did not move</p></div>
+<div class="card"><h3>Make the typo yourself</h3>
+<div class="row"><label for="ty">Hinjewadi's last order = <b id="tyv"></b> min</label><input type="range" id="ty" min="34" max="500" step="1" value="41"></div>
+<div class="row"><button id="ty41">Back to 41</button><button id="ty410">Typo: 410</button></div>
+<svg id="tySvg" viewBox="0 0 600 130" role="img" aria-label="Number line showing group P and group Q orders, with the average of group Q marked"></svg>
+<div class="stats"><div class="stat"><b id="tyA"></b>average of Q</div><div class="stat"><b id="tyR"></b>rank sum of Q</div></div></div>
+<h3>What to notice</h3>
+<ul>
+<li>The rank test is steady against the typo. The same steadiness is why a real 90-minute order does not wreck a rank-based result.</li>
+<li>The price of ranks: when the data really are bell-shaped, a rank test throws away how far apart the values are, so it needs slightly more data to reach the same confidence.</li>
+<li>A rank-based test is not a test of averages. It asks whether one group tends to produce larger values than another.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Is non-parametric always the safer choice, then?</summary><p>Not always. With bell-shaped data and a decent sample, the parametric test is a little more powerful and gives an estimate in the original units, such as “2.4 minutes slower”. With skew, outliers or ordered ratings, the rank-based test is the safer one. The ground-rule check decides.</p></details>
+<div class="key"><b>Interview question:</b> “Parametric or non-parametric?” Check the shape and the outliers. Bell-shaped or large n: parametric. Skewed, outliers, or ratings: non-parametric. Name the trade-off: a little power for a lot of robustness.</div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="flow">
+<h2><span>One page for the wall</span>The decision flow</h2>
+<aside class="story"><b class="st">Pinpost story · 5 of 8 · The poster for the ops wall</b>
+<p><b>Situation:</b> Aarav is tired of being asked “which test?” in every meeting. Divya decides to draw one page that the whole ops team can pin to the wall.</p>
+<p><b>Question:</b> What are the fewest questions that lead to the right test every time?</p>
+<details><summary>The idea at work</summary><p>Three questions decide almost every test: what kind of data, how many groups and are they the same people, and are the ground rules met.</p></details></aside>
+<p>Every test from Class 7 to today fits on one page. The page starts with three questions, always asked in the same order.</p>
+<ol>
+<li><b>What kind of data is the outcome?</b> Numbers on a scale, such as minutes, rupees or ratings, go one way. A few integer levels such as 1 to 5 stars are ordered categories, so they take the rank branch, while a score that behaves like a continuous scale and passes the ground rules, such as the taste scores out of 10 in Class 8, can use the t-test. Categories or counts, such as late or on time, go the other way.</li>
+<li><b>For numbers, how many groups, and are they the same people?</b> One group against a claimed value, two independent groups, the same people twice, or three or more groups. Two numeric columns that move together are a relationship question.</li>
+<li><b>Are the ground rules met?</b> Bell-shaped data or a large n, no wild outliers, and independent observations. If not, take the rank-based partner.</li>
+</ol>
+<div class="card"><h3>Walk the flow</h3>
+<p style="margin-top:0">Answer the questions in order. The page names the test.</p>
+<div class="row" id="fl1" role="group" aria-label="Step 1: kind of data"></div>
+<div class="row" id="fl2" role="group" aria-label="Step 2: groups"></div>
+<div class="row" id="fl3" role="group" aria-label="Step 3: ground rules"></div>
+<div class="readout" id="flO" aria-live="polite"></div></div>
+<h3>Categories: counts and proportions</h3>
+<div class="tw"><table><tr><th>Situation</th><th>Test</th></tr>
+<tr><td>One yes-or-no share against a claimed value</td><td>One-sample z-test for a proportion</td></tr>
+<tr><td>Two yes-or-no shares, such as late rate at two hubs</td><td>Two-proportion z-test</td></tr>
+<tr><td>One categorical column against an expected split</td><td>Chi-square goodness of fit</td></tr>
+<tr><td>Two categorical columns, is one related to the other?</td><td>Chi-square test of independence</td></tr></table></div>
+<h3>Numbers: the outcome is on a scale</h3>
+<div class="tw"><table><tr><th>Situation</th><th>Bell-shaped, no wild outliers</th><th>Skewed, outliers, or ratings</th></tr>
+<tr><td>One group against a claimed value, σ known</td><td>One-sample z-test</td><td>Not typical: σ is rarely known with skewed data</td></tr>
+<tr><td>One group against a claimed value, σ unknown</td><td>One-sample t-test</td><td>Wilcoxon signed-rank test</td></tr>
+<tr><td>Two independent groups</td><td>Two-sample t-test (Welch version, the safe default)</td><td>Mann-Whitney U test</td></tr>
+<tr><td>The same people measured twice</td><td>Paired t-test on the differences</td><td>Wilcoxon signed-rank test</td></tr>
+<tr><td>Three or more independent groups</td><td>One-way ANOVA</td><td>Kruskal-Wallis test</td></tr>
+<tr><td>Two numeric columns, relationship</td><td>Pearson correlation</td><td>Spearman correlation</td></tr></table></div>
+<p>The paired t-test is the one-sample t-test applied to the differences, which is why “the same people twice” sits so close to the one-group row. For two independent groups the Welch version of the two-sample t-test is the default, as in Class 8.</p>
+<p><small>The one-sample proportion z-test and the chi-square goodness of fit were taught in Class 8, and the poster only places them. As a reminder of goodness of fit: 140 parcels over 7 weekdays give an expected 20 per day, and the degrees of freedom are 7 − 1 = 6.</small></p>
+<div class="work"><h4>Hand example: walking three Pinpost questions through the flow</h4><p>Delivery minutes at 3 hubs, 12 orders each, strongly skewed. Data: numbers. Groups: three independent groups. Ground rules: skewed with an outlier, so rank-based. Test: Kruskal-Wallis</p><p>The same 25 riders timed before and after the routing app, differences bell-shaped. Data: numbers. Groups: the same people twice. Ground rules: bell-shaped differences. Test: paired t-test</p><p>Each order is late or on time, with three hubs. Data: categories. Columns: two categorical columns. Test: chi-square test of independence</p></div>
+<details><summary><span class="tag">Doubt</span>Can I run both the ANOVA and the Kruskal-Wallis test and report whichever p-value is smaller?</summary><p>No. Choosing the test after seeing which p-value is smaller is a way of fishing for significance, and it makes the false-alarm rate higher than the α that is quoted. Pick the test from the ground-rule check first, then run it. If another test was also run, report both.</p></details>
+<p><small>Evan Miller's A/B testing tools (linked at the end) include a calculator for comparing two proportions, which is a leaf of this poster. Class 10 uses it on a full A/B test.</small></p>
+<div class="key"><b>Interview question:</b> “How do you choose a statistical test?” Ask three questions: what kind of data, how many groups and whether they are the same people, and whether the ground rules hold. Then name the test and its rank-based partner.</div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="practice">
+<h2><span>Under pressure</span>Ten scenarios on the clock</h2>
+<aside class="story"><b class="st">Pinpost story · 6 of 8 · Divya tests the poster</b>
+<p><b>Situation:</b> Before Aarav pins the poster up, Divya wants to check it with ten real Pinpost questions that ops and finance have sent her this month.</p>
+<p><b>Question:</b> Does the poster lead to the right test for each one, in under a minute each?</p>
+<details><summary>The idea at work</summary><p>A decision flow is only useful if it works quickly under pressure, like an interviewer's rapid-fire round.</p></details></aside>
+<p>Use the poster, not memory. Pick a test for each scenario, then check it. The clue that decides each answer appears after you check.</p>
+<div class="card"><div id="sc"></div><div class="readout" id="scS" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Cards 6 and 7 look like they could use ANOVA. Why not?</summary><p>ANOVA is for numeric outcomes across three or more groups. Card 6 has two numeric columns, which is a relationship question, and card 7 has only two groups, which makes a t-test the direct choice. An ANOVA on two groups gives the same p-value as the two-sample t-test with equal spreads, so it adds nothing here.</p></details>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>The AI as test-selector</h2>
+<aside class="story"><b class="st">Pinpost story · 7 of 8 · The AI picks the tests</b>
+<p><b>Situation:</b> Aarav asks an AI assistant to name the right test for four more Pinpost questions so Divya can run them in one afternoon.</p>
+<p><b>Question:</b> Which picks should Divya trust?</p>
+<details><summary>The idea at work</summary><p>AI tools often pick a test by keywords such as “three groups” or “two sets”, not by the shape of the data.</p></details></aside>
+<p><b>Step 1.</b> Paste this into an AI assistant:</p>
+<div class="key">“Name the right statistical test and give one line of reasoning for each. (1) Delivery minutes for 15 bike riders and 15 auto riders, both strongly right-skewed with outliers. (2) Customer ratings from 1 to 5 stars for three delivery slots. (3) The average packing time of 40 orders against a 10-minute target, population SD not known, times bell-shaped. (4) Delivery distance in km against delivery minutes for 100 orders, where the trend curves and a few orders are far from the rest.”</div>
+<div class="card"><h3>The AI replies</h3><p style="margin-top:0"><em>“(1) Two-sample t-test, since there are two groups and the outcome is a number. (2) One-way ANOVA, since there are three slots and ratings are numbers. (3) One-sample t-test, since one group is compared with a fixed target and σ is not known. (4) Pearson correlation, since both columns are numbers.”</em></p>
+<p><small>This reply is written to show slips that AI tools commonly make, with one correct pick mixed in. It is not captured from a live model. Run the same prompt on your own AI tool: if its reply differs, the verify step still applies.</small></p></div>
+<p><b>Step 2.</b> Check each pick with the poster's questions: <b>What kind of data? How many groups, and the same people? Are the ground rules met?</b></p>
+<div class="card"><h3>Grade each pick</h3><div id="picks"></div><div class="readout" id="pickS" aria-live="polite"></div></div>
+<div class="tw"><table><tr><th>Pick</th><th>Verdict</th><th>Right test</th><th>Question that catches it</th></tr>
+<tr><td>1</td><td>Wrong</td><td>Mann-Whitney U test</td><td>Are the ground rules met? Skew and outliers in both groups</td></tr>
+<tr><td>2</td><td>Wrong</td><td>Kruskal-Wallis test</td><td>Are the ground rules met? Ratings are ordered values, not a bell shape</td></tr>
+<tr><td>3</td><td>Correct</td><td>One-sample t-test</td><td>What kind of data, and how many groups? One group against a target, σ unknown</td></tr>
+<tr><td>4</td><td>Wrong</td><td>Spearman correlation</td><td>Are the ground rules met? A curved trend with outliers</td></tr></table></div>
+<details><summary>Three of the four picks were wrong, and each reasoning line still sounded sensible. Which of the poster's three questions would have caught each one?</summary><p>Picks 1, 2 and 4 all fall to the ground-rule question, and the AI skipped it. Pick 3 was right because the data were bell-shaped and the claim was a single target. The AI matched keywords instead of checking the data.</p></details>
+<div class="key"><b>Habit to carry out of this class:</b> when a tool names a test, run the poster's questions yourself before running the test. A confident one-line reason is not a check.</div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>Where the F-ratio comes from</h3>
+<p>The ANOVA ratio has a neat bookkeeping behind it: the total spread of all the orders around the grand average splits exactly into the spread between hubs and the spread within hubs.</p>
+<div class="formula">SS<sub>total</sub> = SS<sub>between</sub> + SS<sub>within</sub></div>
+<div class="work"><h4>Check on the 15-order hand example</h4><p>Deviations from the grand average of 30. Kothrud: −6, −4, −2, −2, −1, so squares 36 + 16 + 4 + 4 + 1 = 61</p><p>Viman Nagar: −3, −1, 1, 1, 2, so squares 9 + 1 + 1 + 1 + 4 = 16</p><p>Hinjewadi: −2, 2, 4, 5, 6, so squares 4 + 4 + 16 + 25 + 36 = 85</p><p>SS total = 61 + 16 + 85 = 162</p><p>SS between + SS within = 90 + 72 = 162, so the split is exact</p></div>
+<p>The degrees of freedom split the same way: N − 1 = 14 for the total, k − 1 = 2 for between and N − k = 12 for within, and 2 + 12 = 14. Each count is the number of pieces free to vary. The between part has k group averages, but they must balance around the grand average, so k − 1 are free. Inside each hub the deviations from that hub's own average add to zero, so n − 1 are free per hub, and k hubs give N − k.</p>
+<h3>Where the F curve comes from</h3>
+<p>When H₀ is true, MS between and MS within both estimate the same noise variance σ². Each is a sum of squared bell-shaped pieces divided by its df, and a sum of squared standard normals follows a chi-square curve (Class 8). So F is a ratio of two independent chi-square values, each divided by its df. That ratio follows the <b>F curve</b>, described by two numbers: df between (the top) and df within (the bottom). It starts at 0, has a long right tail, and sits near 1, because top and bottom are estimates of the same thing. Only large values count as evidence against H₀, which is why <code>F.DIST.RT</code> reads the right tail alone.</p>
+<div class="card"><h3>Draw it (simulation)</h3>
+<p style="margin-top:0">Fake studies with 3 hubs of 5 orders each, where every hub has the same true mean (df = 2 and 12). The curve is the F curve.</p>
+<div class="row"><button id="fgo" class="solid">Draw 5,000 studies</button></div>
+<svg id="fSvg" viewBox="0 0 600 230" role="img" aria-label="Histogram of F ratios from simulated studies with the F curve drawn over it, with the cut-off 3.89 and the hand-example value 7.5 marked"></svg>
+<div class="readout" id="fO" aria-live="polite"></div></div>
+<p>The cut-off for α = 0.05 with these df is 3.89, so an F above 3.89 rejects H₀. The hand example's F = 7.5 is far beyond it. The Kruskal-Wallis statistic H is, in the same spirit, compared with a chi-square curve with k − 1 degrees of freedom, as the formula's scaling was built to do. Two-way ANOVA and the Kolmogorov-Smirnov test are self-study topics.</p>
+</section>
+
+<section id="wrap">
+<h2><span>The poster goes up</span>Summary</h2>
+<aside class="story"><b class="st">Pinpost story · 8 of 8 · The poster goes up</b>
+<p><b>Situation:</b> Divya reports to Aarav. The orders at Hinjewadi took the longest, with an average of 34.0 minutes and a median of 32, against 28.0 and 27 at Kothrud and 30.0 and 26.5 at Viman Nagar. Kruskal-Wallis gives p = 0.0019, and the ANOVA agrees with p = 0.0132. The pairwise follow-up shows Hinjewadi slower than both Kothrud and Viman Nagar, which cannot be told apart.</p>
+<p><b>Question:</b> What does Aarav decide?</p>
+<details><summary>The idea at work</summary><p>A test says the hubs differ. The decision still needs a plan to check it.</p></details></aside>
+<p>Aarav decides to pin the poster in the ops room, and to move two extra riders to Hinjewadi at peak hours as a trial. He also asks Sameer to keep logging delivery times, so that Divya can check whether the trial changes them. The Pinpost story ends here.</p>
+<div class="card"><h3>Back to the three speed-dating cards</h3><div id="rev"></div></div>
+<div class="card"><h3>Many t-tests inflate false alarms; ANOVA asks once</h3><p>3 groups give about 12% in simulation (14% by the independent-tests formula) and 5 groups about 28% (40% by the formula). One-way ANOVA asks the question once, as the ratio of the spread between hub averages to the spread inside hubs: F = 45 / 6 = 7.5 on the hand example.</p></div>
+<div class="card"><h3>Ranks for skew and outliers</h3><p>When the data are skewed or have outliers, Kruskal-Wallis replaces minutes with ranks and compares rank sums. A rank test gives up a little power and gains a lot of steadiness.</p></div>
+<div class="card"><h3>Pick the test before running anything</h3><p>Ask three questions: what kind of data, how many groups and whether they are the same people, and whether the ground rules hold. Then check any AI's pick against the same questions.</p></div>
+<div class="key"><b>Next class, A/B testing end to end:</b> how to design an experiment, how many users it needs, which metrics to watch, and the pitfalls that spoil a result.</div>
+<h3>Practice resources</h3>
+<ul class="res">
+<li><a href="https://www.lock5stat.com/StatKey/" target="_blank" rel="noopener">StatKey: tests for means, proportions and chi-square</a></li>
+<li><a href="https://www.evanmiller.org/ab-testing/" target="_blank" rel="noopener">Evan Miller's A/B testing tools</a></li>
+</ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 9 (Post-Read)</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const m=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',PLL='#fdeaf0',MLL='#eaf7f1',K='#33232d',GR='#cdb7c2';
+const txt=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const halo='style="paint-order:stroke;stroke:#fff;stroke-width:4px"';
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const seed=()=>Math.floor(Math.random()*1e9);
+const gauss=R=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+const sf=z=>0.5*erfc(z/Math.SQRT2),p2=z=>erfc(Math.abs(z)/Math.SQRT2),cdf=z=>1-sf(z);
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+function grader(box,scoreId,items){const done={};items.forEach(([c,v,ch,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) “${c}”`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g===v;o.className='readout';o.innerHTML=`${g===v?'✓':'✗'} <b>Verdict: ${v}.</b> ${ch?'Check: '+ch+'<br>':''}${w}`;$(scoreId).textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$(box).append(d)});$(scoreId).textContent='Pick a verdict for each one.'}
+
+// ---- special functions
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(x,a,b){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=300;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(x,a,b)/a:1-bt*betacf(1-x,b,a)/b}
+const tp2=(t,df)=>isFinite(df)?ibeta(df/(df+t*t),df/2,.5):p2(t);
+function gq(a,x){if(x<=0)return 1;if(x<a+1){let s=1/a,t=s,n=a;for(let i=0;i<500;i++){n++;t*=x/n;s+=t;if(Math.abs(t)<Math.abs(s)*1e-15)break}return 1-s*Math.exp(-x+a*Math.log(x)-lgam(a))}
+let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chisf=(x,k)=>gq(k/2,x/2);
+const tpdf=(x,df)=>isFinite(df)?Math.exp(lgam((df+1)/2)-lgam(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+x*x/df,-(df+1)/2):pdf(x);
+const chipdf=(x,k)=>x<=0?0:Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.log(2)-lgam(k/2));
+const fp=p=>p<1e-4?(p<1e-12?'below 0.000001':'below 0.0001'):p.toFixed(4);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const mu=mean(a);return a.reduce((s,v)=>s+(v-mu)**2,0)/(a.length-1)};
+function curves(id,fns,lo,hi,yMax,mark,tails,xs){const W=540,X=v=>30+(v-lo)/(hi-lo)*W,Y=v=>190-v/yMax*165;let s=ln(30,190,570,190);
+if(tails!=null){const a=Math.abs(tails);if(a<hi)[[a,hi],[lo,-a]].forEach(([l,h])=>{let d=`M${X(l)},190 `;for(let t=l;t<=h+1e-9;t+=(hi-lo)/270)d+=`L${X(t).toFixed(1)},${Y(fns[0][0](t)).toFixed(1)} `;d+=`L${X(h)},190Z`;s+=`<path d="${d}" fill="${P}" fill-opacity=".5"/>`})}
+fns.forEach(([f,c,dash,w])=>{let d='M';for(let t=lo;t<=hi+1e-9;t+=(hi-lo)/270)d+=`${X(t).toFixed(1)},${Y(f(t)).toFixed(1)} `;s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w||2.5}" ${dash?`stroke-dasharray="${dash}"`:''}/>`});
+(mark||[]).forEach(([v,t])=>{s+=ln(X(v),30,X(v),190,K,1.5,'5 4')+txt(X(v),24,t,'middle',halo)});
+for(let t=Math.ceil(lo);t<=hi;t+=xs||1)s+=ln(X(t),190,X(t),195,K,1)+txt(X(t),210,t);$(id).innerHTML=s}
+function hist2(id,vals,total,lo,hi,B,col,ovs,lines,xl){const cnt=Array(B).fill(0),bw=(hi-lo)/B;vals.forEach(v=>{if(v>=lo&&v<hi)cnt[Math.floor((v-lo)/bw)]++});
+const H=Math.max(...cnt,...ovs.map(o=>Math.max(...cnt.map((_,i)=>o[0](lo+(i+.5)*bw)*total*bw)))),X=v=>30+(v-lo)/(hi-lo)*540,Y=c=>190-Math.min(c,H)/H*165;let s=ln(30,190,570,190);
+cnt.forEach((c,i)=>{s+=`<rect x="${30+i*540/B}" y="${Y(c)}" width="${Math.max(540/B-1,1)}" height="${190-Y(c)}" fill="${col(lo+(i+.5)*bw)}"/>`});
+ovs.forEach(([f,c,dash])=>{let d='M';for(let k=0;k<=B*4;k++){const v=lo+k*bw/4;d+=`${X(v).toFixed(1)},${Y(f(v)*total*bw).toFixed(1)} `}s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:''}/>`});
+(lines||[]).forEach(([v,t])=>{s+=ln(X(v),30,X(v),190,K,1.5,'5 4')+txt(X(v),24,t,'middle',halo)});
+s+=txt(30,208,lo,'start')+txt(570,208,hi,'end')+txt(300,224,xl);$(id).innerHTML=s}
+
+
+const fsf=(F,a,b)=>F<=0?1:ibeta(b/(b+a*F),b/2,a/2);
+const fpdf=(x,a,b)=>x<=0?0:Math.exp(lgam((a+b)/2)-lgam(a/2)-lgam(b/2)+(a/2)*Math.log(a/b)+(a/2-1)*Math.log(x)-((a+b)/2)*Math.log(1+a*x/b));
+const TESTS=['One-sample z-test','One-sample t-test','Two-sample t-test (Welch)','Paired t-test','One-way ANOVA','Mann-Whitney U test','Wilcoxon signed-rank test','Kruskal-Wallis test','Pearson correlation','Spearman correlation','One-sample z-test for a proportion','Two-proportion z-test','Chi-square goodness of fit','Chi-square test of independence'];
+const selBox=(lab)=>{const s=el('select');s.setAttribute('aria-label',lab);s.append(el('option','Pick a test'));TESTS.forEach(t=>s.append(el('option',t)));s.style.cssText='font:inherit;padding:.4rem .6rem;border:1.5px solid #f0d5de;border-radius:10px;max-width:100%;background:#fff;color:inherit';return s};
+
+// ---- cold open cards
+const CARDS=[['A','Delivery minutes at the Kothrud, Hinjewadi and Viman Nagar hubs, 12 orders each. The times are strongly right-skewed and one order took 90 minutes. Do the hubs differ?','Kruskal-Wallis test'],['B','The same 25 riders are timed on one route before and after the new routing app. The 25 differences (after minus before) look bell-shaped. Did the app change the time?','Paired t-test'],['C','Each order is marked late or on time and belongs to one of three hubs. Is lateness related to the hub?','Chi-square test of independence']];
+const guess={};
+CARDS.forEach(([k,t])=>{const d=el('div'),p=el('p');p.innerHTML=`<b>Card ${k}.</b> ${t}`;const s=selBox('Your test for card '+k);s.onchange=()=>{guess[k]=s.value;rev()};d.append(p,s);d.style.cssText='padding:.6rem 0;border-top:1px solid #f0d5de';$('#cards').append(d)});
+function rev(){$('#rev').innerHTML=CARDS.map(([k,t,a])=>`<p><b>Card ${k}:</b> ${a}.<br><small>Your first guess: ${guess[k]&&guess[k]!=='Pick a test'?guess[k]:'none recorded'}.</small></p>`).join('')+'<p>Compare these with the answers you wrote in the first minutes. Each answer is justified by the poster’s three questions: skewed numbers in three groups, the same people twice with bell-shaped differences, and two categorical columns.</p>'}
+rev();
+
+// ---- false alarm chart + sim
+function fk(){const k=+$('#fk').value;$('#fkv').textContent=k;let s=ln(40,190,580,190);for(let g=2;g<=8;g++){const m=g*(g-1)/2,v=1-.95**m,x=60+(g-2)*76,h=v*160;s+=`<rect x="${x}" y="${190-h}" width="52" height="${h}" fill="${g===k?P:PL}" stroke="${P}" stroke-width="1.5"/>`+txt(x+26,184-h,(v*100).toFixed(1)+'%')+txt(x+26,208,g+' groups')}
+$('#fkSvg').innerHTML=s;const m=k*(k-1)/2;$('#fkO').innerHTML=`${k} groups give m = ${k} × ${k-1} / 2 = ${m} pairs. 1 − 0.95<sup>${m}</sup> = <b>${((1-.95**m)*100).toFixed(1)}%</b> chance of at least one false alarm by the independent-tests formula. The real figure is a little lower, because pairs share groups.`}
+$('#fk').oninput=fk;fk();
+function sim(k){const R=rng(seed()),n=20,S=4000;let at=0,af=0;
+for(let s=0;s<S;s++){const g=[],mu=[],vv=[];for(let i=0;i<k;i++){const a=Array.from({length:n},()=>30+8*gauss(R));g.push(a);mu.push(mean(a));vv.push(vr(a))}
+let any=false;for(let i=0;i<k&&!any;i++)for(let j=i+1;j<k;j++){const sp=(vv[i]+vv[j])/2,t=(mu[i]-mu[j])/Math.sqrt(sp*2/n);if(tp2(t,2*n-2)<.05){any=true;break}}if(any)at++;
+const gm=mean(mu),sb=n*mu.reduce((a,m)=>a+(m-gm)**2,0),sw=vv.reduce((a,v)=>a+v*(n-1),0),F=(sb/(k-1))/(sw/(k*n-k));if(fsf(F,k-1,k*n-k)<.05)af++}
+$('#fsO').innerHTML=`${k} groups, ${k*(k-1)/2} pairs, ${S.toLocaleString('en-US')} studies where nothing differs: <b>many t-tests ${(at/S*100).toFixed(1)}%</b> raise a false alarm, <b>one ANOVA ${(af/S*100).toFixed(1)}%</b>. The script’s 20,000-study run gave ${k===3?'12.1% and 4.8%':'28.2% and 4.9%'}.`}
+$('#fs3').onclick=()=>sim(3);$('#fs5').onclick=()=>sim(5);sim(3);
+
+// ---- ANOVA slider
+const HUB=[['Kothrud',[24,26,28,28,29],M],['Viman Nagar',[27,29,31,31,32],'#9a7d8c'],['Hinjewadi',[28,32,34,35,36],P]];
+function an(){const sh=+$('#as').value;$('#asv').textContent=(sh>0?'+':sh<0?'−':'')+Math.abs(sh).toFixed(1);const G=HUB.map(([n,a,c],i)=>[n,i===2?a.map(v=>v+sh):a,c]),all=G.flatMap(g=>g[1]),gm=mean(all);
+let sb=0,sw=0;G.forEach(g=>{const m=mean(g[1]);sb+=5*(m-gm)**2;g[1].forEach(v=>sw+=(v-m)**2)});const F=(sb/2)/(sw/12),p=fsf(F,2,12);
+$('#aB').textContent=sb.toFixed(1);$('#aW').textContent=sw.toFixed(1);$('#aF').textContent=F.toFixed(2);$('#aP').textContent=fp(p);
+const X=v=>130+(v-16)/(46-16)*430;let s=ln(130,170,560,170);for(let t=16;t<=46;t+=5)s+=ln(X(t),170,X(t),175)+txt(X(t),192,t);
+G.forEach(([n,a,c],i)=>{const y=40+i*42;a.forEach((v,j)=>s+=`<circle cx="${X(v)}" cy="${y+(j%2)*8-4}" r="6" fill="#fff" stroke="${c}" stroke-width="2.5"/>`);s+=ln(X(mean(a)),y-18,X(mean(a)),y+18,c,3)+txt(118,y+4,n,'end')});
+s+=ln(X(gm),14,X(gm),170,K,1.5,'5 4')+txt(X(gm),12,'grand average '+gm.toFixed(1),'middle',halo);$('#aSvg').innerHTML=s;
+$('#aO').innerHTML=`SS between = ${sb.toFixed(1)}, SS within = ${sw.toFixed(1)}. MS between = ${(sb/2).toFixed(1)}, MS within = ${(sw/12).toFixed(1)}. F = ${F.toFixed(2)}, p = ${fp(p)}. ${p<.05?'<b>Reject H₀</b> at α = 0.05: the hub averages sit further apart than ordinary swings explain.':'<b>Fail to reject H₀</b> at α = 0.05: the hub averages are not clearly further apart than ordinary swings.'}`}
+$('#as').oninput=an;an();
+
+// ---- Kruskal-Wallis explorer
+function rk(vals){const idx=vals.map((v,i)=>i).sort((a,b)=>vals[a]-vals[b]),r=Array(vals.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&vals[idx[j+1]]===vals[idx[i]])j++;const av=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k]]=av;i=j+1}return r}
+function kw(){const x=+$('#ko').value;$('#kov').textContent=x;const H=['Kothrud','Kothrud','Kothrud','Viman Nagar','Viman Nagar','Viman Nagar','Hinjewadi','Hinjewadi','Hinjewadi'],V=[24,27,31,22,29,x,33,36,41],R=rk(V),N=9;
+const rs=[0,1,2].map(g=>R.slice(g*3,g*3+3).reduce((a,b)=>a+b,0)),Hs=12/(N*(N+1))*rs.reduce((a,r)=>a+r*r/3,0)-3*(N+1),p=chisf(Hs,2);
+const grp=[V.slice(0,3),V.slice(3,6),V.slice(6,9)],gm=mean(V);let sb=0,sw=0;grp.forEach(g=>{const m=mean(g);sb+=3*(m-gm)**2;g.forEach(v=>sw+=(v-m)**2)});const F=(sb/2)/(sw/6);
+let h='<tr><th>Hub</th><th>Minutes</th><th>Rank</th></tr>';const ord=V.map((v,i)=>i).sort((a,b)=>V[a]-V[b]);ord.forEach(i=>{h+=`<tr${i===5?' style="background:#fdeaf0"':''}><td>${H[i]}</td><td>${V[i]}</td><td>${R[i]}</td></tr>`});$('#kT').innerHTML=h;
+$('#kO').innerHTML=`Rank sums: Kothrud ${rs[0]}, Viman Nagar ${rs[1]}, Hinjewadi ${rs[2]} (fair share 15 each). H = ${Hs.toFixed(2)}, p = ${p.toFixed(3)}. Viman Nagar average = ${mean(grp[1]).toFixed(1)} min. For comparison, ANOVA on the same nine orders gives F = ${F.toFixed(2)}. Neither test is significant with 3 orders per hub. Past 41 minutes the slow order stays rank 9 and H does not move, while the average keeps climbing.${[24,27,31,22,29,33,36,41].includes(x)?' (This value ties with another order, so tied orders share an average rank.)':''}`}
+$('#ko').oninput=kw;kw();
+// ---- typo
+function ty(){const x=+$('#ty').value;$('#tyv').textContent=x;const Q=[33,36,x],P_=[24,27,31],X=v=>30+(v-20)/(500-20)*540;let s=ln(30,70,570,70)+[20,100,200,300,400,500].map(t=>ln(X(t),70,X(t),75)+txt(X(t),92,t)).join('');
+P_.forEach(v=>s+=`<circle cx="${X(v)}" cy="50" r="6" fill="${ML}" stroke="${M}" stroke-width="2"/>`);Q.forEach(v=>s+=`<circle cx="${X(v)}" cy="30" r="6" fill="${PL}" stroke="${P}" stroke-width="2"/>`);
+s+=txt(26,54,'P','end')+txt(26,34,'Q','end')+ln(X(mean(Q)),14,X(mean(Q)),62,P,3,'6 4')+txt(Math.min(X(mean(Q))+6,500),12,'average of Q','start',halo);$('#tySvg').innerHTML=s;
+const all=[...P_,...Q],R=rk(all);$('#tyA').textContent=mean(Q).toFixed(1);$('#tyR').textContent=R.slice(3).reduce((a,b)=>a+b,0)}
+$('#ty').oninput=ty;$('#ty41').onclick=()=>{$('#ty').value=41;ty()};$('#ty410').onclick=()=>{$('#ty').value=410;ty()};ty();
+
+// ---- decision flow
+const FL={Numbers:[['One group against a claim, σ known',['One-sample z-test','Not typical: σ is rarely known with skewed data']],['One group against a claim, σ unknown',['One-sample t-test','Wilcoxon signed-rank test']],['Two independent groups',['Two-sample t-test (Welch version)','Mann-Whitney U test']],['The same people twice',['Paired t-test on the differences','Wilcoxon signed-rank test']],['Three or more groups',['One-way ANOVA','Kruskal-Wallis test']],['Two numeric columns',['Pearson correlation','Spearman correlation']]],Categories:[['One share against a claimed value','One-sample z-test for a proportion'],['Two shares','Two-proportion z-test'],['One column against an expected split','Chi-square goodness of fit'],['Two columns, related?','Chi-square test of independence']]};
+let f1='Numbers',f2=0,f3=0;
+['Numbers','Categories'].forEach(k=>{const b=el('button',k);b.onclick=()=>{press([...$('#fl1').children],b);f1=k;f2=0;f3=0;flb()};$('#fl1').append(b)});
+function flb(){const r2=$('#fl2');r2.innerHTML='';FL[f1].forEach((o,i)=>{const b=el('button',o[0]);b.onclick=()=>{press([...r2.children],b);f2=i;flo()};r2.append(b)});
+const r3=$('#fl3');r3.innerHTML='';if(f1==='Numbers'){['Ground rules met (bell-shaped or large n, no wild outliers)','Ground rules not met (skew, outliers or ratings)'].forEach((t,i)=>{const b=el('button',t);b.onclick=()=>{press([...r3.children],b);f3=i;flo()};r3.append(b)});press([...r3.children],r3.children[0])}
+press([...r2.children],r2.children[0]);flo()}
+function flo(){const o=FL[f1][f2];let t;if(f1==='Numbers'){t=o[1][f3];const other=o[1][1-f3];$('#flO').innerHTML=t.startsWith('Not typical')?`<b>${t}.</b> Check whether σ is really known. If it is not, use the one-sample t-test or its rank-based partner, the Wilcoxon signed-rank test.`:`<b>Test: ${t}.</b> ${f3===0?(other.startsWith('Not typical')?'':`Its rank-based partner is: ${other}.`):`The parametric version, when the rules hold, is: ${other}.`}`}else{$('#flO').innerHTML=`<b>Test: ${o[1]}.</b> Categories and counts have no rank-based partner.`}}
+press([...$('#fl1').children],$('#fl1').children[0]);flb();
+
+// ---- ten scenarios
+const SC=[['Average order value in three city zones. Order values are bell-shaped in each zone and the spreads are similar. Do the zones differ?','One-way ANOVA','Numbers, three independent groups, bell-shaped'],['40 riders’ delivery times are compared with the promised 30 minutes. The population SD is not known and the times are bell-shaped.','One-sample t-test','One group against a claim, σ unknown'],['The same 25 riders are timed before and after a new route app. The differences are heavily skewed with outliers.','Wilcoxon signed-rank test','Same riders twice, and the differences are skewed'],['Customer ratings from 1 to 5 stars for four hubs. Do the ratings differ?','Kruskal-Wallis test','Ratings are ordered values, and there are four groups'],['On-time share is 78% at one hub and 84% at another, with 400 orders at each. Is the gap real?','Two-proportion z-test','Two yes-or-no shares with large counts'],['Delivery time against distance in km for 100 orders. The cloud of dots is a straight-line trend with no wild outliers. Is there a relationship?','Pearson correlation','Two numeric columns, straight-line trend'],['Delivery times at two hubs, 50 orders each, bell-shaped, but the spreads clearly differ. Do the average times differ?','Two-sample t-test (Welch)','Two independent groups, and unequal spread makes Welch a must (it is the safe default anyway)'],['Parcel counts for each weekday against an equal split across the week. Is the split equal?','Chi-square goodness of fit','One categorical column against an expected split'],['Rider earnings in two cities. Earnings are heavily right-skewed. Do the two cities differ?','Mann-Whitney U test','Two independent groups with heavy skew'],['30 parcels are weighed on a scale whose SD is known to be 0.2 kg. Is the average weight different from the advertised 2 kg?','One-sample z-test','One group against a claim, σ known']];
+const scd={};
+SC.forEach(([t,a,c],i)=>{const d=el('div'),p=el('p'),r=el('div',null,'row'),o=el('div');o.setAttribute('aria-live','polite');p.innerHTML=`<b>${i+1}.</b> ${t}`;const s=selBox('Your test for scenario '+(i+1)),b=el('button','Check');
+b.onclick=()=>{if(s.value==='Pick a test'){o.className='readout';o.textContent='Pick a test first.';return}const ok=s.value===a;scd[i]=ok;o.className='readout';o.innerHTML=`${ok?'✓':'✗'} <b>${a}.</b> The clue: ${c}.`;$('#scS').textContent=`Matched so far: ${Object.values(scd).filter(Boolean).length} of ${Object.keys(scd).length} checked.`};
+r.append(s,b);d.append(p,r,o);d.style.cssText='padding:.6rem 0;border-top:1px solid #f0d5de';$('#sc').append(d)});$('#scS').textContent='Check each scenario to see the clue.';
+
+// ---- AI picks
+grader('#picks','#pickS',[['(1) Two-sample t-test, since there are two groups and the outcome is a number.','Wrong','are the ground rules met? Both groups are strongly right-skewed with outliers.','The right test is the Mann-Whitney U test.'],['(2) One-way ANOVA, since there are three slots and ratings are numbers.','Wrong','are the ground rules met? Ratings from 1 to 5 are ordered values, not a bell shape.','The right test is the Kruskal-Wallis test.'],['(3) One-sample t-test, since one group is compared with a fixed target and σ is not known.','Correct','','One group against a target, σ unknown, bell-shaped: the one-sample t-test fits.'],['(4) Pearson correlation, since both columns are numbers.','Wrong','are the ground rules met? The trend curves and a few orders are far from the rest.','The right test is the Spearman correlation.']]);
+
+// ---- F simulation
+function fsim(){const R=rng(seed()),Fs=[];let c1=0,c2=0;for(let s=0;s<5000;s++){const g=[0,1,2].map(()=>Array.from({length:5},()=>30+8*gauss(R))),mu=g.map(mean),gm=mean(mu),sb=5*mu.reduce((a,m)=>a+(m-gm)**2,0),sw=g.reduce((a,x)=>a+vr(x)*4,0),F=(sb/2)/(sw/12);Fs.push(F);if(F>3.89)c1++;if(F>=7.5)c2++}
+hist2('#fSvg',Fs,5000,0,10,40,c=>c>3.89?P:GR,[[x=>fpdf(x,2,12),M,'']],[[3.89,'3.89'],[7.5,'7.5']],'F ratio (curve: F with df = 2 and 12)');
+$('#fO').textContent=`Average F = ${mean(Fs).toFixed(2)} (the F curve’s mean is 12/10 = 1.2). ${(c1/50).toFixed(1)}% of the studies land above the 3.89 cut-off (shaded), where 5.0% is expected. Only ${(c2/50).toFixed(1)}% reach 7.5, and the Sheets p-value for 7.5 is 0.77%.`}
+$('#fgo').onclick=fsim;fsim();
+// quizzes
+const QZ=[["Pinpost compares the average delivery time of 4 hubs by running every pairwise t-test at α = 0.05. All four hubs are truly the same. Treating the tests as independent, what is the chance of at least one false alarm?", ["About 30%: there are 6 pairs, and 6 × 5% = 30%, since the chances simply add", "About 18.5%: there are 4 hubs, and 1 − 0.95⁴ = 0.185, one test per hub", "About 5%: each test uses α = 0.05, so the overall risk stays at 5%", "About 26.5%: there are 6 pairs, and 1 − 0.95⁶ = 0.265"], 3, ["Adding 5% six times ignores that the chances overlap. The correct step is to multiply the chances of staying quiet and subtract from 1.", "This counts 4 tests, one per hub. The tests are between pairs of hubs, so the count is 6.", "Each single test is at 5%, but the family of 6 tests has a much higher chance of at least one false alarm. That growth is the whole reason for ANOVA.", "4 hubs give 4 × 3 / 2 = 6 pairs. The chance of no false alarm in 6 tests is 0.95⁶ = 0.735, so at least one is 1 − 0.735 = 0.265, or 26.5%."]], ["Pinpost ranks 9 orders from 3 hubs (3 each) and finds rank sums of 6, 15 and 24. Using H = [12 / (N(N + 1))] × Σ(Rⱼ² / nⱼ) − 3(N + 1), what is H?", ["7.2", "37.2", "81.6", "11.3"], 0, ["N = 9, so 12 / (9 × 10) = 0.1333. Σ Rⱼ² / nⱼ = (36 + 225 + 576) / 3 = 837 / 3 = 279. H = 0.1333 × 279 − 3 × 10 = 37.2 − 30 = 7.2.", "This stops after 0.1333 × 279 and forgets to subtract 3(N + 1) = 30.", "This forgets to divide the squared rank sums by the group size 3, which gives 0.1333 × 837 − 30 = 81.6.", "This uses 12 / (9 × 9) with N in place of N + 1, which gives 0.1481 × 279 − 30 = 11.3."]], ["Pinpost compares the delivery times of two groups of riders, 12 orders each. A histogram shows a long right tail and one order took 90 minutes because of a flat tyre. Which approach is best?", ["Run a two-sample t-test anyway, since 12 orders per group is enough for the central limit theorem to fix any skew and outlier", "Delete the 90-minute order and then run a two-sample t-test, since outliers are errors that should be removed before testing", "Run a Mann-Whitney U test, since ranks count the 90-minute order only as the slowest", "Run a paired t-test, since both groups have 12 orders and equal group sizes allow the orders to be paired up"], 2, ["12 orders per group is too few for the central limit theorem to rescue a heavy tail, and the 90-minute order can inflate the standard deviation.", "The flat-tyre delivery really happened, so deleting it only because it is extreme changes the question and can be seen as choosing the data to get a result.", "Skew, an outlier and a small n all point to a rank-based test. Mann-Whitney is the two-group partner of Kruskal-Wallis, and its price is a small loss of power on bell-shaped data.", "Pairing needs the same rider or order measured twice. Equal group sizes do not make two different groups of riders paired."]], ["Pinpost compares the average payout per delivery of its day-shift and night-shift riders, 30 riders in each shift. The payouts in each shift are bell-shaped with similar spread. Which test fits?", ["Paired t-test, since both shifts have 30 riders and equal group sizes allow the riders to be matched up", "Two-sample t-test (Welch version), since the two shifts are different riders and the payouts are bell-shaped", "Mann-Whitney U test, since a rank test is the safer choice whatever the shape of the data may be", "One-way ANOVA across the 60 payouts, since ANOVA is the test that compares group averages"], 1, ["Pairing needs the same rider measured twice. Equal group sizes do not make day-shift and night-shift riders matched pairs.", "Two different groups of riders, a numeric outcome and bell-shaped data meet the ground rules, so a two-sample t-test fits. The Welch version, which does not assume equal spread, is the safe default.", "A rank test is safe but gives up a little power when the data are bell-shaped. The ground rules are met here, so the t-test is the better choice.", "ANOVA is for three or more groups. With two groups the two-sample t-test is the direct choice."]], ["Pinpost promises that no more than 15% of orders are late. In a sample of 400 orders from one hub, 78 were late (19.5%). Which test checks the promise?", ["Two-proportion z-test, since the late share is a proportion and proportions are compared with this test", "Chi-square test of independence, since late and on time are two categories of one column of counts", "Mann-Whitney U test, since lateness is not bell-shaped, so a rank test is the safer choice here", "One-sample z-test for a proportion, comparing the late share 78 / 400 with the promised 15%"], 3, ["A two-proportion test compares the shares of two groups. Here there is one group and a claimed value.", "A test of independence needs two categorical columns. Here there is one yes-or-no column and a claimed share.", "Mann-Whitney compares two groups of numbers. A yes-or-no outcome has no meaningful ranks.", "One group is compared with a claimed share, so the one-sample proportion test fits. z = (0.195 − 0.15) / √(0.15 × 0.85 / 400) = 0.045 / 0.0179, about 2.5."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
