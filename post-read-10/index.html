@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test, Learn, Ship</title>
+<style>
+:root{--bg:#fff8fa;--card:#fff;--pink:#f9d3df;--pink-l:#fdeaf0;--pink-d:#9d2f5a;--mint:#cdeadd;--mint-l:#eaf7f1;--mint-d:#1f6b52;--both:#4a2a44;--ink:#33232d;--muted:#6b5562;--line:#f0d5de}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--pink) 0%,var(--pink-l) 50%,var(--mint) 100%);padding:72px 20px 56px;text-align:center}
+.eyebrow{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-d);font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);margin:.3em 0}
+header p{max-width:640px;margin:0 auto;color:var(--ink)}
+nav{position:sticky;top:0;z-index:20;background:rgba(255,248,250,.96);border-bottom:1px solid var(--line)}
+nav ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0 auto;padding:10px 14px;max-width:1000px}
+nav a{display:block;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:.86rem;padding:5px 12px;border-radius:20px}
+nav a:hover,nav a.on{background:var(--pink);font-weight:600}
+#bar{height:3px;width:0;background:var(--mint-d)}
+main{max-width:860px;margin:0 auto;padding:0 18px}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line);padding-bottom:44px}
+h2{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 .6em}
+h2 span{display:block;font:700 .75rem/2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mint-d)}
+h3{font-size:1.25rem;margin:1.8em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0;box-shadow:0 4px 18px rgba(157,47,90,.06)}
+.card>h3:first-child{margin-top:0}
+.key{background:var(--mint-l);border-left:5px solid var(--mint-d);border-radius:8px;padding:14px 18px;margin:20px 0}
+.key b:first-child{color:var(--mint-d)}
+.formula{background:var(--pink-l);border-radius:12px;text-align:center;padding:18px 10px;margin:18px 0;font-family:Georgia,serif;font-size:1.2rem;overflow-x:auto}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span{display:block;padding:0 8px}.frac>span:first-child{border-bottom:1.5px solid var(--ink)}
+.work{background:#fff;border:1px dashed #d9a3b6;border-radius:12px;padding:14px 18px;margin:18px 0}
+.work h4{margin:0 0 6px;color:var(--pink-d);font-size:.95rem}
+.work p{margin:3px 0;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--pink-l)}
+.num td,.num th{text-align:center}
+pre{background:#33232d;color:#fdeaf0;border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.55 Consolas,Menlo,monospace}
+pre.out{background:var(--mint-l);color:var(--ink);border:1px solid var(--mint)}
+code{font-family:Consolas,Menlo,monospace;background:var(--pink-l);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0}
+button{font:inherit;font-size:.92rem;cursor:pointer;border:1.5px solid var(--pink-d);background:#fff;color:var(--pink-d);padding:7px 15px;border-radius:24px}
+button:hover{background:var(--pink-l)}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--pink-d);color:#fff}
+:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=range]{accent-color:var(--pink-d);flex:1;min-width:160px}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+summary .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--mint);border-radius:10px;padding:2px 8px;margin-right:8px}
+details p{margin-top:0}
+.readout{background:var(--mint-l);border-radius:10px;padding:12px 16px;min-height:52px;margin-top:10px}
+.quiz{border:2px solid var(--pink);}
+.quiz .opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz .opt.right{background:var(--mint);border-color:var(--mint-d)}
+.quiz .opt.wrong{background:var(--pink);border-color:var(--pink-d)}
+.quiz .fb{margin-top:10px}
+.grid6{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px;margin:12px auto}
+.grid6 div{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-size:.95rem;flex-direction:column;line-height:1.1}
+.grid6 .h{background:var(--pink-l);font-weight:700;border:0}
+.grid6 .a{background:var(--pink);border:2px solid var(--pink-d);font-weight:700}
+.grid6 .b{background:var(--mint);border:2px dashed var(--mint-d);font-weight:700}
+.grid6 .ab{background:var(--both);color:#fff;border:2px solid var(--both);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.deck{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:12px 0}
+.deck div{border:1px solid var(--line);border-radius:5px;text-align:center;font-size:clamp(.6rem,2vw,.85rem);padding:5px 0;background:#fff}
+.deck .a{background:var(--pink);border:2px solid var(--pink-d)}
+.deck .b{background:var(--mint);border:2px dashed var(--mint-d)}
+.deck .ab{background:var(--both);color:#fff;border-color:var(--both)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:430px;margin:14px auto}
+.door{aspect-ratio:.7;border-radius:60px 60px 8px 8px;background:var(--pink);border:3px solid var(--pink-d);color:var(--ink);font-weight:700;font-size:1rem}
+.door.pick{box-shadow:0 0 0 5px var(--mint-d)}
+.door.open{background:#fff;border-style:dashed}
+.door.car{background:var(--mint);border-color:var(--mint-d)}
+.hl{background:var(--mint)!important;font-weight:700}
+.hl2{background:var(--pink)!important;font-weight:700}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink);font-size:12px}
+canvas{max-width:100%;display:block;margin:10px auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--pink-l);border-radius:12px;padding:12px;text-align:center}
+.stat:nth-child(even){background:var(--mint-l)}
+.stat b{display:block;font-size:1.6rem;font-family:Georgia,serif}
+.matrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:440px;margin:12px auto;font-size:.8rem;text-align:center}
+.matrix div{padding:9px 0;border-radius:6px;border:1px solid var(--line);background:#fff}
+.matrix .h{background:var(--pink-l);font-weight:700}
+.matrix .on{background:var(--mint);border:2px solid var(--mint-d);font-weight:700}
+.matrix .dup{background:var(--pink);border:2px dashed var(--pink-d);font-weight:700}
+footer{text-align:center;padding:36px 18px;background:linear-gradient(135deg,var(--pink),var(--mint));margin-top:40px;font-weight:600;font-size:.95rem}
+@media(max-width:560px){body{font-size:16px}.card{padding:14px}.grid6 div{font-size:.8rem}.deck{grid-template-columns:repeat(7,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+main a{color:var(--pink-d);font-weight:600;text-decoration:underline;text-decoration-color:#e7a9bd;text-decoration-thickness:2px;text-underline-offset:4px;border-radius:4px;padding:0 2px}
+main a:visited{color:var(--pink-d)}
+main a:hover{background:var(--pink);text-decoration-color:var(--pink-d)}
+.eyebrow{max-width:760px;margin:0 auto;line-height:1.8}
+.res{list-style:none;padding:0}.res li{margin:10px 0}
+.res a{display:block;background:#fff;border:1.5px solid var(--pink);border-radius:12px;padding:12px 16px;text-decoration:none}
+.res a::after{content:" ↗";float:right}
+.chip.done{background:var(--mint)}
+input[type=number]{font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;width:110px}
+.bar{cursor:pointer}
+#gpa input{width:70px}
+@media(max-width:560px){table{font-size:.82rem}th,td{padding:6px 5px}#gpa input{width:52px;padding:5px}}
+.story{background:#fff0f4;border:1.5px solid #e7a9bd;border-left:6px solid var(--pink-d);border-radius:12px;padding:12px 18px;margin:22px 0}
+.story .st{display:block;font:700 .72rem/1.8 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-d)}
+.story p{margin:.35em 0}
+.story details{border:0;background:none;padding:0;margin:4px 0 0}.story summary{padding:4px 0;color:var(--pink-d)}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:600px;margin:12px auto}
+.hm .h{background:var(--pink-l);font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:6px 2px;text-align:center;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}
+.hm .s{display:none}
+.hm button.c{border-radius:6px;border:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:.85rem;font-variant-numeric:tabular-nums;transition:opacity .15s}
+.hm button.c[aria-pressed=true]{color:var(--ink);box-shadow:0 0 0 3px var(--both) inset}
+.hm button.c.dim{opacity:.22}
+.sim{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+.sim i{width:13px;height:13px;border-radius:3px;background:#fff;border:1.5px solid #cbb3be;display:inline-block}
+.sim i.s{background:var(--pink-d);border-color:var(--pink-d)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vote{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){svg text{font-size:15px}.hm .f{display:none}.hm .s{display:inline}.hm .h{font-size:.62rem}.hm button.c{font-size:.74rem;padding:9px 0}.simgrid{grid-template-columns:1fr}.sim i{width:10px;height:10px}}
+.pg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:420px;margin:12px auto}
+.pg div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:.75rem;font-weight:700;border:1.5px solid var(--line)}
+.pg .B{background:var(--pink-l)}.pg .P{background:var(--mint-l)}.pg .M{background:#fff}
+.pg .sel{background:var(--pink-d)!important;color:#fff;border-color:var(--pink-d)}
+.chipx{display:inline-block;background:var(--pink-l);border-radius:8px;padding:2px 8px;margin:2px;font-size:.85rem}
+.sq{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0}.sq i{width:11px;height:11px;border-radius:2px;background:#fff;border:1px solid #cbb3be;display:inline-block}.sq i.g{background:var(--pink-d);border-color:var(--pink-d)}.sq i.d{background:var(--mint-d);border-color:var(--mint-d)}
+.err{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}.err div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.9rem;background:#fff}.err .h{background:var(--pink-l);font-weight:700}.err .ok{background:var(--mint-l)}.err .bad{background:#fff0f4;border-color:#e7a9bd}
+@media(max-width:560px){.err{grid-template-columns:1fr}.sq i{width:8px;height:8px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Statistics, Experimentation &amp; AI for Data-Driven Decisions · Class 10</div>
+<h1>Test, Learn, Ship</h1>
+<p>A/B testing end to end: how to design an experiment, what to measure, why a coin flip is the key, how many visitors it needs, how to read the result, and what spoils it. The story follows Dabba Dash, a food-delivery app in Bengaluru.</p>
+</header>
+<nav aria-label="Sections"><ul>
+<li><a href="#cold">Which button?</a></li><li><a href="#design">Design</a></li><li><a href="#metrics">Metrics</a></li><li><a href="#random">Randomise</a></li><li><a href="#power">Sample size</a></li><li><a href="#run">Run it</a></li><li><a href="#pitfalls">Pitfalls</a></li><li><a href="#pm">Tell the PM</a></li><li><a href="#ai">AI check</a></li><li><a href="#deep">Going deeper</a></li><li><a href="#wrap">Summary</a></li>
+</ul><div id="bar"></div></nav>
+<main>
+
+<section id="cold">
+<h2><span>Opening question</span>Which button wins?</h2>
+<aside class="story"><b class="st">Dabba Dash story · 1 of 10 · Orange or grey?</b>
+<p><b>Situation:</b> Nisha, the product manager, wants more orders on Dabba Dash. Ishaan, an engineer who runs the experiments platform, has built a new checkout screen with an orange “Place order” button. The current screen has a grey one. Both look fine, and everyone in the product team has an opinion.</p>
+<p><b>Question:</b> If half of the visitors saw each screen, would the orange button win, and by how much?</p>
+<details><summary>The idea at work</summary><p>Opinions are cheap and hard to settle. A well-run experiment turns the question into a number and a decision.</p></details></aside>
+<p>Dabba Dash is a food-delivery app in Bengaluru. The story follows <b>Nisha</b> (product manager), <b>Tarun</b> (analyst) and <b>Ishaan</b> (engineer). <code>dabbadash_daily.csv</code> holds the daily counts of the test: for 14 days and each of the two groups, the visitors and the orders. Currently 10 in 100 visitors place an order.</p>
+<p>Vote on what the lift in orders will be, then note how sure you are. The vote is settled in the Run It section.</p>
+<div class="card"><div class="row" id="v10"></div>
+<div class="row"><label for="cf10">How sure are you? <b id="cf10v"></b>/100</label><input type="range" id="cf10" min="0" max="100" step="5" value="50"></div>
+<div class="readout" id="v10o" aria-live="polite"></div></div>
+<p>Nisha's plan is to run the test and decide from the numbers. This class covers all of it: how to design the test, what to measure, why a coin flip is the key, how many visitors are needed, how to read the result, and what spoils it.</p>
+</section>
+
+<section id="design">
+<h2><span>Before anyone sees the screen</span>Design the A/B test</h2>
+<aside class="story"><b class="st">Dabba Dash story · 2 of 10 · One change, two screens</b>
+<p><b>Situation:</b> Nisha writes the request: “Does the orange button increase orders?” Tarun asks what exactly will be compared, among whom, and for how long.</p>
+<p><b>Question:</b> What must be decided before a single visitor sees the new screen?</p>
+<details><summary>The idea at work</summary><p>An A/B test compares two versions on randomly split users. Everything is fixed before the test starts, so the result cannot be bent afterwards.</p></details></aside>
+<p>An A/B test shows version A (the <b>control</b>, the current screen) to one random half of visitors and version B (the <b>treatment</b>, the new screen) to the other half. The only planned difference is the change being tested. The result is the gap between the two groups on one agreed metric.</p>
+<h3>The design checklist</h3>
+<div class="tw"><table><tr><th>Decision</th><th>Dabba Dash answer</th><th>Why it must be fixed first</th></tr>
+<tr><td><b>Hypotheses</b></td><td>H₀: the orange button makes no difference to the share who order. H₁: the share is different</td><td>Sets what a significant result will mean (Class 7)</td></tr>
+<tr><td><b>Unit of randomisation</b></td><td>The user, so one person always sees the same screen</td><td>The same person must not see both versions</td></tr>
+<tr><td><b>Primary metric</b></td><td>Order conversion: orders divided by visitors</td><td>One main number avoids hunting for a win</td></tr>
+<tr><td><b>Guardrail metrics</b></td><td>Refund rate and average order value, each with a tolerance</td><td>Catch harm that the primary metric hides</td></tr>
+<tr><td><b>Smallest lift worth detecting</b></td><td>From 10% to 12%, a lift of 2 points</td><td>Decides how many visitors are needed</td></tr>
+<tr><td><b>Run length</b></td><td>14 days, which is two full weeks</td><td>14 days cover every weekday and weekend exactly twice</td></tr></table></div>
+<h3>What to notice</h3>
+<ul>
+<li>The test is a hypothesis test from Classes 7 to 9: state H₀ and H₁, pick the test from the poster, and compute a p-value. Two proportions of visitors who order, so the two-proportion z-test from Class 8.</li>
+<li>Everything in the table is decided before the test starts. The decisions made after seeing data are the ones that spoil results.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Why not just release the orange button and compare orders this week with last week?</summary><p>Because many other things change between weeks: a cricket match, a salary day, rain, a festival. A before-and-after comparison cannot separate the button from those changes. Two groups running at the same time, split by chance, face the same weather and the same festival, so the only difference left is the button.</p></details>
+<div class="key"><b>Interview question:</b> “How would you test a new checkout button?” State the hypotheses, randomise by user, name one primary metric and a few guardrails, compute the sample size, run for whole weeks, then test the gap.</div>
+</section>
+
+<section id="metrics">
+<h2><span>What to measure</span>Metric design: North Star and guardrails</h2>
+<aside class="story"><b class="st">Dabba Dash story · 3 of 10 · Which number tells the truth?</b>
+<p><b>Situation:</b> Tarun's dashboard offers 40 numbers: clicks, sessions, revenue, delivery time, refunds, ratings. Nisha asks which ones decide whether the orange button is a success.</p>
+<p><b>Question:</b> Which single number should the test be judged on, and which numbers must not get worse?</p>
+<details><summary>The idea at work</summary><p>A North Star metric states what the business is trying to grow. Guardrail metrics are the numbers that must not move the wrong way while chasing it.</p></details></aside>
+<p>A <b>North Star metric</b> is the one number that captures lasting value for customers and the business, for example orders per active customer per week. A <b>test metric</b> is a smaller number that a single change can move quickly, such as order conversion on a visit. A <b>guardrail metric</b> is a number that must stay within a limit, because a win on the main metric that damages it is not a win. A <b>vanity metric</b>, such as raw clicks, moves easily but is only loosely tied to value.</p>
+<p>Think of a cricket captain judging a bowler on wickets and economy rate together. Wickets alone could be bought by giving away runs.</p>
+<div class="tw"><table><tr><th>Metric worksheet</th><th>Dabba Dash answer</th></tr>
+<tr><td>Goal of the change</td><td>More customers complete a checkout</td></tr>
+<tr><td>North Star</td><td>Orders per active customer per week</td></tr>
+<tr><td>Primary test metric</td><td>Order conversion: orders divided by visitors, expected to move from 10% to 12%</td></tr>
+<tr><td>Guardrail 1</td><td>Refund rate must not rise by more than 0.3 points</td></tr>
+<tr><td>Guardrail 2</td><td>Average order value must not drop by more than ₹10</td></tr>
+<tr><td>Guardrail 3</td><td>App rating for the checkout flow must not drop by more than 0.1 stars</td></tr>
+<tr><td>Not used to decide</td><td>Clicks on the button, since clicks can rise while orders do not</td></tr></table></div>
+<div class="card"><h3>Sort the metrics</h3><p style="margin-top:0">Give each Dabba Dash metric its job for the orange-button test, then check.</p><div id="msort"></div><div class="readout" id="msS" aria-live="polite"></div></div>
+<h3>What to notice</h3>
+<ul>
+<li>One primary metric is chosen before the test. Judging the result on whichever of 40 numbers looks best is the many-tests problem from Class 9.</li>
+<li>Guardrails are set with a tolerance in advance, so “did it hurt?” has a rule and not an opinion.</li>
+</ul>
+<div class="key"><b>Interview question:</b> “What is a good North Star metric for a food-delivery app, and what would you protect with guardrails?” A value-linked number such as orders per active customer per week, with guardrails on delivery time, refunds and ratings.</div>
+<div class="quiz card" data-q="0"></div>
+</section>
+
+<section id="random">
+<h2><span>Why the coin flip matters</span>Randomise: confounders and causal intuition</h2>
+<aside class="story"><b class="st">Dabba Dash story · 4 of 10 · The reorder button that seemed to work</b>
+<p><b>Situation:</b> Last year Dabba Dash launched an optional “Reorder in one tap” feature without an experiment. Tarun finds that customers who used it order 28.0% of the time, against 14.2% for those who did not.</p>
+<p><b>Question:</b> Does the feature double ordering, or is something else going on?</p>
+<details><summary>The idea at work</summary><p>A confounder is a hidden factor that drives both who uses the feature and how much they order. A coin flip breaks that link.</p></details></aside>
+<p>Heavy users, who order often anyway, are far more likely to find and use a new feature. So the feature group is full of heavy users, and the comparison blames the feature for what the heavy users would have done anyway. That is a <b>confounder</b>: a factor that affects both the group a person ends up in and the outcome. Randomising assigns the group by coin flip, so heavy users are equally likely to land in either group, and the groups end up alike in everything except the feature. This is the reason experiments can speak about cause, while observational comparisons can only speak about association (Class 5).</p>
+<div class="work"><h4>Hand example: 1,000 customers, a feature with no effect at all</h4><p>300 heavy customers order 40% of the time, and 700 light customers order 10% of the time, whether or not they use the feature</p><p><b>Observational.</b> Heavy customers use the feature more: 210 of 300 heavy and 140 of 700 light use it</p><p>Feature users: 210 heavy × 0.40 = 84 orders, and 140 light × 0.10 = 14 orders. 98 orders from 350 users = 28.0%</p><p>Non-users: 90 heavy × 0.40 = 36 orders, and 560 light × 0.10 = 56 orders. 92 orders from 650 users = 14.2%</p><p>Gap = 28.0% − 14.2% = 13.8 points, although the feature does nothing</p><p><b>Randomised.</b> A coin flip gives 500 customers each the feature and no feature, each with 150 heavy and 350 light customers</p><p>Feature group: 150 × 0.40 = 60 orders, and 350 × 0.10 = 35 orders. 95 / 500 = 19.0%. No-feature group: the same 95 / 500 = 19.0%. Gap = 0 points</p></div>
+<p>The simulation below runs the same story on 100,000 customers, with the same settings: 30% heavy customers, 40% and 10% ordering rates. Set how much the feature really adds to the chance of ordering, then run it.</p>
+<div class="card"><h3>Observational against randomised (simulation)</h3>
+<div class="row"><label for="ce">True effect of the feature = <b id="cev"></b> points</label><input type="range" id="ce" min="0" max="3" step="0.5" value="0"></div>
+<div class="row"><button id="cgo" class="solid">Run 100,000 customers</button></div>
+<svg id="cSvgR" viewBox="0 0 600 190" role="img" aria-label="Bars comparing the share of heavy customers among feature users and non-users, and in the two coin-flip groups"></svg>
+<div class="readout" id="cO" aria-live="polite"></div></div>
+<details><summary>See the Python code and output</summary>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(42)
+n = 100_000
+heavy = rng.random(n) &lt; 0.30                         # 30% heavy users
+order_prob = np.where(heavy, 0.40, 0.10)             # heavy users order more
+# The new feature has NO effect on ordering: order_prob ignores the feature.
+
+# Observational: heavy users choose the feature more often
+uses = rng.random(n) &lt; np.where(heavy, 0.70, 0.20)
+ordered = rng.random(n) &lt; order_prob
+print("Observational comparison")
+print(f"  used the feature: {ordered[uses].mean():.1%} ordered   (n = {uses.sum():,})")
+print(f"  did not use it:   {ordered[~uses].mean():.1%} ordered   (n = {(~uses).sum():,})")
+print(f"  gap: {100 * (ordered[uses].mean() - ordered[~uses].mean()):.1f} points")
+
+# Randomised: a coin flip decides who gets the feature
+coin = rng.random(n) &lt; 0.50
+ordered = rng.random(n) &lt; order_prob                 # rerun of the same user base, assigned by the coin
+print("Randomised experiment")
+print(f"  got the feature:  {ordered[coin].mean():.1%} ordered   (n = {coin.sum():,})")
+print(f"  did not get it:   {ordered[~coin].mean():.1%} ordered   (n = {(~coin).sum():,})")
+print(f"  gap: {100 * (ordered[coin].mean() - ordered[~coin].mean()):.1f} points")
+
+# Is the mix of heavy customers the same in both groups?
+print("Share of heavy customers")
+print(f"  feature users {heavy[uses].mean():.1%}  |  non-users {heavy[~uses].mean():.1%}")
+print(f"  coin flip: got the feature {heavy[coin].mean():.1%}  |  did not {heavy[~coin].mean():.1%}")</code></pre>
+<pre class="out"><code>Observational comparison
+  used the feature: 28.2% ordered   (n = 35,098)
+  did not use it:   14.0% ordered   (n = 64,902)
+  gap: 14.2 points
+Randomised experiment
+  got the feature:  19.1% ordered   (n = 50,184)
+  did not get it:   19.4% ordered   (n = 49,816)
+  gap: -0.3 points
+
+Share of heavy customers
+  feature users 60.1%  |  non-users 13.6%
+  coin flip: got the feature 29.9%  |  did not 29.9%</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The observational gap is 14.2 points (28.2% against 14.0%), close to the hand figure of 13.8, for a feature that does nothing.</li>
+<li>After the coin flip the gap is −0.3 points, which is zero within chance. The 100,000 customers have heavy and light users in both groups in the same mix, whether or not anyone measured them. The last lines of the output show it: 60.1% of the feature users are heavy against 13.6% of the non-users, but after the coin flip both groups are 29.9% heavy.</li>
+<li>Randomisation also covers confounders that nobody measured or even thought of. That is why it beats adjusting for the known ones afterwards.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>Can't we just compare heavy users with heavy users and light with light, and avoid randomising?</summary><p>That removes the confounder that was named. It does nothing about the ones that were not: time of day, price sensitivity, city. A coin flip balances all of them at once, which no list of adjustments can promise.</p></details>
+<div class="key"><b>Interview question:</b> “Why randomise?” A random split makes the groups alike in everything, measured or not, apart from the change. Any later gap is then due to the change or to chance, and the test handles chance.</div>
+<div class="quiz card" data-q="1"></div>
+</section>
+
+<section id="power">
+<h2><span>How many users, how long</span>Power and sample size</h2>
+<aside class="story"><b class="st">Dabba Dash story · 5 of 10 · How long should the test run?</b>
+<p><b>Situation:</b> Nisha wants the answer by Friday. Tarun says that depends on how big a lift Nisha cares about, and he needs the number of visitors per group before the test starts.</p>
+<p><b>Question:</b> How many visitors per group does a lift from 10% to 12% need, and how many days is that?</p>
+<details><summary>The idea at work</summary><p>Power is the chance that the test notices a real lift. More visitors, a bigger lift or less noise raise it.</p></details></aside>
+<p>A test can make two kinds of mistake (Class 7). A false alarm (Type I, chance α) calls a lift real when there is none. A miss (Type II, chance β) overlooks a real lift. <b>Power</b> = 1 − β is the chance of catching a lift that really exists. The usual targets are α = 5% and power = 80%.</p>
+<div class="tw"><table><tr><th>If this goes up</th><th>Power</th><th>Why</th></tr>
+<tr><td>Visitors per group (n)</td><td>Goes up</td><td>The averages wobble less, so a real gap stands out</td></tr>
+<tr><td>Size of the real lift</td><td>Goes up</td><td>A bigger gap is easier to see above the noise</td></tr>
+<tr><td>The allowed false-alarm rate α</td><td>Goes up</td><td>A lower bar for “significant” is cleared more often, at the cost of more false alarms</td></tr>
+<tr><td>Noise in the metric (p(1 − p))</td><td>Goes down</td><td>More wobble hides the gap</td></tr></table></div>
+<p>The formula for the number of visitors per group comes from one idea: the gap to detect, δ, must be at least as large as the reach of two things: the false-alarm threshold and the power. The wobble of the gap between two groups is the standard error √(2p̄(1 − p̄)/n). Setting δ equal to (z for α + z for power) times that standard error and solving for n gives the formula.</p>
+<div class="formula">n = <span class="frac"><span>2 p̄ (1 − p̄) (z<sub>α/2</sub> + z<sub>β</sub>)²</span><span>δ²</span></span></div>
+<p>Here n is the number of visitors in each group, p̄ is the average of the control rate and the target rate, δ is the lift to detect (target rate minus control rate), z<sub>α/2</sub> is 1.96 for a two-sided 5% test, and z<sub>β</sub> is 0.84 for 80% power (0.84 is the z value with 80% of the normal curve below it, or <code>=NORM.S.INV(0.8)</code> in Sheets). The squared sum (1.96 + 0.84)² = 7.84 is a fixed number for these targets. The factor 2 comes from having two groups. The δ² in the bottom is the important part: halving the lift to detect makes n about four times as large (3.8 times in the example below, because p̄ also changes).</p>
+<div class="work"><h4>Hand example: lift from 10% to 12%</h4><p>p̄ = (0.10 + 0.12) / 2 = 0.11 and δ = 0.12 − 0.10 = 0.02</p><p>2 × p̄ × (1 − p̄) = 2 × 0.11 × 0.89 = 0.1958</p><p>(1.96 + 0.84)² = 2.8² = 7.84</p><p>Top = 0.1958 × 7.84 = 1.535</p><p>Bottom = δ² = 0.02² = 0.0004</p><p>n = 1.535 / 0.0004 = 3,838, which rounds up to about 3,840 visitors in each group</p><p>About 280 visitors per group arrive each day, so 3,840 / 280 = 13.7 days. Rounded up to whole weeks, 14 days</p><p>Bigger lift, 10% to 14%: p̄ = 0.12, 2 × 0.12 × 0.88 = 0.2112, × 7.84 = 1.656, ÷ 0.0016 = 1,035 per group</p><p>Half the lift, 10% to 11%: p̄ = 0.105, 2 × 0.105 × 0.895 = 0.18795, × 7.84 = 1.4735, ÷ 0.0001 = 14,735 per group. That is about 3.8 times as many</p></div>
+<div class="card"><h3>Size your own test</h3>
+<div class="row"><label for="pw0">Current rate = <b id="pw0v"></b>%</label><input type="range" id="pw0" min="2" max="40" step="1" value="10"></div>
+<div class="row"><label for="pwl">Lift to detect = <b id="pwlv"></b> points</label><input type="range" id="pwl" min="0.5" max="6" step="0.5" value="2"></div>
+<div class="row"><label for="pwd">Visitors per group per day = <b id="pwdv"></b></label><input type="range" id="pwd" min="100" max="1000" step="20" value="280"></div>
+<div class="row" id="pwa" role="group" aria-label="Significance level"></div><div class="row" id="pwb" role="group" aria-label="Power"></div>
+<svg id="pwSvg" viewBox="0 0 600 230" role="img" aria-label="Visitors needed per group for lifts from 0.5 to 6 points, with the chosen lift highlighted"></svg>
+<div class="stats"><div class="stat"><b id="pwn"></b>visitors per group</div><div class="stat"><b id="pwdays"></b>days of traffic</div><div class="stat"><b id="pwwk"></b>run length</div></div>
+<div class="readout" id="pwO" aria-live="polite"></div></div>
+<p><small>The defaults are the Class 10 targets: 5% two-sided and 80% power. The 90% power option uses z = 1.28, which is =NORM.S.INV(0.9). Tools may differ from the hand figure in the last digits because they round and use slightly different formulas.</small></p>
+<details><summary>Nisha asks: “Fine, can we just confirm a 1-point lift, 10% to 11%, in two more weeks?” How many days would that take?</summary><p>14,735 / 280 is about 53 days, close to 8 weeks. The smaller the lift worth finding, the longer the test has to run, so the team must decide how small a lift is worth waiting for.</p></details>
+<h3>What to notice</h3>
+<ul>
+<li>Small lifts are expensive. Detecting a 1-point lift needs about 3.8 times the traffic of a 2-point lift, because n scales with 1/δ².</li>
+<li>The sample size is fixed before the test and the test runs until that number is reached. Stopping early is the peeking problem in the Pitfalls section.</li>
+<li>The days come from traffic: n divided by daily visitors per group, rounded up to whole weeks.</li>
+</ul>
+<details><summary><span class="tag">Doubt</span>What if we run the test with fewer visitors than the formula says?</summary><p>The test still runs and the p-value is still valid, but power is lower. A real 2-point lift is then more likely to be missed, so “not significant” would mean less. Underpowered tests produce many shrugs and few decisions.</p></details>
+<div class="key"><b>Interview question:</b> “How do you decide how long to run an A/B test?” Fix α, the power and the smallest lift worth detecting, compute n per group, divide by daily traffic, and round up to whole weeks.</div>
+<div class="quiz card" data-q="2"></div>
+</section>
+
+<section id="run">
+<h2><span>Read the result</span>Run it: compute the result</h2>
+<aside class="story"><b class="st">Dabba Dash story · 6 of 10 · Fourteen days later</b>
+<p><b>Situation:</b> The test has run for 14 days with 3,900 visitors in each group. Tarun pulls the counts: 390 orders from the grey button group and 468 orders from the orange button group.</p>
+<p><b>Question:</b> Is a 12.0% order rate against 10.0% a real difference, and did any guardrail move?</p>
+<details><summary>The idea at work</summary><p>The two-proportion z-test from Class 8 compares the two order rates, and the guardrails are checked against the tolerances set before the test.</p></details></aside>
+<div class="formula">z = <span class="frac"><span>p̂<sub>B</sub> − p̂<sub>A</sub></span><span>√( p̂(1 − p̂)(1/n<sub>A</sub> + 1/n<sub>B</sub>) )</span></span></div>
+<p>Here p̂ᴀ and p̂ʙ are the order rates in the control and treatment groups, nᴀ and nʙ are the group sizes, and p̂ is the pooled rate over both groups, used because H₀ says the two rates are the same. The top is the gap and the bottom is the typical wobble of that gap.</p>
+<div class="work"><h4>Hand example: grey button against orange button</h4><p>Control: 390 / 3,900 = 0.100. Treatment: 468 / 3,900 = 0.120</p><p>Gap = 0.120 − 0.100 = 0.020</p><p>Pooled rate = (390 + 468) / (3,900 + 3,900) = 858 / 7,800 = 0.11</p><p>p̂(1 − p̂) = 0.11 × 0.89 = 0.0979</p><p>1/3,900 + 1/3,900 = 0.000513</p><p>SE = √(0.0979 × 0.000513) = √0.0000502 = 0.00709</p><p>z = 0.020 / 0.00709 = 2.82</p><p>p from Sheets: =2*(1−NORM.S.DIST(2.82, TRUE)) = 0.0048, about 1 in 200. At α = 0.05, reject H₀</p></div>
+<div class="card"><h3>Run the two-proportion z-test</h3>
+<div class="row" id="rp"></div>
+<div class="row"><label for="rn">Visitors per group n = <b id="rnv"></b></label><input type="range" id="rn" min="500" max="8000" step="100" value="3900"></div>
+<svg id="rSvg" viewBox="0 0 600 120" role="img" aria-label="Two bars showing the order rate in the control and treatment groups"></svg>
+<div class="stats"><div class="stat"><b id="rz"></b>z</div><div class="stat"><b id="rpv"></b>two-sided p</div><div class="stat"><b id="rg"></b>lift</div></div>
+<div class="readout" id="rO" aria-live="polite"></div></div>
+<div class="tw"><table><tr><th>Guardrail</th><th>Tolerance set before the test</th><th>Result</th><th>Pass?</th></tr>
+<tr><td>Refund rate (refunds per 100 orders)</td><td>No rise of more than 0.3 points</td><td>2.1% in control, 2.2% in treatment (up 0.1 points)</td><td>Yes</td></tr>
+<tr><td>Average order value</td><td>No drop of more than ₹10</td><td>₹348 in control, ₹346 in treatment (down ₹2)</td><td>Yes</td></tr>
+<tr><td>Checkout app rating</td><td>No drop of more than 0.1 stars</td><td>4.4 stars in both groups (no drop)</td><td>Yes</td></tr></table></div>
+<p><small>The guardrail readings are dashboard figures written for the story, and they are not in the CSV.</small></p>
+<h3>What to notice</h3>
+<ul>
+<li>Reading the result: if the two buttons made no difference to ordering, a gap of 2 points or more in either direction would appear in about 1 in 200 tests (p = 0.0048). It is not the probability that H₀ is true.</li>
+<li>The guardrails are judged against tolerances written before the test, so a pass is a rule and not an impression.</li>
+<li>A pass above compares point estimates with the tolerance. In practice a guardrail is judged with a confidence interval. With about 390 and 468 orders, a refund-rate gap of 0.1 points has a margin of roughly ±2 points, so this guardrail is not measured tightly, and the confirmation run in the summary keeps watching it. (If refunds were counted per visitor, the margin would be about ±0.6 points.)</li>
+<li>The size matters as much as the p-value: a lift from 10% to 12% is 2 points, and a relative lift of 20% (2 divided by 10). The business decides whether that justifies the change.</li>
+<li>The counts are daily visits, and the z-test treats each visit as independent. Over 14 days the same person can come back, so a real analysis counts users, and its standard error would be larger than the one here.</li>
+<li>The code in the Pitfalls section repeats this calculation on the file and gets the same z.</li>
+</ul>
+<div class="card" id="settle10"></div>
+<details><summary><span class="tag">Doubt</span>The z-test pooled the two rates. Why not use each group's own rate in the standard error?</summary><p>H₀ says the two groups have the same rate, so the best single estimate of that rate uses both groups together. That is the same reasoning as the pooled test in Class 8.</p></details>
+<div class="key"><b>Interview question:</b> “The A/B test was significant at 5%. Do you ship?” Only after the guardrails pass, the size of the lift is worth it, and the pitfalls have been checked.</div>
+<div class="quiz card" data-q="3"></div>
+</section>
+
+<section id="pitfalls">
+<h2><span>What spoils a test</span>Peeking, novelty and sample-ratio mismatch</h2>
+<aside class="story"><b class="st">Dabba Dash story · 7 of 10 · The result that did not hold</b>
+<p><b>Situation:</b> Nisha is delighted with z = 2.82 and wants to ship the orange button today. Tarun says he first needs to check three things that can quietly spoil a test.</p>
+<p><b>Question:</b> Which three checks protect the result, and how does each one look?</p>
+<details><summary>The idea at work</summary><p>A significant p-value is only as good as the process behind it. Peeking, novelty and sample-ratio mismatch each break that process in a different way.</p></details></aside>
+<h3>Pitfall 1: peeking</h3>
+<p>Peeking means checking the p-value again and again during the test and stopping as soon as it dips below 0.05. Each look is another chance for a false alarm. The chance grows like the many-tests problem in Class 9: with 14 daily looks and the independent-tests formula it would be 1 − 0.95¹⁴ = 1 − 0.488 = 51.2%. The looks reuse the same data, since each day adds to the visitors already counted, so they are far from independent and the real rate is noticeably lower. The simulation shows how much.</p>
+<div class="card"><h3>An A/B test where nothing differs (simulation)</h3>
+<p style="margin-top:0">Both groups order at exactly 10%. The line shows the running |z| after each day, with 3,900 visitors per group by day 14. A look that crosses the dashed line would have been called significant.</p>
+<div class="row"><button id="pk1" class="solid">Run one test</button><button id="pk2" class="solid">Run 3,000 tests</button></div>
+<div class="row" id="pkt" role="group" aria-label="Rule for stopping"></div>
+<svg id="pkSvg" viewBox="0 0 600 220" role="img" aria-label="Line of the running absolute z statistic over 14 days for one test with no real difference, with the significance cut-off marked"></svg>
+<div class="readout" id="pkO" aria-live="polite"></div></div>
+<h3>Pitfall 2: the novelty effect</h3>
+<p>Novelty means a new screen draws extra attention in the first days simply because it is new, and the lift fades. A result averaged over the whole test can hide a lift that is shrinking. The check is to split the result by week or by day.</p>
+<div class="card"><h3>Split the result by week</h3><div class="row" id="nvb"></div>
+<svg id="nvSvg" viewBox="0 0 600 130" role="img" aria-label="Order rates for control and treatment in the chosen period"></svg>
+<div class="readout" id="nvO" aria-live="polite"></div></div>
+<h3>Pitfall 3: sample-ratio mismatch (SRM)</h3>
+<p>A test planned as a 50/50 split should come out close to 50/50. If it does not, something in the assignment or the tracking is broken, and the result cannot be trusted. SRM is checked with a chi-square test of the group sizes against the planned split.</p>
+<div class="work"><h4>Hand example: an SRM check on another test</h4><p>Planned 50/50 split of 9,800 visitors. Observed: 5,100 in control and 4,700 in treatment. Expected 4,900 in each</p><p>Contribution, control: (5,100 − 4,900)² / 4,900 = 40,000 / 4,900 = 8.16</p><p>Contribution, treatment: (4,700 − 4,900)² / 4,900 = 40,000 / 4,900 = 8.16</p><p>χ² = 8.16 + 8.16 = 16.33, with 1 degree of freedom (2 groups minus 1)</p><p>p from Sheets: =CHISQ.DIST.RT(16.33, 1) = 0.00005, fewer than 1 in 10,000</p><p>A split this lopsided is very unlikely by chance. The test is thrown out until the cause is found</p></div>
+<div class="card"><h3>Check a split</h3><div class="row"><label for="sr">Visitors in control = <b id="srv"></b> (treatment gets the rest of 9,800)</label><input type="range" id="sr" min="4600" max="5200" step="10" value="5100"></div>
+<div class="readout" id="srO" aria-live="polite"></div></div>
+<p>Dataset: <code>dabbadash_daily.csv</code> in <code>Files_for_Class_10.zip</code>.</p>
+<details><summary>See the Python code and output</summary>
+<pre><code>import numpy as np
+import pandas as pd
+from scipy import stats
+
+d = pd.read_csv("dabbadash_daily.csv")
+d["week"] = np.where(d["day"] &lt;= 7, "week 1", "week 2")
+
+def z_two_props(x1, n1, x2, n2):
+    p = (x1 + x2) / (n1 + n2)
+    return (x2 / n2 - x1 / n1) / np.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
+
+# 1. The overall result, to confirm the hand calculation
+t = d.groupby("group")[["visitors", "orders"]].sum()
+n1, x1 = t.loc["control"]; n2, x2 = t.loc["treatment"]
+z = z_two_props(x1, n1, x2, n2)
+print(f"Overall: control {x1 / n1:.1%}, treatment {x2 / n2:.1%}, z = {z:.2f}, p = {2 * stats.norm.sf(z):.4f}")
+
+# 2. Novelty: the same test, week by week, and the week 1 lift against the week 2 lift
+w = d.groupby(["week", "group"])[["visitors", "orders"]].sum()
+lift, var = {}, 0
+for wk in ("week 1", "week 2"):
+    c, t_ = w.loc[(wk, "control")], w.loc[(wk, "treatment")]
+    pc, pt = c.orders / c.visitors, t_.orders / t_.visitors
+    lift[wk] = pt - pc
+    var += pc * (1 - pc) / c.visitors + pt * (1 - pt) / t_.visitors
+    print(f"{wk}: control {pc:.1%}, treatment {pt:.1%}, lift {100 * lift[wk]:.1f} points")
+zd = (lift["week 1"] - lift["week 2"]) / np.sqrt(var)
+print(f"Week 1 lift against week 2 lift: z = {zd:.2f}, p = {2 * stats.norm.sf(zd):.4f}")
+
+# 3. Peeking on the real file: the running result after each day
+cum = d.pivot(index="day", columns="group", values=["visitors", "orders"]).cumsum()
+for day in cum.index:
+    zz = z_two_props(cum["orders"]["control"][day], cum["visitors"]["control"][day],
+                     cum["orders"]["treatment"][day], cum["visitors"]["treatment"][day])
+    if 2 * stats.norm.sf(abs(zz)) &lt; 0.05:
+        print(f"A peeker would have stopped on day {day}: "
+              f"{cum['orders']['treatment'][day] / cum['visitors']['treatment'][day]:.1%} against "
+              f"{cum['orders']['control'][day] / cum['visitors']['control'][day]:.1%}, z = {zz:.2f}")
+        break
+
+# 4. Sample-ratio mismatch: planned 50/50, observed 5,100 vs 4,700 (another test)
+chi = stats.chisquare([5100, 4700], f_exp=[4900, 4900])
+print(f"SRM check: chi-square = {chi.statistic:.2f}, p = {chi.pvalue:.5f}")
+
+# 5. Peeking, simulated: 10,000 A/A tests (no real difference), a look after each of the 14 days
+rng = np.random.default_rng(42)
+runs = 10_000
+looks = cum["visitors"]["control"].to_numpy()          # 279, 558, ... 3,900 per group
+a = rng.random((runs, looks[-1])) &lt; 0.10
+b = rng.random((runs, looks[-1])) &lt; 0.10
+hit_any = np.zeros(runs, dtype=bool)
+for i, m in enumerate(looks):
+    xa, xb = a[:, :m].sum(1), b[:, :m].sum(1)
+    p = (xa + xb) / (2 * m)
+    zz = (xb - xa) / m / np.sqrt(p * (1 - p) * 2 / m)
+    sig = 2 * stats.norm.sf(np.abs(zz)) &lt; 0.05
+    if i == len(looks) - 1:
+        print(f"One look at the end:     {sig.mean():.1%} false alarms")
+    hit_any |= sig
+print(f"Peeking at all 14 looks: {hit_any.mean():.1%} false alarms")</code></pre>
+<pre class="out"><code>Overall: control 10.0%, treatment 12.0%, z = 2.82, p = 0.0048
+week 1: control 10.0%, treatment 14.0%, lift 4.0 points
+week 2: control 10.0%, treatment 10.0%, lift 0.0 points
+Week 1 lift against week 2 lift: z = 2.83, p = 0.0047
+A peeker would have stopped on day 5: 14.1% against 10.0%, z = 3.32
+SRM check: chi-square = 16.33, p = 0.00005
+One look at the end:     4.6% false alarms
+Peeking at all 14 looks: 21.6% false alarms</code></pre></details>
+<h3>What to notice</h3>
+<ul>
+<li>The overall check agrees with the hand work: 10.0% against 12.0%, z = 2.82, p = 0.0048.</li>
+<li>Novelty: week 1 shows 14.0% against 10.0% (a lift of 4.0 points), and week 2 shows 10.0% against 10.0% (0.0 points). All of the 2-point average lift came in week 1, mostly on days 4 to 6, so it is not a steady fade from day 1, and novelty is one possible reason. The week 1 lift differs from the week 2 lift (z = 2.83, p = 0.0047). Week 2 has only 1,950 visitors per group, which gives about 50% power to catch a 2-point lift, so “no lift seen” in week 2 is not the same as “no lift”.</li>
+<li>SRM: χ² = 16.33 and p = 0.00005, matching the hand calculation. The hand example uses another test, not the orange button test, whose groups are equal at 3,900 each.</li>
+<li>Peeking, on the real file: the running result first drops below 0.05 on day 5 (14.1% against 10.0%, z = 3.32). A peeker would have stopped there and reported a lift of 4 points, while the full 14-day result is 12.0% against 10.0%.</li>
+<li>Peeking, simulated: with one look at the end, 4.6% of no-difference tests are called significant, close to the promised 5%. With a look after each of the 14 days and stopping at the first p below 0.05, 21.6% are. The fix is to decide the sample size first and look once. Sequential methods that allow looks are in the Going deeper section.</li>
+</ul>
+<p>So, would you ship the orange button today? The tidy answer is no: the 2-point average came entirely from week 1, and the first “significant” moment was an early peek. What to do instead is in the next sections.</p>
+<details><summary><span class="tag">Doubt</span>If week 2 shows no lift, was the test wrong?</summary><p>The test did what it should. It reported a lift of 2 points averaged over both weeks, and the week-by-week check showed why that average is misleading. The sensible next step is a fresh confirmation test with a sample size fixed in advance, because the long-run lift may be smaller than 2 points, or zero. Extending a finished test after seeing its result is itself a data-dependent stopping choice.</p></details>
+<div class="key"><b>Interview question:</b> “What can go wrong in an A/B test?” Peeking, the novelty effect, sample-ratio mismatch, and testing many metrics. Name the check for each: fixed sample size, results by week, a chi-square on the split, and a correction for many metrics.</div>
+<div class="quiz card" data-q="4"></div>
+</section>
+
+<section id="pm">
+<h2><span>Say it so it can be acted on</span>Present to the PM, and the multiple-testing trap</h2>
+<aside class="story"><b class="st">Dabba Dash story · 8 of 10 · Can we ship?</b>
+<p><b>Situation:</b> Nisha is a product manager, not a statistician. She wants to know in two sentences whether to ship. Tarun also hears a request to “quickly check” five other metrics on the same test.</p>
+<p><b>Question:</b> How does Tarun say the result so that Nisha can act, and what happens when five more metrics are checked?</p>
+<details><summary>The idea at work</summary><p>A result is useful when it states the gap, what it would mean if the button did nothing, and what to do next. Every extra metric adds another chance of a false alarm.</p></details></aside>
+<h3>The multiple-testing trap</h3>
+<p>Checking 5 metrics on one test, each at α = 0.05, gives a chance of at least one false alarm of 1 − 0.95⁵ = 1 − 0.774 = 22.6%, as in Class 9. The simplest fix is to divide α by the number of metrics: 0.05 / 5 = 0.01 for each. A metric is called significant only if its p-value is below 0.01. A cleaner fix is a single primary metric, chosen in advance, with the others reported as extras.</p>
+<div class="card"><h3>How many metrics are you checking?</h3><div class="row"><label for="mm">Metrics checked at α = 0.05: <b id="mmv"></b></label><input type="range" id="mm" min="1" max="20" step="1" value="5"></div><div class="readout" id="mmO" aria-live="polite"></div></div>
+<details><summary><span class="tag">Doubt</span>Is dividing α by the number of metrics too strict?</summary><p>It is conservative, since it lowers the chance of a false alarm and raises the chance of a miss. Its strength is that it is easy to explain. Better still is to name one primary metric before the test and treat the rest as extras.</p></details>
+<h3>The sentence for the PM</h3>
+<div class="card"><div class="row" id="pms"></div><div class="readout" id="pmO" aria-live="polite"></div></div>
+<p>Two wrong readings to avoid when presenting a result, both of which turn a p-value or a sample estimate into a certainty:</p>
+<div class="card"><div id="wr"></div><div class="readout" id="wrS" aria-live="polite"></div></div>
+</section>
+
+<section id="ai">
+<h2><span>Verify before you trust</span>The AI designs the test</h2>
+<aside class="story"><b class="st">Dabba Dash story · 9 of 10 · The AI drafts the plan</b>
+<p><b>Situation:</b> Ishaan asks an AI assistant to draft the sample-size reasoning for the next test and a summary of this one for Nisha.</p>
+<p><b>Question:</b> Which parts of the AI's draft can Tarun trust?</p>
+<details><summary>The idea at work</summary><p>AI drafts read fluently. The numbers and the wording of probabilities are where slips hide.</p></details></aside>
+<p><b>Step 1.</b> Paste this into an AI assistant:</p>
+<div class="key">“For an A/B test on an order rate of 10% that we want to lift to 12%, at 5% two-sided significance and 80% power, give the sample size per group and show the formula. Then write a three-line summary for a PM of a test with 390 orders from 3,900 control visitors and 468 orders from 3,900 treatment visitors (z = 2.82, p = 0.0048).”</div>
+<div class="card"><h3>The AI replies</h3><p style="margin-top:0"><em>“n = (1.96 + 0.84)² × p̄(1 − p̄) / δ² = 7.84 × 0.11 × 0.89 / 0.0004 = 1,919 per group. Summary: the orange button lifted orders from 10% to 12%. There is a 99.5% probability that the orange button is better. We recommend shipping it.”</em></p>
+<p><small>This reply is written to show slips that AI tools commonly make. It is not captured from a live model. Run the same prompt on your own AI tool: if its reply differs, the verify step still applies.</small></p></div>
+<p><b>Step 2.</b> Check the sample size against the formula, check how the probability is worded, and check what the summary leaves out.</p>
+<div class="work"><h4>Verify by hand: the draft</h4><p>The formula for two groups has a 2 in the top: n = 2 × p̄(1 − p̄) × 7.84 / δ² = 2 × 0.11 × 0.89 × 7.84 / 0.0004 = 3,838 per group</p><p>The AI's 1,919 is exactly half of 3,838, so the factor of 2 was dropped and the test would be underpowered</p><p>“99.5% probability the orange button is better” comes from 1 − 0.0048 = 0.9952, which treats the p-value as the chance that H₀ is true and its complement as the chance that the button wins. That reading is wrong. A p-value is not the probability that either button is better</p><p>The summary says nothing about the week-by-week check, the guardrails or the run length, and it recommends shipping</p></div>
+<div class="card"><h3>Grade each part of the draft</h3><div id="aip"></div><div class="readout" id="aiS" aria-live="polite"></div></div>
+<div class="tw"><table><tr><th>Part of the draft</th><th>Verdict</th><th>Fix</th></tr>
+<tr><td>Sample size of 1,919</td><td>Wrong</td><td>3,838 per group, with the factor of 2</td></tr>
+<tr><td>Order rate from 10% to 12%</td><td>Correct</td><td>None</td></tr>
+<tr><td>99.5% probability that the orange button is better</td><td>Wrong</td><td>If the button made no difference, a gap this large would appear in about 1 in 200 tests</td></tr>
+<tr><td>Recommend shipping</td><td>Unsupported</td><td>Check by week, check the guardrails, and confirm with a fresh test</td></tr></table></div>
+<details><summary>Three of the four parts need a fix, and the draft still reads as confident. Which check would have caught each?</summary><p>The sample size falls to re-deriving the formula by hand, the 99.5% falls to rereading the sentence about probability, and the shipping advice falls to the week-by-week, guardrail and confirmation checks from the Pitfalls section.</p></details>
+<div class="key"><b>Habit to carry out of this class:</b> re-derive any number an AI gives for a test, and reread every sentence about probability. A fluent summary is not a verified one.</div>
+</section>
+
+<section id="deep">
+<h2><span>Post-read extension</span>Going deeper</h2>
+<h3>Where the sample-size formula comes from</h3>
+<p>Under H₀ the gap between the two groups wobbles around 0 with a standard error SE ≈ √(2p̄(1 − p̄)/n). The test rejects when the observed gap passes z<sub>α/2</sub> × SE. Suppose the true gap is δ. The observed gap then wobbles around δ with about the same SE, so the chance that it passes z<sub>α/2</sub> × SE is the power. The power is 1 − β exactly when the centre δ sits z<sub>β</sub> standard errors above the cut-off:</p>
+<div class="formula">δ = z<sub>α/2</sub> × SE + z<sub>β</sub> × SE = (z<sub>α/2</sub> + z<sub>β</sub>) √( 2p̄(1 − p̄) / n )</div>
+<p>Squaring both sides and solving for n gives n = 2p̄(1 − p̄)(z<sub>α/2</sub> + z<sub>β</sub>)² / δ², the formula used in this class. This is the same picture as the power calculation in Class 7, with SE for a difference of two rates in place of σ/√n. It uses one SE under both H₀ and the alternative, which is why it is called an approximation, and why tools that use two slightly different SEs differ in the last digits.</p>
+<h3>Sequential testing</h3>
+<p>A fixed-sample test promises 5% false alarms only when it is looked at once. A <b>sequential</b> test is designed for repeated looks. The idea is to spend the 5% across the looks, using a stricter bar at each one so that the chance of any false alarm over all looks stays near 5%. A crude version is the Bonferroni rule from Class 9: with 14 looks, call a result significant only if p is below 0.05 / 14 at a look. That is safe but very conservative, because the daily looks reuse the same data. Purpose-built sequential designs are less conservative. Use the “stricter bar at every look” option in the Pitfalls simulation to see the crude version at work. The principle is the same either way: the stopping rule is fixed before the test.</p>
+<h3>A first look at Bayesian A/B testing</h3>
+<p>A Bayesian analysis starts from a prior belief about each group's order rate and updates it with the data, giving a <b>posterior</b> for each rate. With a flat prior, x orders from n visitors give a Beta(1 + x, 1 + n − x) posterior. From the two posteriors one can compute the probability that the treatment's true rate is higher. This is a different kind of statement from a p-value: it is a probability about the rates, conditional on the prior and the model.</p>
+<div class="card"><h3>Posterior probability that B beats A</h3><div class="row" id="bz"></div><div class="readout" id="bzO" aria-live="polite"></div></div>
+<p>The Bayesian route can legitimately give a statement like “the chance that B is better is about 99.8%, under a flat prior”. It does not rescue the AI's draft, which got its 99.5% by subtracting a p-value from 1. That step is not a valid way to turn a p-value into a probability, even when the two numbers happen to land close together. The Bayesian number depends on the prior, and it still says nothing about week-by-week novelty or the stopping rule.</p>
+</section>
+
+<section id="wrap">
+<h2><span>Ship it only if the lift is confirmed</span>Summary</h2>
+<aside class="story"><b class="st">Dabba Dash story · 10 of 10 · Ship it only if the lift is confirmed</b>
+<p><b>Situation:</b> Tarun presents the two-sentence summary to Nisha. Nisha agrees to a fresh confirmation test on new visitors, with the sample size fixed in advance at 3,840 per group (about 14 days) and a single look at the end. The rule is written before the test: ship the orange button only if the lift is significant at 5% again and the refund, basket-value and rating guardrails pass.</p>
+<p><b>Question:</b> What does the team keep from this test?</p>
+<details><summary>The idea at work</summary><p>A good test pays off twice: it gives the answer, and it gives the habits for the next test.</p></details></aside>
+<div class="card"><h3>Design before data</h3><p>Hypotheses, one primary metric, guardrails with tolerances, randomisation by user, and a sample size n = 2p̄(1 − p̄)(1.96 + 0.84)² / δ². A coin flip protects against confounders that nobody measured.</p></div>
+<div class="card"><h3>Run once and read the result well</h3><p>A two-proportion z-test (z = 2.82 for 10.0% against 12.0%), the guardrails, and the size of the lift. Say it to a PM as a gap, a meaning, a caution and a next step.</p></div>
+<div class="card"><h3>Protect the result</h3><p>Fix the sample size to avoid peeking, split by week to catch novelty, check the group sizes for SRM, and correct for many metrics. Check any AI draft the same way.</p></div>
+<p>Back to the opening vote: the best answer to “orange or grey?” is the one the data gave over time, and it needs a fresh confirmation test, with the sample size and the shipping rule fixed in advance. The Dabba Dash story ends here, with Nisha, Tarun and Ishaan planning the next test.</p>
+<div class="key"><b>Next class, applied statistics on real, messy data:</b> exploring a dataset, handling missing values and treating outliers.</div>
+<h3>Practice resources</h3>
+<ul class="res">
+<li><a href="https://scaler-content.github.io/stats-playground/" target="_blank" rel="noopener">Interactive Playground</a></li>
+<li><a href="https://web-apps.thecoatlessprofessor.com/statistics/ab-test-calculator.html" target="_blank" rel="noopener">A/B test calculator</a></li>
+<li><a href="https://www.evanmiller.org/ab-testing/" target="_blank" rel="noopener">Evan Miller's A/B testing tools</a></li>
+</ul>
+</section>
+</main>
+<footer>Statistics, Experimentation &amp; AI for Data-Driven Decisions: Class 10 (Post-Read)</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
+const m=(v,d=2)=>(v<0?'−':'')+Math.abs(v).toFixed(d);
+const P='#9d2f5a',M='#1f6b52',PL='#f9d3df',ML='#cdeadd',PLL='#fdeaf0',MLL='#eaf7f1',K='#33232d',GR='#cdb7c2';
+const txt=(x,y,t,a='middle',x2='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${x2}>${t}</text>`;
+const ln=(x1,y1,x2,y2,c=K,w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const halo='style="paint-order:stroke;stroke:#fff;stroke-width:4px"';
+const toggle=(sel,fn,start=0)=>{const l=$$(sel);l.forEach(b=>b.onclick=()=>{press(l,b);fn(b)});l[start].click()};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const seed=()=>Math.floor(Math.random()*1e9);
+const gauss=R=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+const sf=z=>0.5*erfc(z/Math.SQRT2),p2=z=>erfc(Math.abs(z)/Math.SQRT2),cdf=z=>1-sf(z);
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+function grader(box,scoreId,items){const done={};items.forEach(([c,v,ch,w],i)=>{const d=el('div'),o=el('div'),r=el('div',null,'row');d.style.borderTop='1px solid #f0d5de';d.append(el('p',`(${i+1}) “${c}”`),r,o);o.setAttribute('aria-live','polite');['Correct','Wrong'].forEach(g=>{const b=el('button',g);b.onclick=()=>{press([...r.children],b);done[i]=g===v;o.className='readout';o.innerHTML=`${g===v?'✓':'✗'} <b>Verdict: ${v}.</b> ${ch?'Check: '+ch+'<br>':''}${w}`;$(scoreId).textContent=`Your grading: ${Object.values(done).filter(Boolean).length} of ${Object.keys(done).length} matched.`};r.append(b)});$(box).append(d)});$(scoreId).textContent='Pick a verdict for each one.'}
+
+// ---- special functions
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.1208650973866179e-2,-.5395239384953e-5];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(x,a,b){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<=300;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-14)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(x,a,b)/a:1-bt*betacf(1-x,b,a)/b}
+const tp2=(t,df)=>isFinite(df)?ibeta(df/(df+t*t),df/2,.5):p2(t);
+function gq(a,x){if(x<=0)return 1;if(x<a+1){let s=1/a,t=s,n=a;for(let i=0;i<500;i++){n++;t*=x/n;s+=t;if(Math.abs(t)<Math.abs(s)*1e-15)break}return 1-s*Math.exp(-x+a*Math.log(x)-lgam(a))}
+let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break}return Math.exp(-x+a*Math.log(x)-lgam(a))*h}
+const chisf=(x,k)=>gq(k/2,x/2);
+const tpdf=(x,df)=>isFinite(df)?Math.exp(lgam((df+1)/2)-lgam(df/2))/Math.sqrt(df*Math.PI)*Math.pow(1+x*x/df,-(df+1)/2):pdf(x);
+const chipdf=(x,k)=>x<=0?0:Math.exp((k/2-1)*Math.log(x)-x/2-(k/2)*Math.log(2)-lgam(k/2));
+const fp=p=>p<1e-4?(p<1e-12?'below 0.000001':'below 0.0001'):p.toFixed(4);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,vr=a=>{const mu=mean(a);return a.reduce((s,v)=>s+(v-mu)**2,0)/(a.length-1)};
+function curves(id,fns,lo,hi,yMax,mark,tails,xs){const W=540,X=v=>30+(v-lo)/(hi-lo)*W,Y=v=>190-v/yMax*165;let s=ln(30,190,570,190);
+if(tails!=null){const a=Math.abs(tails);if(a<hi)[[a,hi],[lo,-a]].forEach(([l,h])=>{let d=`M${X(l)},190 `;for(let t=l;t<=h+1e-9;t+=(hi-lo)/270)d+=`L${X(t).toFixed(1)},${Y(fns[0][0](t)).toFixed(1)} `;d+=`L${X(h)},190Z`;s+=`<path d="${d}" fill="${P}" fill-opacity=".5"/>`})}
+fns.forEach(([f,c,dash,w])=>{let d='M';for(let t=lo;t<=hi+1e-9;t+=(hi-lo)/270)d+=`${X(t).toFixed(1)},${Y(f(t)).toFixed(1)} `;s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w||2.5}" ${dash?`stroke-dasharray="${dash}"`:''}/>`});
+(mark||[]).forEach(([v,t])=>{s+=ln(X(v),30,X(v),190,K,1.5,'5 4')+txt(X(v),24,t,'middle',halo)});
+for(let t=Math.ceil(lo);t<=hi;t+=xs||1)s+=ln(X(t),190,X(t),195,K,1)+txt(X(t),210,t);$(id).innerHTML=s}
+function hist2(id,vals,total,lo,hi,B,col,ovs,lines,xl){const cnt=Array(B).fill(0),bw=(hi-lo)/B;vals.forEach(v=>{if(v>=lo&&v<hi)cnt[Math.floor((v-lo)/bw)]++});
+const H=Math.max(...cnt,...ovs.map(o=>Math.max(...cnt.map((_,i)=>o[0](lo+(i+.5)*bw)*total*bw)))),X=v=>30+(v-lo)/(hi-lo)*540,Y=c=>190-Math.min(c,H)/H*165;let s=ln(30,190,570,190);
+cnt.forEach((c,i)=>{s+=`<rect x="${30+i*540/B}" y="${Y(c)}" width="${Math.max(540/B-1,1)}" height="${190-Y(c)}" fill="${col(lo+(i+.5)*bw)}"/>`});
+ovs.forEach(([f,c,dash])=>{let d='M';for(let k=0;k<=B*4;k++){const v=lo+k*bw/4;d+=`${X(v).toFixed(1)},${Y(f(v)*total*bw).toFixed(1)} `}s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:''}/>`});
+(lines||[]).forEach(([v,t])=>{s+=ln(X(v),30,X(v),190,K,1.5,'5 4')+txt(X(v),24,t,'middle',halo)});
+s+=txt(30,208,lo,'start')+txt(570,208,hi,'end')+txt(300,224,xl);$(id).innerHTML=s}
+
+
+const fsf=(F,a,b)=>F<=0?1:ibeta(b/(b+a*F),b/2,a/2);
+const fpdf=(x,a,b)=>x<=0?0:Math.exp(lgam((a+b)/2)-lgam(a/2)-lgam(b/2)+(a/2)*Math.log(a/b)+(a/2-1)*Math.log(x)-((a+b)/2)*Math.log(1+a*x/b));
+
+const CATS=['North Star','Primary test metric','Guardrail','Vanity (not used to decide)'];
+const selC=(lab)=>{const s=el('select');s.setAttribute('aria-label',lab);s.append(el('option','Pick a job'));CATS.forEach(t=>s.append(el('option',t)));s.style.cssText='font:inherit;padding:.4rem .6rem;border:1.5px solid #f0d5de;border-radius:10px;max-width:100%;background:#fff;color:inherit';return s};
+const zinv=a=>{let lo=0,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;p2(m)>a?lo=m:hi=m}return lo};
+// ---- vote
+let vote10=null;const V10=['A: 0 points or less','B: about 1 point','C: about 2 points','D: 4 points or more'];
+V10.forEach(v=>{const b=el('button',v);b.onclick=()=>{press([...$('#v10').children],b);vote10=v;u10()};$('#v10').append(b)});
+function u10(){const c=+$('#cf10').value;$('#cf10v').textContent=c;$('#v10o').textContent=vote10?`Noted: “${vote10}”, ${c}/100 sure.`:'Pick an option, then set how sure you are.';const s=$('#s10');if(s)s.innerHTML=`<b>Your vote at the start:</b> ${vote10?`“${vote10}”, ${c}/100 sure`:'none recorded'}.`}
+$('#cf10').oninput=u10;
+// ---- metric sorter
+const MS=[['Orders per active customer per week','North Star','It captures lasting value, and it is what the business wants to grow.'],['Order conversion (orders divided by visitors)','Primary test metric','A checkout change can move it quickly, and it is the one number judged in the test.'],['Refund rate','Guardrail','It must not rise by more than 0.3 points while chasing conversion.'],['Average order value','Guardrail','It must not drop by more than ₹10, since orders could rise from smaller baskets.'],['Checkout app rating','Guardrail','It must not drop by more than 0.1 stars.'],['Clicks on the new button','Vanity (not used to decide)','Clicks can rise while orders do not.']];const msd={};
+MS.forEach(([t,a,w],i)=>{const d=el('div'),p=el('p'),r=el('div',null,'row'),o=el('div');o.setAttribute('aria-live','polite');p.innerHTML=`<b>${t}</b>`;const s=selC('Job of '+t),b=el('button','Check');
+b.onclick=()=>{if(s.value==='Pick a job'){o.className='readout';o.textContent='Pick a job first.';return}const ok=s.value===a;msd[i]=ok;o.className='readout';o.innerHTML=`${ok?'✓':'✗'} <b>${a}.</b> ${w}`;$('#msS').textContent=`Matched so far: ${Object.values(msd).filter(Boolean).length} of ${Object.keys(msd).length} checked.`};
+r.append(s,b);d.append(p,r,o);d.style.cssText='padding:.6rem 0;border-top:1px solid #f0d5de';$('#msort').append(d)});$('#msS').textContent='Check each metric to see why.';
+// ---- confounder sim
+function ce(){$('#cev').textContent=(+$('#ce').value).toFixed(1)}$('#ce').oninput=ce;ce();
+function csim(){const e=+$('#ce').value/100,R=rng(seed()),N=100000;let uh=0,un=0,uo=0,no=0,nh=0,nn=0,co=0,cn=0,ch=0,xo=0,xn=0,xh=0;
+for(let i=0;i<N;i++){const hv=R()<.3,us=R()<(hv?.7:.2),coin=R()<.5,base=hv?.4:.1,o1=R()<base+(us?e:0),o2=R()<base+(coin?e:0);
+if(us){un++;if(o1)uo++;if(hv)uh++}else{nn++;if(o1)no++;if(hv)nh++}
+if(coin){cn++;if(o2)co++;if(hv)ch++}else{xn++;if(o2)xo++;if(hv)xh++}}
+const f=(a,b)=>100*a/b,g1=f(uo,un)-f(no,nn),g2=f(co,cn)-f(xo,xn);
+const bars=[['Feature users',f(uh,un),P],['Non-users',f(nh,nn),'#9a7d8c'],['Coin flip: got it',f(ch,cn),M],['Coin flip: did not',f(xh,xn),'#6fb59b']];let s=ln(40,150,580,150);
+bars.forEach(([t,v,c],i)=>{const x=70+i*130,h=v/70*120;s+=`<rect x="${x}" y="${150-h}" width="90" height="${h}" fill="${c}" opacity=".75"/>`+txt(x+45,144-h,v.toFixed(1)+'%')+txt(x+45,168,t)});s+=txt(300,186,'share of heavy customers in each group');$('#cSvgR').innerHTML=s;
+$('#cO').innerHTML=`Observational: users ${f(uo,un).toFixed(1)}% ordered, non-users ${f(no,nn).toFixed(1)}%, a gap of <b>${g1.toFixed(1)} points</b>. Randomised: ${f(co,cn).toFixed(1)}% against ${f(xo,xn).toFixed(1)}%, a gap of <b>${g2.toFixed(1)} points</b>. The true effect set above is ${(e*100).toFixed(1)} points. The coin flip keeps the heavy-customer mix equal in both groups; self-selection does not.`}
+$('#cgo').onclick=csim;csim();
+// ---- power
+const ZA=[['5%',1.96],['1%',2.5758],['10%',1.6449]],ZB=[['80% power',0.84],['90% power',1.28]];let za=1.96,zb=.84;
+ZA.forEach(([t,z])=>{const b=el('button','α = '+t);b.dataset.z=z;$('#pwa').append(b)});ZB.forEach(([t,z])=>{const b=el('button',t);b.dataset.z=z;$('#pwb').append(b)});
+const nf=(p0,l)=>{const p1=p0+l,pb=(p0+p1)/2;return 2*pb*(1-pb)*(za+zb)**2/(l*l)};
+function pw(){const p0=+$('#pw0').value/100,l=+$('#pwl').value/100,d=+$('#pwd').value;$('#pw0v').textContent=(p0*100).toFixed(0);$('#pwlv').textContent=(l*100).toFixed(1);$('#pwdv').textContent=d;
+const n=Math.round(nf(p0,l)),days=n/d,wk=Math.ceil(days/7);$('#pwn').textContent=n.toLocaleString('en-US');$('#pwdays').textContent=days.toFixed(1);$('#pwwk').textContent=wk+(wk===1?' week':' weeks')+` (${wk*7} days)`;
+const L=[];for(let k=.5;k<=6;k+=.5)L.push(k);const ns=L.map(k=>nf(p0,k/100)),mx=Math.max(...ns);let s=ln(40,190,580,190);
+L.forEach((k,i)=>{const x=50+i*45,h=Math.max(2,ns[i]/mx*150),sel=Math.abs(k-l*100)<.01;s+=`<rect x="${x}" y="${190-h}" width="34" height="${h}" fill="${sel?P:PL}" stroke="${P}" stroke-width="1.2"/>`+txt(x+17,208,k)+(sel?txt(x+17,184-h,Math.round(ns[i]).toLocaleString('en-US')):'')});s+=txt(310,226,'lift to detect (points)');$('#pwSvg').innerHTML=s;
+const pb=p0+l/2*1;const pbar=(p0+p0+l)/2;$('#pwO').innerHTML=`p̄ = ${pbar.toFixed(3)}, δ = ${l.toFixed(3)}. n = 2 × ${pbar.toFixed(3)} × ${(1-pbar).toFixed(3)} × (${za} + ${zb})² / ${l.toFixed(3)}² ≈ <b>${n.toLocaleString("en-US")} per group</b>. At ${d} visitors per group a day that is ${days.toFixed(1)} days, so run ${wk*7} days to cover whole weeks.`}
+$$('#pwa button').forEach(b=>b.onclick=()=>{press($$('#pwa button'),b);za=+b.dataset.z;pw()});$$('#pwb button').forEach(b=>b.onclick=()=>{press($$('#pwb button'),b);zb=+b.dataset.z;pw()});
+['#pw0','#pwl','#pwd'].forEach(i=>$(i).oninput=pw);press($$('#pwa button'),$$('#pwa button')[0]);press($$('#pwb button'),$$('#pwb button')[0]);pw();
+// ---- z-test widget
+const RP=[['Control 390/3,900 vs treatment 468/3,900',.10,.12,3900],['Control 250/2,500 vs treatment 295/2,500',.10,.118,2500]];let rpi=0;
+RP.forEach((p,i)=>{const b=el('button',p[0]);b.dataset.i=i;$('#rp').append(b)});
+function ru(){const [,r1,r2]=RP[rpi],n=+$('#rn').value,x1=Math.round(r1*n),x2=Math.round(r2*n);$('#rnv').textContent=n.toLocaleString('en-US');const q1=x1/n,q2=x2/n,pl=(x1+x2)/(2*n),se=Math.sqrt(pl*(1-pl)*2/n),z=(q2-q1)/se,p=p2(z);
+$('#rz').textContent=z.toFixed(2);$('#rpv').textContent=fp(p);$('#rg').textContent=((q2-q1)*100).toFixed(1)+' pts';
+const w=v=>v*480/.2;$('#rSvg').innerHTML=`<rect x="90" y="14" width="${w(q1)}" height="30" fill="${PL}" stroke="${P}" stroke-width="2"/>`+txt(84,34,'grey (A)','end')+txt(96+w(q1),34,(q1*100).toFixed(1)+'%','start')+`<rect x="90" y="60" width="${w(q2)}" height="30" fill="${ML}" stroke="${M}" stroke-width="2"/>`+txt(84,80,'orange (B)','end')+txt(96+w(q2),80,(q2*100).toFixed(1)+'%','start');
+$('#rO').innerHTML=`${x1} of ${n} against ${x2} of ${n}. Pooled rate = ${(x1+x2)} / ${2*n} = ${pl.toFixed(3)}. SE = ${se.toFixed(5)}. z = ${(q2-q1).toFixed(3)} / ${se.toFixed(5)} = ${z.toFixed(2)}, two-sided p = ${fp(p)}. <b>${p<.05?'Significant at 5%.':'Not significant at 5%.'}</b> The same lift with fewer visitors can fail to reach significance; with more it gets clearer.`}
+$$('#rp button').forEach(b=>b.onclick=()=>{press($$('#rp button'),b);rpi=+b.dataset.i;$('#rn').value=RP[rpi][3];ru()});$('#rn').oninput=ru;$$('#rp button')[0].click();
+$('#settle10').innerHTML='<p id="s10" style="margin-top:0"></p><p style="margin-bottom:0"><b>The result:</b> a lift of 2.0 points, which is option C, so a vote for C was close. That does not settle whether to ship. The checks in the next section decide that.</p>';u10();
+// ---- peeking
+const DAYS=Array.from({length:14},(_,i)=>Math.round(3900*(i+1)/14));let pkc=1.96;
+[['Stop at the first p below 0.05',1.96],['Stricter bar at every look: p below 0.05 / 14',zinv(.05/14)]].forEach(([t,z])=>{const b=el('button',t);b.dataset.z=z;$('#pkt').append(b)});
+function aa(R,stop){let xa=0,xb=0,prev=0;const zs=[];for(let d=0;d<14;d++){const m=DAYS[d];for(let i=prev;i<m;i++){if(R()<.1)xa++;if(R()<.1)xb++}prev=m;const p=(xa+xb)/(2*m),z=p>0&&p<1?(xb-xa)/m/Math.sqrt(p*(1-p)*2/m):0;zs.push(z)}return zs}
+function pk1(){const R=rng(seed()),zs=aa(R),X=d=>50+d*40,Y=v=>190-Math.min(v,4)/4*165;let s=ln(40,190,580,190)+ln(40,25,40,190,GR,1);for(let d=0;d<14;d++)s+=txt(X(d),208,d+1);s+=txt(310,224,'day (looks after each day)');
+for(let v=0;v<=4;v++)s+=txt(34,Y(v)+4,v,'end');s+=ln(40,Y(pkc),580,Y(pkc),M,2,'6 4')+txt(576,Y(pkc)-6,'cut-off '+pkc.toFixed(2),'end');
+let d='M';zs.forEach((z,i)=>d+=`${X(i)},${Y(Math.abs(z))} `);s+=`<path d="${d}" fill="none" stroke="${P}" stroke-width="2.5"/>`;zs.forEach((z,i)=>s+=`<circle cx="${X(i)}" cy="${Y(Math.abs(z))}" r="4" fill="${Math.abs(z)>=pkc?P:'#fff'}" stroke="${P}" stroke-width="2"/>`);$('#pkSvg').innerHTML=s;
+const first=zs.findIndex(z=>Math.abs(z)>=pkc);$('#pkO').textContent=first>=0?`This test has no real difference, yet the running result crossed the cut-off on day ${first+1} (|z| = ${Math.abs(zs[first]).toFixed(2)}). A peeker would have stopped and shipped a false win. The last day gives |z| = ${Math.abs(zs[13]).toFixed(2)}.`:`This time the running result never crossed the cut-off. The last day gives |z| = ${Math.abs(zs[13]).toFixed(2)}. Run more tests to see how often it crosses.`}
+function pk2(){const R=rng(seed()),S=3000;let end=0,any=0;for(let s=0;s<S;s++){const zs=aa(R);if(Math.abs(zs[13])>=1.96)end++;if(zs.some(z=>Math.abs(z)>=pkc))any++}
+$('#pkO').innerHTML=`${S.toLocaleString('en-US')} tests with no real difference. One look at the end (p below 0.05): <b>${(end/S*100).toFixed(1)}%</b> false alarms. Stopping at the first of 14 looks under this rule (cut-off ${pkc.toFixed(2)}): <b>${(any/S*100).toFixed(1)}%</b>. The script’s 10,000-test run gave 4.6% and 21.6%, and the independent-tests formula gives 51.2%.`}
+$$('#pkt button').forEach(b=>b.onclick=()=>{press($$('#pkt button'),b);pkc=+b.dataset.z;pk1()});press($$('#pkt button'),$$('#pkt button')[0]);$('#pk1').onclick=pk1;$('#pk2').onclick=pk2;pk1();
+// ---- novelty
+const NV=[['Whole test',390,3900,468,3900],['Week 1',195,1950,273,1950],['Week 2',195,1950,195,1950]];NV.forEach((r,i)=>{const b=el('button',r[0]);b.dataset.i=i;$('#nvb').append(b)});
+toggle('#nvb button',b=>{const [t,xc,nc,xt,nt]=NV[+b.dataset.i],pc=xc/nc,pt=xt/nt,pl=(xc+xt)/(nc+nt),z=(pt-pc)/Math.sqrt(pl*(1-pl)*(1/nc+1/nt)),w=v=>v*480/.2;
+$('#nvSvg').innerHTML=`<rect x="90" y="12" width="${w(pc)}" height="30" fill="${PL}" stroke="${P}" stroke-width="2"/>`+txt(84,32,'grey','end')+txt(96+w(pc),32,(pc*100).toFixed(1)+'%','start')+`<rect x="90" y="58" width="${w(pt)}" height="30" fill="${ML}" stroke="${M}" stroke-width="2"/>`+txt(84,78,'orange','end')+txt(96+w(pt),78,(pt*100).toFixed(1)+'%','start');
+const lw=[1,2].map(k=>{const [,a,b,c,d]=NV[k];return[(c/d-a/b),(a/b)*(1-a/b)/b+(c/d)*(1-c/d)/d]}),zd=(lw[0][0]-lw[1][0])/Math.sqrt(lw[0][1]+lw[1][1]);
+$('#nvO').innerHTML=`${t}: ${xc} of ${nc} against ${xt} of ${nt}, a lift of <b>${((pt-pc)*100).toFixed(1)} points</b> (z = ${z.toFixed(2)}). Week 1 lift against week 2 lift: z = ${zd.toFixed(2)}, p = ${p2(zd).toFixed(4)}. The 2-point average hides a 4-point lift in week 1 and none in week 2. Week 2 has only 1,950 visitors per group, so it cannot rule out a small lift.`});
+// ---- SRM
+function sr(){const c=+$('#sr').value,t=9800-c,chi=((c-4900)**2+(t-4900)**2)/4900,p=chisf(chi,1);$('#srv').textContent=c.toLocaleString('en-US');$('#srO').innerHTML=`Control ${c.toLocaleString('en-US')}, treatment ${t.toLocaleString('en-US')}. χ² = ${chi.toFixed(2)}, df = 1, p = ${p<1e-4?p.toFixed(5):p.toFixed(4)}. ${p<.01?'<b>Throw the test out until the cause is found:</b> a split this lopsided is very unlikely by chance.':p<.05?'Suspicious: look at the assignment and tracking before trusting the result.':'Close enough to 50/50 for chance to explain.'}`}
+$('#sr').oninput=sr;sr();
+// ---- multiple metrics
+function mm(){const m=+$('#mm').value;$('#mmv').textContent=m;$('#mmO').innerHTML=`${m} metric${m>1?'s':''} at α = 0.05: chance of at least one false alarm = 1 − 0.95<sup>${m}</sup> = <b>${((1-.95**m)*100).toFixed(1)}%</b> (the independent-tests formula). Dividing α by ${m} gives ${(.05/m).toFixed(4)} per metric. A cleaner fix is one primary metric chosen in advance.`}
+$('#mm').oninput=mm;mm();
+// ---- PM sentence
+const PMS=[['The result','Over 14 days, 12.0% of visitors ordered with the orange button against 10.0% with the grey one, a gap of 2 points.'],['What it means','If the button made no difference, a gap this large would appear in about 1 in 200 tests, so it is unlikely to be pure chance.'],['The caution','All of the gap came in week 1, mostly days 4 to 6. In week 2 both buttons were at 10.0%, and week 2 is too small to rule out a lift, so the lift may be a novelty effect.'],['The next step','Do not ship yet. Run a fresh confirmation test with a sample size fixed in advance, and ship only if the lift is significant again and the guardrails pass.']];
+PMS.forEach((p,i)=>{const b=el('button',p[0]);b.dataset.i=i;$('#pms').append(b)});toggle('#pms button',b=>{const p=PMS[+b.dataset.i];$('#pmO').innerHTML=`<b>${p[0]}.</b><br>“${p[1]}”`});
+grader('#wr','#wrS',[['There is a 99% chance the orange button is better.','Wrong','','A p-value is not the probability that either button is better.'],['The lift is 2 points for sure.','Wrong','','2 points is a sample estimate. It carries sampling noise, and here the week-by-week check suggests it may not hold.']]);
+// ---- AI draft
+grader('#aip','#aiS',[['Sample size of 1,919 per group.','Wrong','2 × 0.11 × 0.89 × 7.84 / 0.0004 = 3,838.','The factor of 2 for two groups was dropped, so the test would be underpowered.'],['Order rate from 10% to 12%.','Correct','','The rates match the test.'],['There is a 99.5% probability that the orange button is better.','Wrong','1 − 0.0048 is not the probability that the button wins.','A p-value is not the probability that either button is better.'],['We recommend shipping it.','Wrong','the draft skips the week-by-week check, the guardrails and the run length.','Unsupported: check by week, check the guardrails, and confirm with a fresh test.']]);
+// ---- Bayes
+const BZ=[['Orange button test',390,3900,468,3900],['Quiz case 250/2,500 vs 295/2,500',250,2500,295,2500]];BZ.forEach((r,i)=>{const b=el('button',r[0]);b.dataset.i=i;$('#bz').append(b)});
+toggle('#bz button',b=>{const [,xa,na,xb,nb]=BZ[+b.dataset.i],a1=1+xa,b1=1+na-xa,a2=1+xb,b2=1+nb-xb,m1=a1/(a1+b1),m2=a2/(a2+b2),v1=a1*b1/((a1+b1)**2*(a1+b1+1)),v2=a2*b2/((a2+b2)**2*(a2+b2+1)),pr=cdf((m2-m1)/Math.sqrt(v1+v2)),pl=(xa+xb)/(na+nb),z=(xb/nb-xa/na)/Math.sqrt(pl*(1-pl)*(1/na+1/nb));
+$('#bzO').innerHTML=`Posteriors with a flat prior: control mean ${(m1*100).toFixed(2)}%, treatment mean ${(m2*100).toFixed(2)}%. Chance that the treatment’s true rate is higher, under this prior and model (normal approximation): <b>${(pr*100).toFixed(1)}%</b>. For comparison the two-sided p-value of the z-test (z = ${z.toFixed(2)}) is ${p2(z).toFixed(4)}, which is a different kind of statement.`});
+// quizzes
+const QZ=[["Dabba Dash tests the orange checkout button. Which choice of metrics follows good metric design?", ["North Star: clicks on the new button. Primary: clicks as well. Guardrails are not needed because clicks measure the change directly and nothing else can move", "North Star: total revenue. Primary: revenue. Guardrails: revenue per visitor, since revenue and revenue per visitor move together and would flag any harm", "North Star: orders per active customer per week. Primary: conversion. Guardrails: refunds, basket value and rating, since each one has its own job", "North Star: app downloads. Primary: sessions per user. Guardrails: server uptime, since uptime is the only real risk of a checkout change"], 2, ["Clicks are a vanity metric. Clicks can rise while orders fall, and with no guardrails nothing would catch the harm.", "Total revenue is not a guardrail on itself, and revenue per visitor moves with it, so nothing independent protects against harm.", "The North Star is tied to lasting value, the primary metric is the one a checkout change can move, and the guardrails catch harm such as more refunds or smaller baskets.", "Downloads and sessions are about getting users into the app, not about completing a checkout, and uptime does not protect customers from refunds or smaller baskets."]], ["Dabba Dash compares customers who opened the new weekly-menu page with customers who did not, and finds a big gap in orders. Why would a randomised experiment on the page be more trustworthy?", ["A coin flip gives heavy and light customers equal chances of landing in each group, so the groups differ only in the page, even in traits nobody measured", "A coin flip guarantees both groups have exactly the same number of customers, which is what makes the comparison fair and gives it causal meaning for the page", "A coin flip removes outliers from both groups before the test is run, so that extreme heavy users cannot distort either of the two averages", "Randomising lets the analyst adjust for heavy-user status afterwards, which is the only way to remove a confounder from any comparison"], 0, ["Random assignment spreads every trait, measured or not, evenly across the groups in expectation, so a later gap can be put down to the page or to chance.", "Group sizes are not what gives the comparison its meaning. Equal-sized groups chosen by self-selection are still confounded.", "Randomisation does not remove any data. Outliers stay in both groups and are balanced by chance.", "Adjusting afterwards handles only the confounders that were thought of and measured. Randomising covers the rest as well."]], ["Dabba Dash wants to detect a lift in order rate from 30% to 35% with α = 5% (two-sided) and 80% power. Using n = 2p̄(1 − p̄)(1.96 + 0.84)² / δ², how many visitors are needed per group?", ["2,752", "688", "674", "1,376"], 3, ["This reports the total across both groups (2 × 1,376) in place of the number per group.", "This forgets the factor 2 for the two groups, which halves the answer.", "This uses only 1.96 and leaves out the 0.84 for power, which gives a test with 50% power.", "p̄ = 0.325, 2 × 0.325 × 0.675 = 0.43875, × 7.84 = 3.44, and δ² = 0.05² = 0.0025. n = 3.44 / 0.0025 = 1,376."]], ["In a Dabba Dash test, 250 of 2,500 control visitors and 295 of 2,500 treatment visitors place an order. The pooled rate is 0.109. What is the result of the two-proportion z-test at α = 5%, two-sided?", ["z = 2.9, p ≈ 0.004: significant, using a standard error with only 1/2,500 in place of 1/2,500 + 1/2,500", "z = 2.0, two-sided p ≈ 0.041: significant at 5%, since both tails count and p is below 0.05", "z = 2.0, p ≈ 0.021: significant, reading one tail only because the lift is in one direction", "z = 2.0, p ≈ 0.041, so there is a 95.9% chance that the orange button is better than the grey one"], 1, ["This drops one of the two 1/2,500 terms, which makes the SE too small and z too large (2.9 in place of 2.0).", "SE = √(0.109 × 0.891 × (1/2,500 + 1/2,500)) = √(0.0000777) = 0.00882. Gap = 0.118 − 0.100 = 0.018. z = 0.018 / 0.00882 = 2.04, and two tails give p = 0.041.", "This counts one tail of 0.021. The H₁ was that the rate is different, so both tails count, which gives 0.041.", "The numbers are right but the reading is wrong. A p-value is not the probability that one button is better."]], ["A Dabba Dash analyst opens the dashboard every morning for 14 days and stops the test on day 5, the first day on which the p-value is below 0.05. Which pitfall is this?", ["Novelty effect: the new screen drew extra attention at first, so the lift is larger early in the test than it will be later", "Sample-ratio mismatch: the sizes of the two groups differ from the planned split, so the assignment is broken", "Multiple testing: many metrics were tested at once, so one of them was bound to look significant by chance", "Peeking: repeated looks with stopping at the first small p-value push the false-alarm rate well above 5%"], 3, ["The novelty effect is about a lift that fades over time. Nothing here says the lift changed from week to week.", "SRM concerns the group sizes against the planned split. The question gives no group sizes.", "Multiple testing concerns many metrics. Here a single metric was checked many times, which is peeking.", "The test was stopped at the first small p-value after many looks, so the chance of a false alarm is much higher than the 5% that was promised."]]];
+$$('.quiz').forEach(box=>{const i=+box.dataset.q,[q,o,a,why]=QZ[i];box.append(el('h3','Check yourself '+(i+1)),el('p',q));const bs=o.map((t,k)=>{const b=el('button','ABCD'[k]+'. '+t,'opt');box.append(b);return b});const fb=el('div',null,'fb');fb.setAttribute('aria-live','polite');box.append(fb);
+bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('right','wrong'));b.classList.add(k==a?'right':'wrong');fb.className='fb readout';fb.textContent=(k==a?'✓ Correct. ':'✗ Not quite. ')+why[k]+(k==a?'':' Try again.')})});
+// nav
+const links=$$('nav a');
+function scroll(){const d=document.documentElement;$('#bar').style.width=100*d.scrollTop/(d.scrollHeight-d.clientHeight)+'%';let cur;$$('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash=='#'+cur))}
+addEventListener('scroll',scroll,{passive:true});scroll();
+})();
+</script>
+</body>
+</html>
